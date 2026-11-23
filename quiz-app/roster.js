@@ -321,6 +321,8 @@ window.ChemBankPortal = {
       "6 Redox": "redox",
       "7 Equilibria": "equilibria",
       "8 Reaction kinetics": "kinetics",
+      "9 The Periodic Table: chemical periodicity": "periodicity",
+      "10 Group 2": "group2",
       "Homework": "hw",
       "Other": "other",
     };
@@ -403,7 +405,7 @@ window.ChemBankPortal = {
     /* Units split across several homeworks (Stoichiometry, Equilibria, Reaction
        kinetics) are labelled by their own numbering: "...homework 3..." -> AS-<slug>-3,
        and the Stoichiometry holiday pack -> AS-stoich-holiday. */
-    if (slug === "stoich" || slug === "equilibria" || slug === "kinetics") {
+    if (slug === "stoich" || slug === "equilibria" || slug === "kinetics" || slug === "periodicity" || slug === "group2") {
       const hw = title.match(/homework\s*(\d+)/i);
       if (hw) return "AS-" + slug + "-" + hw[1];
       if (slug === "stoich" && /holiday|国庆|假期/i.test(title)) return "AS-stoich-holiday";
@@ -430,6 +432,8 @@ window.ChemBankPortal = {
     if (/^6\.\d/.test(t) || /redox|oxidation number|electron transfer/i.test(t)) return "6 Redox";
     if (/^7\.\d/.test(t) || /equilibri|le chatelier|\bK[cp]\b|br[øoö]nsted/i.test(t)) return "7 Equilibria";
     if (/^8\.\d/.test(t) || /reaction kinetic|rate of reaction|catalyst|boltzmann|activation energy/i.test(t)) return "8 Reaction kinetics";
+    if (/^9[\s.]/.test(t) || /periodic/i.test(t)) return "9 The Periodic Table: chemical periodicity";
+    if (/^10[\s.]/.test(t) || /group\s*2\b/i.test(t)) return "10 Group 2";
     return "Other";
   },
   renderHomeworkList: async function (opts) {
@@ -438,7 +442,7 @@ window.ChemBankPortal = {
     const track = opts.track === "ig" ? "ig" : "as";
     const order = track === "ig"
       ? null
-      : ["Atomic Structure", "2 Stoichiometry", "3 Chemical bonding", "4 States of matter", "5 Chemical energetics", "6 Redox", "7 Equilibria", "8 Reaction kinetics", "Other"];
+      : ["Atomic Structure", "2 Stoichiometry", "3 Chemical bonding", "4 States of matter", "5 Chemical energetics", "6 Redox", "7 Equilibria", "8 Reaction kinetics", "9 The Periodic Table: chemical periodicity", "10 Group 2", "Other"];
     try {
       if (!window.HomeworkDB) throw new Error("HomeworkDB missing");
       const all = await window.HomeworkDB.listAssignments();

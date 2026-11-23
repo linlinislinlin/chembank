@@ -269,8 +269,8 @@ def write_excel(data: dict, out_path: Path, generated_at: str) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="备份线上印章数据到本地 Excel")
-    ap.add_argument("--out", default=str(ROOT / "backups" / "stamps"),
-                    help="输出目录（默认 backups/stamps）")
+    ap.add_argument("--out", default=str(Path.home() / "Desktop" / "QLS" / "Stamps"),
+                    help="输出目录（默认 ~/Desktop/QLS/Stamps）")
     ap.add_argument("--latest-only", action="store_true",
                     help="只刷新 latest-stamps.xlsx，不生成带时间戳的副本")
     args = ap.parse_args()

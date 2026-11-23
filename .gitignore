@@ -134,6 +134,7 @@ assets/exam/
 src/chembank/exam.py
 tests/test_exam.py
 scripts/_ex_ig_exam.py
+scripts/build-redox-kinetics-exam.py
 .cursor/skills/chembank-exam/
 
 # 选题/组卷中间产物（本地 only · 泄题风险）

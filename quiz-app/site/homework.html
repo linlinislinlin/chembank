@@ -68,6 +68,25 @@
   }
   .disc-post:hover { background:var(--accent-deep); }
   .disc-login-hint { color:var(--muted); font-size:13px; padding:4px 0; }
+
+  /* Mark scheme (structured answer) block on the result page */
+  .msfig { margin-top: 14px; text-align: left; }
+  .msfig-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-soft, #fdecee); color: var(--accent-deep, #8a2d3b);
+    font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; margin-bottom: 8px;
+  }
+  .msfig img {
+    display: block; max-width: 100%; max-height: 60vh;
+    border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: zoom-in;
+  }
+  /* Lightbox for zooming the mark scheme image */
+  .ms-lightbox {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(10,10,12,.82); display: flex; align-items: center; justify-content: center;
+    padding: 24px; cursor: zoom-out;
+  }
+  .ms-lightbox img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
@@ -833,7 +852,15 @@ function showResult(result) {
       const ms = document.createElement("div");
       ms.className = "msfig";
       ms.style.display = "block";
-      ms.innerHTML = `<img src="${esc(it.ms_img)}" alt="Mark scheme">`;
+      const label = document.createElement("div");
+      label.className = "msfig-label";
+      label.textContent = "📖 Mark scheme · 答案（点击放大）";
+      ms.appendChild(label);
+      const img = document.createElement("img");
+      img.src = esc(it.ms_img);
+      img.alt = "Mark scheme";
+      img.onclick = () => openMsLightbox(it.ms_img);
+      ms.appendChild(img);
       card.appendChild(ms);
     }
     const worked = (window.QUESTION_WORKED || {})[q.id];
@@ -869,6 +896,19 @@ function esc(s) {
   const d = document.createElement("div");
   d.textContent = s == null ? "" : String(s);
   return d.innerHTML;
+}
+function openMsLightbox(src) {
+  const old = document.getElementById("msLightbox");
+  if (old) old.remove();
+  const lb = document.createElement("div");
+  lb.id = "msLightbox";
+  lb.className = "ms-lightbox";
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "Mark scheme (full size)";
+  lb.appendChild(img);
+  lb.onclick = () => lb.remove();
+  document.body.appendChild(lb);
 }
 </script>
 </body>

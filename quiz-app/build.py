@@ -334,12 +334,12 @@ def build_ukcho_data() -> tuple[dict, tuple[int, int], list[str], dict]:
 
 
 def igcse_homework_ids() -> list[str]:
-    """IDs from pick/igcse-*-hw.yaml so published IG homework images stay in site/."""
+    """IDs from pick/igcse-*-hw*.yaml so published IG homework images stay in site/."""
     ids: list[str] = []
     seen: set[str] = set()
     if not IGCSE_PICKS.is_dir():
         return ids
-    for path in sorted(IGCSE_PICKS.glob("igcse-*-hw.yaml")):
+    for path in sorted(IGCSE_PICKS.glob("igcse-*-hw*.yaml")):
         try:
             data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         except OSError:

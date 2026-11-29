@@ -1937,7 +1937,6 @@ def structured_part_paper_clips(qp_pdf: Path) -> dict[str, PaperClip]:
             return len(doc) - 1, float(doc[-1].rect.y1) - 40.0
 
         out: dict[str, PaperClip] = {}
-        seen_parent_stem: set[str] = set()
         for pid, page_i, y0 in leaves:
             end_page, end_y = _end_before_next(page_i, y0, pid.parent)
             body_bands = _structured_band_span(
@@ -1949,39 +1948,50 @@ def structured_part_paper_clips(qp_pdf: Path) -> dict[str, PaperClip]:
             )
 
             shared: list[FigureRegion] = []
-            # Question-level intro (main Q stem) is prepended only once per
-            # parent: the first sub-part carries the opener, and later parts
-            # continue from their own marker so the stem is not repeated.
-            if pid.parent not in seen_parent_stem:
-                seen_parent_stem.add(pid.parent)
-                parent_clip = main_clips.get(pid.parent)
-                first_m = first_marker_pos.get(pid.parent)
-                if parent_clip is not None and first_m is not None:
-                    q_page = parent_clip.bands[0].page - 1
-                    q_y0 = parent_clip.bands[0].y0
-                    m_page, m_y0 = first_m
-                    stem_bands = _structured_band_span(
-                        doc,
-                        start_page=q_page,
-                        start_y=q_y0,
-                        end_page=m_page,
-                        end_y=m_y0 - 2.0,
-                    )
-                    shared.extend(stem_bands)
+            # Question-level intro (main Q stem) is always prepended so a
+            # standalone sub-part keeps its shared opener. Previously this was
+            # attached only to the first sub-part, which dropped the shared stem
+            # whenever a later part was picked on its own.
+            parent_clip = main_clips.get(pid.parent)
+            first_m = first_marker_pos.get(pid.parent)
+            if parent_clip is not None and first_m is not None:
+                q_page = parent_clip.bands[0].page - 1
+                q_y0 = parent_clip.bands[0].y0
+                m_page, m_y0 = first_m
+                stem_bands = _structured_band_span(
+                    doc,
+                    start_page=q_page,
+                    start_y=q_y0,
+                    end_page=m_page,
+                    end_y=m_y0 - 2.0,
+                )
+                shared.extend(stem_bands)
 
-            # Letter preamble under (b)/(c)/… is prepended only to that
-            # letter's first roman child, so (b)(ii) does not repeat the (b)
-            # stem that (b)(i) already carried.
-            key = (pid.parent, pid.letter)
-            is_first_roman = (
-                pid.roman is not None
-                and key in first_roman_pos
-                and first_roman_pos[key][0] == page_i
-                and abs(first_roman_pos[key][1] - y0) < 0.5
-            )
-            if is_first_roman and key in letter_pos:
-                lp, ly = letter_pos[key]
-                rp, ry = first_roman_pos[key]
+            # Letter preambles for every letter whose stem sits above this leaf
+            # are prepended too. A preamble is the text between a letter stem
+            # "(b)" and its first roman child "(b)(i)"; it often holds the
+            # shared table / equation the leaf depends on (e.g. "Table 4.1",
+            # "equation 1"). Attaching them to every leaf — not just the first
+            # roman child — keeps a later part like (b)(ii) or (b) self-contained
+            # when picked without its earlier siblings.
+            for (parent, letter), (lp, ly) in sorted(
+                letter_pos.items(), key=lambda kv: kv[1]
+            ):
+                if parent != pid.parent:
+                    continue
+                # Only prepend the leaf's OWN letter preamble (e.g. the "(b)"
+                # shared stem for a "(b)(ii)" leaf). Earlier sibling letters
+                # (e.g. the "(b)" diagram when the leaf is "(c)(ii)") must not
+                # be included — they are not part of this leaf's context.
+                if letter != pid.letter:
+                    continue
+                # Skip this leaf's own letter stem (the leaf already starts
+                # there) and any later letter.
+                if (lp, ly) >= (page_i, y0):
+                    continue
+                rp, ry = first_roman_pos.get((parent, letter), (None, None))
+                if rp is None:
+                    continue  # letter-only leaf: no separate preamble
                 if rp > lp or ry > ly + 8.0:
                     pre_bands = _structured_band_span(
                         doc,
@@ -1999,6 +2009,85 @@ def structured_part_paper_clips(qp_pdf: Path) -> dict[str, PaperClip]:
         return out
     finally:
         doc.close()
+
+
+def structured_group_paper_clip(qp_pdf: Path, part_labels: list[str]) -> PaperClip | None:
+    """One QP clip spanning the parent question opener through the last part.
+
+    Used by the homework printer to render a run of same-parent sub-parts as a
+    single block (shared stem shown once) instead of repeating the stem on
+    every sub-part. ``part_labels`` are part ids like ``["6a", "6b-i"]`` or
+    ``["6(b)(i)"]``; they must share one parent question.
+    """
+    import fitz
+
+    import fitz
+
+    from chembank.structured_parts import parse_part_id
+
+    qp_pdf = Path(qp_pdf)
+    doc = fitz.open(qp_pdf)
+    try:
+        main_clips = question_paper_clips(qp_pdf)
+        part_clips = structured_part_paper_clips(qp_pdf)
+        pids = [parse_part_id(str(l)) for l in part_labels]
+        pids = [p for p in pids if p]
+        if not pids:
+            return None
+        parent = pids[0].parent
+        parent_clip = main_clips.get(parent)
+        if parent_clip is None or not parent_clip.bands:
+            return None
+        start = parent_clip.bands[0]
+        # End at the last selected part's own body end (not the next part /
+        # next question), so a contiguous subset like (a)–(b) never swallows (c).
+        last_band = None
+        for p in pids:
+            c = part_clips.get(p.label)
+            if c and c.bands:
+                last_band = c.bands[-1]
+        if last_band is None:
+            last_band = parent_clip.bands[-1]
+        bands = _structured_band_span(
+            doc,
+            start_page=start.page - 1,
+            start_y=start.y0,
+            end_page=last_band.page - 1,
+            end_y=last_band.y1,
+        )
+        bands = _merge_adjacent_part_bands(bands)
+        return PaperClip(bands=bands) if bands else None
+    finally:
+        doc.close()
+
+
+def structured_group_ms_clip(ms_pdf: Path, part_labels: list[str]) -> PaperClip | None:
+    """Concatenate per-part Mark-Scheme rows into one block.
+
+    Mark schemes carry no shared stem, so a group clip is simply the union of
+    the selected parts' rows (top→bottom). Falls back to the parent main MS
+    clip when per-part rows are unavailable.
+    """
+    from chembank.structured_parts import parse_part_id
+
+    ms_pdf = Path(ms_pdf)
+    part_clips = mark_scheme_part_clips(ms_pdf)
+    pids = [parse_part_id(str(l)) for l in part_labels]
+    pids = [p for p in pids if p]
+    bands = []
+    for p in pids:
+        c = part_clips.get(p.label)
+        if c and c.bands:
+            bands.extend(c.bands)
+    if not bands:
+        parent = pids[0].parent if pids else None
+        if parent is not None:
+            mc = mark_scheme_main_clips(ms_pdf).get(parent)
+            if mc is not None:
+                return mc
+        return None
+    bands = sorted(bands, key=lambda b: (b.page, b.y0, b.x0))
+    return PaperClip(bands=bands)
 
 
 def export_structured_part_figures(

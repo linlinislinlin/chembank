@@ -267,16 +267,47 @@ def write_excel(data: dict, out_path: Path, generated_at: str) -> None:
     wb.save(out_path)
 
 
+# 成功标记文件：记录最近一次成功备份的时间，配合「每 30 分钟触发一次」的定时任务，
+# 实现「断网失败后自动补跑、成功当天不再重复」。
+MARKER_NAME = ".last-success"
+
+
+def already_backed_up_today(out_dir: Path, now: datetime) -> bool:
+    """最近 23 小时内已成功备份过则返回 True（跳过本次）。"""
+    marker = out_dir / MARKER_NAME
+    if not marker.exists():
+        return False
+    try:
+        last = datetime.fromisoformat(marker.read_text(encoding="utf-8").strip())
+    except Exception:
+        return False  # marker 损坏则重新备份
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=LOCAL_TZ)
+    return (now - last) < timedelta(hours=23)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="备份线上印章数据到本地 Excel")
     ap.add_argument("--out", default=str(Path.home() / "Desktop" / "QLS" / "Stamps"),
                     help="输出目录（默认 ~/Desktop/QLS/Stamps）")
     ap.add_argument("--latest-only", action="store_true",
                     help="只刷新 latest-stamps.xlsx，不生成带时间戳的副本")
+    ap.add_argument("--force", action="store_true",
+                    help="忽略成功标记，强制重新备份")
     args = ap.parse_args()
 
-    token = load_token()
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     now = datetime.now(LOCAL_TZ)
+    if not args.force and already_backed_up_today(out_dir, now):
+        marker = out_dir / MARKER_NAME
+        last = datetime.fromisoformat(marker.read_text(encoding="utf-8").strip())
+        print(f"最近一次成功备份于 {last.astimezone(LOCAL_TZ).strftime('%m-%d %H:%M')}，"
+              f"本次跳过（如需强制刷新加 --force）。")
+        return 0
+
+    token = load_token()
     stamp = now.strftime("%Y%m%d-%H%M%S")
     generated_at = now.strftime("%Y-%m-%d %H:%M")
 
@@ -284,9 +315,6 @@ def main() -> int:
     data = pull_data(token)
     print(f"  · 学生 {len(data['students'])} 人 · 流水 {len(data['ledger'])} 条 "
           f"· 抽奖记录 {len(data['draws'])} 条")
-
-    out_dir = Path(args.out)
-    out_dir.mkdir(parents=True, exist_ok=True)
 
     if not args.latest_only:
         xlsx_path = out_dir / f"stamps-{stamp}.xlsx"
@@ -301,6 +329,9 @@ def main() -> int:
     latest_path = out_dir / "latest-stamps.xlsx"
     write_excel(data, latest_path, generated_at)
     print(f"✓ 最新副本：{latest_path}")
+
+    # 记录成功时间（仅备份成功后写入，失败则不写 → 下一轮 30 分钟后再试）
+    (out_dir / MARKER_NAME).write_text(now.isoformat(), encoding="utf-8")
 
     # 打印当前累计章数排名（前 15），方便一眼核对
     top = sorted(data["students"], key=lambda s: -(int(s.get("total") or 0)))[:15]

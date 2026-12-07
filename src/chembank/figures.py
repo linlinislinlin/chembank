@@ -624,6 +624,20 @@ def _content_bottom_y(
             continue
         if _COPYRIGHT_START_RE.match(word) or _FOOTER_WORD_RE.search(word):
             trailer_y = wy0 if trailer_y is None else min(trailer_y, wy0)
+    # Barcode band: CIE 2024+ prints the footer barcode in a dedicated font
+    # whose glyphs extract as gibberish (``AllAndNone``). Treat its top edge as
+    # the footer so a barcode can never be pulled into the clip.
+    for block in page.get_text("dict").get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block["lines"]:
+            for span in line["spans"]:
+                if not _BARCODE_FONT_RE.search(span["font"]):
+                    continue
+                sy0 = float(span["bbox"][1])
+                if sy0 < y0 - 2 or sy0 > y1 + 2:
+                    continue
+                trailer_y = sy0 if trailer_y is None else min(trailer_y, sy0)
     hard_cap = trailer_y - 4.0 if trailer_y is not None else y1
 
     for w in page.get_text("words"):
@@ -1638,6 +1652,55 @@ _STRUCTURED_PAGE_TOP = 48.0
 # part/question opener (forced min-height used to cause letter/Q bleed).
 _STRUCTURED_MIN_CONT_H = 10.0
 
+# CIE 2024+ papers print the per-page tracking barcode in a dedicated font
+# (PyMuPDF reports it as ``AllAndNone``) whose glyphs extract as gibberish.
+_BARCODE_FONT_RE = re.compile(
+    r"AllAndNone|Code39|Code128|EAN|Barcode|MRV|OCRB|OCRA", re.I
+)
+# ``* 0019655306505 *`` serial printed beside the barcode band.
+_BARCODE_SERIAL_RE = re.compile(r"^\*?\s*\d{10,16}\s*\*?$")
+# A lone centred page number in the running header.
+_PAGE_NUM_RE = re.compile(r"^\d{1,2}$")
+
+
+def _content_top_y(page: Any) -> float:
+    """Top y of real content on a continuation page.
+
+    Skips the running header — centred page number, the barcode band and the
+    ``* 0019655306505 *`` serial. ``_STRUCTURED_PAGE_TOP`` (48pt) is correct
+    for pre-2024 papers whose header is just a page number; CIE 2024+ add a
+    barcode band *below* the page number, so a fixed 48pt swallows both the
+    page number and the barcode into the clip.
+
+    Detection is line-level: the page number is a *lone* centred 1–2 digit
+    span (a ``1`` subscript inside ``ΔH₁`` shares its line with other text and
+    must not be mistaken for a page number).
+    """
+    page_mid = float(page.rect.x1) / 2.0
+    top = _STRUCTURED_PAGE_TOP
+    for block in page.get_text("dict").get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block["lines"]:
+            ly0, ly1 = float(line["bbox"][1]), float(line["bbox"][3])
+            if ly1 < 26.0 or ly0 > 120.0:
+                continue
+            # Barcode band / serial: any span with the barcode font, or a
+            # ``* 0019655306505 *`` serial.
+            for span in line["spans"]:
+                if _BARCODE_FONT_RE.search(span["font"]) or _BARCODE_SERIAL_RE.match(
+                    span["text"].strip()
+                ):
+                    top = max(top, ly1)
+                    break
+            # Page number: the whole line is a lone centred 1–2 digit number.
+            texts = [str(s["text"]).strip() for s in line["spans"] if str(s["text"]).strip()]
+            if len(texts) == 1 and _PAGE_NUM_RE.match(texts[0]):
+                lx0, lx1 = float(line["bbox"][0]), float(line["bbox"][2])
+                if abs((lx0 + lx1) / 2.0 - page_mid) < 40.0:
+                    top = max(top, ly1)
+    return min(top + 6.0, 110.0)
+
 
 def _structured_band_span(
     doc: Any,
@@ -1693,15 +1756,16 @@ def _structured_band_span(
     )
     for j in range(start_page + 1, end_page):
         mid = doc[j]
+        top = _content_top_y(mid)
         bands.append(
             FigureRegion(
                 page=j + 1,
                 x0=40.0,
-                y0=_STRUCTURED_PAGE_TOP,
+                y0=top,
                 x1=float(mid.rect.x1) - 32.0,
                 y1=_content_bottom_y(
                     mid,
-                    y0=_STRUCTURED_PAGE_TOP,
+                    y0=top,
                     y1=float(mid.rect.y1) - 36.0,
                     x0=40.0,
                     x1=float(mid.rect.x1) - 32.0,
@@ -1710,17 +1774,18 @@ def _structured_band_span(
         )
     # Last page: honour end_y exactly; omit near-empty top bands that would
     # only capture the next part letter or main-question opener.
-    if end_y > _STRUCTURED_PAGE_TOP + _STRUCTURED_MIN_CONT_H:
+    last_top = _content_top_y(doc[end_page])
+    if end_y > last_top + _STRUCTURED_MIN_CONT_H:
         last = doc[end_page]
         bands.append(
             FigureRegion(
                 page=end_page + 1,
                 x0=40.0,
-                y0=_STRUCTURED_PAGE_TOP,
+                y0=last_top,
                 x1=float(last.rect.x1) - 32.0,
                 y1=_content_bottom_y(
                     last,
-                    y0=_STRUCTURED_PAGE_TOP,
+                    y0=last_top,
                     y1=min(float(last.rect.y1) - 20.0, end_y),
                     x0=40.0,
                     x1=float(last.rect.x1) - 32.0,
@@ -2009,6 +2074,225 @@ def structured_part_paper_clips(qp_pdf: Path) -> dict[str, PaperClip]:
         return out
     finally:
         doc.close()
+
+
+def _structured_part_marker_positions(
+    qp_pdf: Path,
+) -> dict[str, tuple[int, float]]:
+    """Detect left-margin part markers ``(a)``/``(i)`` → ``{label: (page_idx, y0)}``.
+
+    Mirrors the marker-detection loop in :func:`structured_part_paper_clips`
+    (including the lone-``(i)``-after-``(h)`` promotion) so the semantic-slicing
+    path uses exactly the same boundaries the per-part clips use. ``page_idx``
+    is 0-based; ``y0`` is the top of the marker word in PDF points.
+    """
+    import fitz
+
+    from chembank.structured_parts import PartId
+
+    qp_pdf = Path(qp_pdf)
+    doc = fitz.open(qp_pdf)
+    try:
+        events: list[tuple[PartId, int, float]] = []
+        current_q: str | None = None
+        current_letter: str | None = None
+        for i, page in enumerate(doc):
+            qranges = question_y_ranges_on_page(page)
+            if qranges:
+                ordered = sorted(qranges.items(), key=lambda kv: kv[1][0])
+                new_q = ordered[0][0]
+                if current_q is None or int(new_q) >= int(current_q):
+                    if current_q is not None and new_q != current_q:
+                        current_letter = None
+                    current_q = new_q
+            if current_q is None:
+                continue
+            if current_q in qranges:
+                y_lo, y_hi = qranges[current_q]
+            else:
+                y_lo, y_hi = 40.0, float(page.rect.y1) - 36.0
+            tokens: list[tuple[str, float]] = []
+            for w in page.get_text("words"):
+                text = str(w[4])
+                if not _QP_PART_TOKEN_RE.match(text):
+                    continue
+                if w[0] > 120:
+                    continue
+                mid_y = (w[1] + w[3]) / 2
+                if mid_y < y_lo - 4 or mid_y > y_hi + 4:
+                    continue
+                tokens.append((text.lower(), float(w[1])))
+            tokens.sort(key=lambda t: t[1])
+            for tok, y0 in tokens:
+                inner = tok.strip("()").lower()
+                if re.fullmatch(r"(?:iv|ix|vi{0,3}|iii|ii|i|v|x)", inner):
+                    if current_letter:
+                        events.append(
+                            (
+                                PartId(
+                                    parent=str(current_q),
+                                    letter=current_letter,
+                                    roman=inner,
+                                ),
+                                i,
+                                y0,
+                            )
+                        )
+                elif re.fullmatch(r"[a-z]", inner):
+                    current_letter = inner
+                    events.append(
+                        (
+                            PartId(
+                                parent=str(current_q),
+                                letter=current_letter,
+                                roman=None,
+                            ),
+                            i,
+                            y0,
+                        )
+                    )
+
+        if not events:
+            return {}
+
+        # Promote lone "(i)" after "(h)" to letter i (mirrors structured_parts).
+        promoted: list[tuple[PartId, int, float]] = []
+        for idx, (pid, page_i, y0) in enumerate(events):
+            if pid.roman == "i" and pid.letter == "h":
+                later = events[idx + 1 : idx + 6]
+                has_ii = any(
+                    p.roman == "ii"
+                    and p.parent == pid.parent
+                    and p.letter == "h"
+                    for p, _, _ in later
+                )
+                if not has_ii:
+                    promoted.append(
+                        (
+                            PartId(parent=pid.parent, letter="i", roman=None),
+                            page_i,
+                            y0,
+                        )
+                    )
+                    continue
+            promoted.append((pid, page_i, y0))
+
+        out: dict[str, tuple[int, float]] = {}
+        for pid, page_i, y0 in promoted:
+            out.setdefault(pid.label, (page_i, y0))
+        return out
+    finally:
+        doc.close()
+
+
+def structured_group_part_marker_rows(
+    qp_pdf: Path,
+    part_labels: list[str],
+    *,
+    zoom: float = 2.5,
+) -> list[tuple[str, int]]:
+    """Return ``[(label, pixel_y), ...]`` of each part marker in the merged group image.
+
+    The merged image is the PNG produced by
+    ``render_paper_clip(structured_group_paper_clip(qp_pdf, part_labels))``.
+    ``pixel_y`` is the top edge of each part marker in that image (top→bottom),
+    so callers can slice the merged image at sub-question boundaries instead of
+    arbitrary pixel heights.
+    """
+    from chembank.structured_parts import parse_part_id
+
+    markers = _structured_part_marker_positions(qp_pdf)
+    clip = structured_group_paper_clip(qp_pdf, part_labels)
+    if clip is None or not clip.bands or not markers:
+        return []
+    pids = [parse_part_id(str(l)) for l in part_labels]
+    pids = [p for p in pids if p]
+    if not pids:
+        return []
+    parent = pids[0].parent
+
+    # Include every letter + roman marker of the parent (not just the selected
+    # leaves) so the slicer can break at clean letter-level boundaries too.
+    parent_markers: list[tuple[str, tuple[int, float]]] = []
+    for label, pos in markers.items():
+        if label == parent or label.startswith(f"{parent}("):
+            parent_markers.append((label, pos))
+
+    # Accumulate each merged band's pixel top offset. render_paper_clip stitches
+    # bands top→bottom at `zoom` with an 8px gap; fitz's pixmap height is the
+    # band height in points times zoom (rounded up).
+    import math
+
+    band_offsets: list[tuple[int, float, float, int]] = []  # page_idx, y0, y1, px_top
+    cum = 0
+    for bi, b in enumerate(clip.bands):
+        h_px = math.ceil(b.height * zoom)
+        band_offsets.append((b.page - 1, b.y0, b.y1, cum))
+        cum += h_px + (8 if bi < len(clip.bands) - 1 else 0)
+
+    def px_row(page_idx: int, y: float) -> int | None:
+        for b_page, b_y0, b_y1, px_top in band_offsets:
+            if b_page == page_idx and b_y0 - 2.0 <= y <= b_y1 + 2.0:
+                return px_top + int(round((y - b_y0) * zoom))
+        return None
+
+    rows: list[tuple[str, int]] = []
+    for label, pos in parent_markers:
+        r = px_row(pos[0], pos[1])
+        if r is not None:
+            rows.append((label, r))
+    rows.sort(key=lambda t: t[1])
+
+    # De-duplicate markers that land on the same row (within a few px).
+    out: list[tuple[str, int]] = []
+    for label, r in rows:
+        if out and abs(out[-1][1] - r) <= 3:
+            continue
+        out.append((label, r))
+    return out
+
+
+def mask_left_margin_question_number(img: Any) -> Any:
+    """White-out the original Cambridge question numeral at the top-left of a clip.
+
+    The question number is the leftmost ink cluster on the first text line,
+    separated from the stem text by a horizontal gap. This masks it without
+    touching the stem (which starts to the right of the gap). Returns ``img``
+    (mutated in place).
+    """
+    import numpy as np
+    from PIL import ImageDraw
+
+    a = np.asarray(img.convert("L"))
+    h, w = a.shape
+    ink_rows = (a < 200).any(axis=1)
+    rows = np.where(ink_rows)[0]
+    if len(rows) == 0:
+        return img
+    top = int(rows[0])
+    line_bottom = min(top + 55, h)
+    strip = a[top:line_bottom, :]
+    col_ink = (strip < 200).any(axis=0)
+    cols = np.where(col_ink)[0]
+    if len(cols) == 0:
+        return img
+    first = int(cols[0])
+    gap = None
+    prev = first
+    for c in cols[1:]:
+        if int(c) - prev >= 12:
+            gap = prev
+            break
+        prev = int(c)
+    if gap is None or gap - first > 80:
+        # No clear number/stem split (or the "number" is too wide) — skip.
+        return img
+    d = ImageDraw.Draw(img)
+    d.rectangle(
+        [first - 2, max(0, top - 2), gap + 2, min(h, line_bottom + 2)],
+        fill=(255, 255, 255),
+    )
+    return img
 
 
 def structured_group_paper_clip(qp_pdf: Path, part_labels: list[str]) -> PaperClip | None:

@@ -91,6 +91,20 @@ CONTENT_SCAN_EXCLUDE = (
 )
 MAX_SCAN_BYTES = 2_000_000
 
+# --------------------------------------------------------------------------
+# 规则 3b：硬编码剑桥题号清单 —— 对所有新增文件（含 .py、含 scripts/）生效。
+#
+# 2026-12-08 事故：build_midterm_s1.py 把期末选题单硬编码成 MCQ_IDS=[...] 的
+# Python 列表，却被规则 3 跳过（.py 不在 SCAN_EXTS、scripts/ 被排除、文件名
+# 不含 exam）。题号清单本身才是"泄题"的真正信号——它跟"这次考了哪些题"等价，
+# 必须无差别拦截，不管它披着 .py / .yaml / .md 还是任何外衣。
+# 阈值：一个文件里出现 >= 3 个不同题号才判为"清单"；1~2 个是文档示例，放行。
+# --------------------------------------------------------------------------
+QUESTION_ID_RE = re.compile(
+    rb"cie-(?:9701|0620)-\d{4}-(?:mj|on|fm|s|w|m)-p\d{1,2}-q\d+", re.I
+)
+QUESTION_ID_THRESHOLD = 3
+
 
 def repo_root() -> str:
     r = subprocess.run(["git", "rev-parse", "--show-toplevel"],
@@ -153,6 +167,27 @@ def check_content(path: str) -> list[str]:
     return [why for pat, why in CONTENT_SIGNATURES if pat.search(data)]
 
 
+def check_question_ids(path: str) -> list[str]:
+    """按硬编码题号清单判断 —— 对所有新增文件生效，不区分扩展名/目录。
+
+    这是 2026-12-08 事故补上的专门规则：`scripts/` 和 `.py` 文件被规则 3 排除，
+    但里面若硬编码了整份选题单（如 ``MCQ_IDS = [...]``），同样是泄题。此规则
+    只认"大量剑桥题号"这一个信号，正常代码/文档里零星 1~2 个题号不会误拦。
+    """
+    if path.startswith(PUBLIC_BY_DESIGN):
+        return []
+    try:
+        if os.path.getsize(path) > MAX_SCAN_BYTES:
+            return []
+        data = open(path, "rb").read()
+    except OSError:
+        return []
+    ids = set(QUESTION_ID_RE.findall(data))
+    if len(ids) >= QUESTION_ID_THRESHOLD:
+        return [f"硬编码剑桥题号清单（{len(ids)} 个不同题号）—— 等同选题单，泄题"]
+    return []
+
+
 def main() -> int:
     if os.environ.get("CHEMBANK_ALLOW_LOCAL_ONLY_COMMIT") == "1":
         print("⚠️  guard_local_only：已被 CHEMBANK_ALLOW_LOCAL_ONLY_COMMIT=1 显式放行。")
@@ -165,10 +200,12 @@ def main() -> int:
 
     flagged: list[tuple[str, list[str]]] = []
     for f in files:
-        # 路径规则对所有暂存文件生效；内容规则只查本次新增的文件
+        # 路径规则对所有暂存文件生效；内容规则只查本次新增的文件；
+        # 题号清单规则对本次新增文件额外无条件生效（含 .py / scripts/）
         reasons = check_path(f)
         if f in added:
             reasons += check_content(f)
+            reasons += check_question_ids(f)
         if reasons:
             flagged.append((f, reasons))
 

@@ -137,6 +137,16 @@ scripts/_ex_ig_exam.py
 scripts/build-redox-kinetics-exam.py
 .cursor/skills/chembank-exam/
 
+# 组卷 / 选题 / 答案 / worked-solutions / 渲染脚本 —— 本地 only（泄题风险）。
+# 之前只有精确文件名，漏掉了新加的 build_midterm_s1.py（含期末选题单/题号，
+# 已推送到公开仓库）。这里改用通配兜底：任何 build* / *answer* / *solution* /
+# *shuffle* / render* 脚本都不进公开仓库。
+scripts/build*.py
+scripts/*answer*.py
+scripts/*solution*.py
+scripts/*shuffle*.py
+scripts/render*.py
+
 # 选题/组卷中间产物（本地 only · 泄题风险）
 # 「题目清单」「精选」= 老师按考点整理选题单（含答案），等同 pick/，公开即泄题
 *题目清单*.md

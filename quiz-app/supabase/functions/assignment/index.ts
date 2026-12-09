@@ -295,6 +295,58 @@ Deno.serve(async (req: Request) => {
       return json(200, { assignment: renamed });
     }
 
+    if (action === "delete") {
+      // 删除整份作业及其全部关联数据（答案表、提交记录、标准答案）。
+      // 仅教师口令可用；按依赖顺序先删子表，最后删作业本身。
+      const token = clean(body.teacher_token);
+      if (!TEACHER_TOKEN || !tokEq(token, TEACHER_TOKEN)) {
+        return json(401, { error: "unauthorized" });
+      }
+      const id = Number(body.assignment_id);
+      if (!id) return json(400, { error: "missing assignment_id" });
+
+      const { error: kErr } = await supabase
+        .from("assignment_answer_keys").delete().eq("assignment_id", id);
+      if (kErr) return json(500, { error: kErr.message });
+      const { error: aErr } = await supabase
+        .from("answers").delete().eq("assignment_id", id);
+      if (aErr) return json(500, { error: aErr.message });
+      const { error: sErr } = await supabase
+        .from("submissions").delete().eq("assignment_id", id);
+      if (sErr) return json(500, { error: sErr.message });
+
+      const { data: del, error: dErr } = await supabase
+        .from("assignments").delete().eq("id", id).select("id, title").single();
+      if (dErr) return json(500, { error: dErr.message });
+      return json(200, { deleted: del });
+    }
+
+    if (action === "delete") {
+      // 删除整份作业及其全部关联数据（答案表、提交记录、标准答案）。
+      // 仅教师口令可用；按依赖顺序先删子表，最后删作业本身。
+      const token = clean(body.teacher_token);
+      if (!TEACHER_TOKEN || !tokEq(token, TEACHER_TOKEN)) {
+        return json(401, { error: "unauthorized" });
+      }
+      const id = Number(body.assignment_id);
+      if (!id) return json(400, { error: "missing assignment_id" });
+
+      const { error: kErr } = await supabase
+        .from("assignment_answer_keys").delete().eq("assignment_id", id);
+      if (kErr) return json(500, { error: kErr.message });
+      const { error: aErr } = await supabase
+        .from("answers").delete().eq("assignment_id", id);
+      if (aErr) return json(500, { error: aErr.message });
+      const { error: sErr } = await supabase
+        .from("submissions").delete().eq("assignment_id", id);
+      if (sErr) return json(500, { error: sErr.message });
+
+      const { data: del, error: dErr } = await supabase
+        .from("assignments").delete().eq("id", id).select("id, title").single();
+      if (dErr) return json(500, { error: dErr.message });
+      return json(200, { deleted: del });
+    }
+
     if (action === "replaceQuestions") {
       // 换掉已发布作业的整套题面：改 question_ids / question_snapshot，并重建标准答案。
       // 作业 ID 不变，学生手上的链接和成绩归属都不受影响。

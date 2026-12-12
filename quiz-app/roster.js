@@ -402,6 +402,8 @@ window.ChemBankPortal = {
         ? ("IG " + this.compressCodes(codes))
         : ("IG " + String((a && a.id) || "x"));
     }
+    const christmas = title.match(/^Christmas Homework (\d+)\b/i);
+    if (christmas) return "AS-Christmas-" + christmas[1];
     const slug = this.topicSlug(title, track);
     /* Units split across several homeworks (Stoichiometry, Equilibria, Reaction
        kinetics) are labelled by their own numbering: "...homework 3..." -> AS-<slug>-3,
@@ -418,6 +420,7 @@ window.ChemBankPortal = {
   homeworkGroup: function (title, track) {
     const t = title || "";
     if (track === "ig") return this.igGroupLabel(t);
+    if (/^Christmas Homework \d+\b/i.test(t)) return "Christmas";
     /* Stoichiometry has its own folder — it must NOT be filed under bonding. */
     if (/stoichiometr/i.test(t)) return "2 Stoichiometry";
     if (/^3\.\d/.test(t) || /electronegativity|ionic bonding|metallic bonding|sigma\s*\/\s*pi|shapes of molecules|intermolecular/i.test(t)) {
@@ -445,7 +448,7 @@ window.ChemBankPortal = {
     const track = opts.track === "ig" ? "ig" : "as";
     const order = track === "ig"
       ? null
-      : ["Atomic Structure", "2 Stoichiometry", "3 Chemical bonding", "4 States of matter", "5 Chemical energetics", "6 Redox", "7 Equilibria", "8 Reaction kinetics", "9 The Periodic Table: chemical periodicity", "10 Group 2", "11 Group 17 Halogens", "12 Nitrogen and Sulfur", "Other"];
+      : ["Atomic Structure", "2 Stoichiometry", "3 Chemical bonding", "4 States of matter", "5 Chemical energetics", "6 Redox", "7 Equilibria", "8 Reaction kinetics", "9 The Periodic Table: chemical periodicity", "10 Group 2", "11 Group 17 Halogens", "12 Nitrogen and Sulfur", "Christmas", "Other"];
     try {
       if (!window.HomeworkDB) throw new Error("HomeworkDB missing");
       const all = await window.HomeworkDB.listAssignments();

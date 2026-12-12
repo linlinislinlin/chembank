@@ -436,6 +436,7 @@ window.ChemBankPortal = {
     if (/^9[\s.]/.test(t) || /periodic/i.test(t)) return "9 The Periodic Table: chemical periodicity";
     if (/^10[\s.]/.test(t) || /group\s*2\b/i.test(t)) return "10 Group 2";
     if (/^11[\s.]/.test(t) || /group\s*17\b|halogen|halide/i.test(t)) return "11 Group 17 Halogens";
+    if (/^12[\s.]|nitrogen\s*(?:and|&)\s*sul(?:f|ph)ur/i.test(t)) return "12 Nitrogen and Sulfur";
     return "Other";
   },
   renderHomeworkList: async function (opts) {
@@ -444,7 +445,7 @@ window.ChemBankPortal = {
     const track = opts.track === "ig" ? "ig" : "as";
     const order = track === "ig"
       ? null
-      : ["Atomic Structure", "2 Stoichiometry", "3 Chemical bonding", "4 States of matter", "5 Chemical energetics", "6 Redox", "7 Equilibria", "8 Reaction kinetics", "9 The Periodic Table: chemical periodicity", "10 Group 2", "11 Group 17 Halogens", "Other"];
+      : ["Atomic Structure", "2 Stoichiometry", "3 Chemical bonding", "4 States of matter", "5 Chemical energetics", "6 Redox", "7 Equilibria", "8 Reaction kinetics", "9 The Periodic Table: chemical periodicity", "10 Group 2", "11 Group 17 Halogens", "12 Nitrogen and Sulfur", "Other"];
     try {
       if (!window.HomeworkDB) throw new Error("HomeworkDB missing");
       const all = await window.HomeworkDB.listAssignments();

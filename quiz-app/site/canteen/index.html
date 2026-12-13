@@ -339,6 +339,29 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   .top__brand h1 { font-size: 30px; }
 }
 </style>
+<style>
+/* ChemBank line icons */
+.ui-icon { display:inline-flex; width:1.05em; height:1.05em; vertical-align:-.16em; flex:none; }
+.ui-icon::before { content:""; width:100%; height:100%; background:currentColor;
+  -webkit-mask:var(--icon) center / contain no-repeat; mask:var(--icon) center / contain no-repeat; }
+.ui-sun { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2017h16M7.5%2014.5a4.5%204.5%200%200%201%209%200M12%205v2m-6.5%203L4%208.5m14.5%201.5%201.5-1.5%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-meal { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012h16a8%208%200%200%201-16%200zm3%207h10M8%209c-1.5-2%201.5-2.5%200-4m4%204c-1.5-2%201.5-2.5%200-4m4%204c-1.5-2%201.5-2.5%200-4%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-moon { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19.5%2015.5a8%208%200%200%201-11-11%208%208%200%201%200%2011%2011z%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-cake { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2019h14V9H5zM5%2015h14m-7-6V6m0-3h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-fish { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012c5-6%2010-6%2014-2l4-3v10l-4-3c-4%204-9%204-14-2zm5-1h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-egg { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2014c0%204-2.7%206-6%206s-6-2-6-6c0-3%202.8-9%206-9s6%206%206%209z%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-milk { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2010l3-5h6l3%205v10H6zm0%200h12m-6%200v10m0-10%203-5%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-star { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%203.5%202.7%205.6%206.2.8-4.5%204.4%201.1%206.2-5.5-3-5.5%203%201.1-6.2-4.5-4.4%206.2-.8z%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-warning { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M11.1%205c.4-.7%201.4-.7%201.8%200l7%2012.8c.4.8-.1%201.7-1%201.7H5.1c-.9%200-1.4-.9-1-1.7zM12%209v4.5m0%202.7h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-pork { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2010V5l5%202h2l5-2v5m2%203c0%204-3.6%207-8%207s-8-3-8-7%203.6-6%208-6%208%202%208%206z%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2214%22%20rx%3D%223%22%20ry%3D%222%22%2F%3E%3Cpath%20d%3D%22M11%2014h.1m1.8%200h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-beef { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%209C3%209%203%206%204%204c2%203%204%202%205%203h6c1-1%203%200%205-3%201%202%201%205-3%205m0%200v5a5%205%200%200%201-10%200V9%22%2F%3E%3Cpath%20d%3D%22M9%2015c1-2%205-2%206%200v2H9z%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-chicken { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2013a5%205%200%200%201%2010%200l3%202-3%201c-1%203-3%204-6%204s-5-1-5-4H4zM9%208c-1-1-1-3%201-3s2%201%202%202c0-2%202-3%203-1v3m.1%204h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-lamb { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2012H4c-2-4%201-5%203-4%20.5-3%204-4%205-2%202-2%205-1%205%202%202-1%205%200%203%204h-3v2c0%203-2.2%206-5%206s-5-3-5-6zm3%201h.1m3.8%200h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-duck { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%2012c1-2%200-3%200-5a3.5%203.5%200%201%201%207%200l4%201-4%202c0%203%202%203%205%202-1%205-4%207-9%207-4%200-6-2-7-6%201%200%203%200%204-1zm4-5h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.ui-shrimp { --icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.55%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2015c-1%203-5%205-9%203-4-2-5-7-2-10%202-3%207-4%2010-2l2%202-3%202c-2-1-4%200-4%202s2%204%204%203l4-2-1%204m-5-11-1%202m-4%200%201%202m-3%202%202%201m1%203%201-2%22%2F%3E%3C%2Fsvg%3E"); }
+.meal__icon .ui-icon { color:var(--mc); }
+.star.is-on .ui-icon::before { background:#ac724b; }
+</style>
 </head>
 <body>
 <script>
@@ -441,10 +464,10 @@ exports.getCurrentMeal = getCurrentMeal;
 exports.getMealTimeRange = getMealTimeRange;
 exports.MEAL_ORDER = ['breakfast', 'lunch', 'dinner', 'snack'];
 exports.MEAL_META = [
-    { type: 'breakfast', label: '早餐', labelEn: 'Breakfast', icon: '🌅', start: '06:00', end: '09:30' },
-    { type: 'lunch', label: '午餐', labelEn: 'Lunch', icon: '🍱', start: '11:00', end: '14:00' },
-    { type: 'dinner', label: '晚餐', labelEn: 'Dinner', icon: '🌙', start: '17:00', end: '20:00' },
-    { type: 'snack', label: '点心', labelEn: 'Snack', icon: '🍰', start: '15:00', end: '17:00' },
+    { type: 'breakfast', label: '早餐', labelEn: 'Breakfast', icon: 'sun', start: '06:00', end: '09:30' },
+    { type: 'lunch', label: '午餐', labelEn: 'Lunch', icon: 'meal', start: '11:00', end: '14:00' },
+    { type: 'dinner', label: '晚餐', labelEn: 'Dinner', icon: 'moon', start: '17:00', end: '20:00' },
+    { type: 'snack', label: '点心', labelEn: 'Snack', icon: 'cake', start: '15:00', end: '17:00' },
 ];
 function getMealMeta(type) {
     return exports.MEAL_META.find((m) => m.type === type) || exports.MEAL_META[0];
@@ -3389,15 +3412,15 @@ __defs["services/foodService.ts"] = function (module, exports, __req) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.detectMeatIcon = detectMeatIcon;
 const MEAT_RULES = [
-    { icon: '🐷', keywords: ['猪排', '猪蹄', '排骨', '猪肉', '红烧肉', '回锅肉', '猪', 'pork'] },
-    { icon: '🐮', keywords: ['牛柳', '牛肉', '牛排', '牛腩', '牛', 'beef'] },
-    { icon: '🐔', keywords: ['鸡', 'chicken'] },
-    { icon: '🐑', keywords: ['羊', 'lamb', 'mutton'] },
-    { icon: '🐟', keywords: ['鱼', 'fish'] },
-    { icon: '🦆', keywords: ['鸭', 'duck'] },
-    { icon: '🦐', keywords: ['虾', 'shrimp', 'prawn'] },
-    { icon: '🥚', keywords: ['蛋', 'egg'] },
-    { icon: '🥛', keywords: ['牛奶', '酸奶', '豆浆', 'milk', 'yogurt'] },
+    { icon: 'pork', keywords: ['猪排', '猪蹄', '排骨', '猪肉', '红烧肉', '回锅肉', '猪', 'pork'] },
+    { icon: 'beef', keywords: ['牛柳', '牛肉', '牛排', '牛腩', '牛', 'beef'] },
+    { icon: 'chicken', keywords: ['鸡', 'chicken'] },
+    { icon: 'lamb', keywords: ['羊', 'lamb', 'mutton'] },
+    { icon: 'fish', keywords: ['鱼', 'fish'] },
+    { icon: 'duck', keywords: ['鸭', 'duck'] },
+    { icon: 'shrimp', keywords: ['虾', 'shrimp', 'prawn'] },
+    { icon: 'egg', keywords: ['蛋', 'egg'] },
+    { icon: 'milk', keywords: ['牛奶', '酸奶', '豆浆', 'milk', 'yogurt'] },
 ];
 function detectMeatIcon(name) {
     const n = (name || '').toLowerCase();
@@ -4222,9 +4245,9 @@ function dishRow(d, date, meal, favs) {
         ${en ? `<span class="dish__en">${esc(en)}</span>` : ''}
         <span class="dish__kcal">${kcal ? `${approx ? '≈' : ''}${kcal} kcal · ${esc((0, servingUnits_1.describeServingUnit)(name, 1, (0, servingUnits_1.unitsForDish)(name)[0]))}` : '热量待补'}${d.category ? ` <span class="dish__cat">${esc(d.category)}</span>` : ''}</span>
       </div>
-      ${meat ? `<span class="dish__meat" title="含荤">${esc(meat)}</span>` : ''}
+      ${meat ? `<span class="dish__meat" title="含荤"><span class="ui-icon ui-${esc(meat)}" aria-hidden="true"></span></span>` : ''}
       <button class="star ${isFav ? 'is-on' : ''}" data-act="fav" data-name="${esc(name)}"
-        title="${isFav ? '取消收藏' : '收藏这道菜'}" aria-label="收藏">${isFav ? '★' : '☆'}</button>
+        title="${isFav ? '取消收藏' : '收藏这道菜'}" aria-label="${isFav ? '取消收藏' : '收藏'}" aria-pressed="${isFav}"><span class="ui-icon ui-star" aria-hidden="true"></span></button>
       <button class="add ${servings ? 'is-count' : ''}" data-act="add" data-date="${esc(date)}"
         data-meal="${esc(meal)}" data-name="${esc(name)}" title="记一份">＋${servings ? `<span class="add__n">${servings}</span>` : ''}</button>
     </li>`;
@@ -4243,7 +4266,7 @@ function mealSection(type, meal, date, opts = {}) {
     return `
     <section class="meal type-${type} ${opts.highlight ? 'is-now' : ''} ${open ? 'is-open' : ''}">
       <button class="meal__head" data-act="toggle" data-date="${esc(date)}" data-meal="${esc(type)}">
-        <span class="meal__icon">${meta.icon}</span>
+        <span class="meal__icon"><span class="ui-icon ui-${meta.icon}" aria-hidden="true"></span></span>
         <span class="meal__titles">
           <span class="meal__title">${meta.label}<i>${meta.labelEn}</i></span>
           <span class="meal__meta">${(0, mealTimes_1.getMealTimeRange)(type)} · ${featuredOnly ? `今日推荐 ${dishes.length} 道` : dishes.length ? `${dishes.length} 道菜` : '未列出'}</span>
@@ -4251,7 +4274,7 @@ function mealSection(type, meal, date, opts = {}) {
         <span class="meal__right">
           ${opts.highlight ? '<b class="badge">现在</b>' : ''}
           ${featuredOnly && !opts.highlight ? '<b class="badge badge--soft">推荐</b>' : ''}
-          ${lowConf ? '<b class="badge badge--warn" title="识别置信度低">⚠</b>' : ''}
+          ${lowConf ? '<b class="badge badge--warn" title="识别置信度低" aria-label="识别置信度低"><span class="ui-icon ui-warning" aria-hidden="true"></span></b>' : ''}
           ${intake.count ? `<b class="meal__kcal">${intake.kcal} kcal</b>` : ''}
           <span class="chev">›</span>
         </span>
@@ -4315,7 +4338,7 @@ async function viewToday() {
        </button>`
         : `<button class="pill pill--blank" data-act="open-log"><b>＋</b><span>记录${esc(date === today ? '今天' : '这天')}吃了什么</span></button>`;
     return `${head}${pill}<div class="meals">${sections}</div>
-    <p class="hint">点餐次展开菜单 · 点 ＋ 记一份 · 点 ☆ 收藏</p>`;
+    <p class="hint">点餐次展开菜单 · 点 ＋ 记一份 · 点星标收藏</p>`;
 }
 /**
  * 最近一次有菜单的那天。
@@ -4403,7 +4426,7 @@ async function viewMe() {
         ? prefs.favourites
             .map((f) => `<span class="chip">${esc(f)}<button data-act="unfav" data-name="${esc(f)}" aria-label="移除">×</button></span>`)
             .join('')
-        : '<span class="muted">还没有收藏。在菜单里点 ☆ 就能加。</span>';
+        : '<span class="muted">还没有收藏。在菜单里点星标就能加。</span>';
     // 收藏选择器：字典里所有菜，中英文都能搜
     const q = state.favQuery.trim().toLowerCase();
     const all = ALL_DISHES;
@@ -4416,7 +4439,7 @@ async function viewMe() {
         .map((n) => `<li class="pick ${favSet.has(n) ? 'is-on' : ''}" data-act="fav" data-name="${esc(n)}">
         <span class="pick__n">${esc(n)}</span>
         <span class="pick__en">${esc((0, dishNames_1.dishEn)(n) || '')}</span>
-        <span class="pick__c">${favSet.has(n) ? '★' : '☆'}</span>
+        <span class="pick__c"><span class="ui-icon ui-star" aria-hidden="true"></span>${favSet.has(n) ? " ✓" : ""}</span>
       </li>`)
         .join('');
     let weekCount = 0;
@@ -4515,7 +4538,7 @@ function sheetLog() {
             .join('');
         return `
       <div class="logmeal">
-        <div class="logmeal__head"><b>${meta.icon} ${meta.label}</b><span>${sum.kcal} kcal</span></div>
+        <div class="logmeal__head"><b><span class="ui-icon ui-${meta.icon}" aria-hidden="true"></span> ${meta.label}</b><span>${sum.kcal} kcal</span></div>
         <ul>${rows}</ul>
       </div>`;
     }).join('');

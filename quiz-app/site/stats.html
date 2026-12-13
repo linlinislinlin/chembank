@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="theme.css?v=line-icons" />
 <style>
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
@@ -175,7 +175,7 @@
 </head>
 <body>
 <header>
-  <h1>📊 作业统计</h1>
+  <h1><span class="ui-icon ui-chart" aria-hidden="true"></span> 作业统计</h1>
   <div class="nav">
     <a href="home.html">Home</a>
     <a href="assign.html">布置作业</a>
@@ -188,7 +188,7 @@
 <!-- 教师口令登录门：口令正确前不加载/也不查询任何统计 -->
 <div class="gate" id="loginGate">
   <div class="card" style="text-align:left">
-    <h2>🔒 教师口令</h2>
+    <h2><span class="ui-icon ui-lock" aria-hidden="true"></span> 教师口令</h2>
     <p class="small-note" style="margin:0 0 4px">请输入教师口令以查看统计数据。</p>
     <input class="input" id="tokenInput" type="password" placeholder="教师口令" style="margin-top:6px" />
     <div class="err" id="gateErr"></div>
@@ -247,7 +247,7 @@
 
   <!-- 评论审核（教师）：一键查看全部学生评论并删除不当内容 -->
   <div class="card" id="modCard">
-    <h2>💬 评论审核</h2>
+    <h2><span class="ui-icon ui-chat" aria-hidden="true"></span> 评论审核</h2>
     <div class="small-note" style="margin:0 0 8px">一键查看全部学生评论（最新在前），每条附题目出处，可直接删除不当内容。评论只显示学号后 4 位、不含姓名。</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="btn" id="modAll" type="button">查看全部评论</button>
@@ -263,10 +263,10 @@
 <script src="structured-data.js?v=20260906z"></script>
 <script src="question-solutions.js?v=20261012a"></script>
 <script src="question-worked-solutions.js?v=20261108c"></script>
-<script src="roster.js?v=20261108a"></script>
-<script src="config.js?v=20260906c"></script>
+<script src="roster.js?v=student-number-login"></script>
+<script src="config.js?v=course-release"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-client.js?v=20260913d"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
 <script>
 "use strict";
 const ALL = (window.CHEMBANK_DATA && window.CHEMBANK_DATA.questions) || [];
@@ -274,10 +274,6 @@ const STRUCTURED = (window.STRUCTURED_DATA && window.STRUCTURED_DATA.questions) 
 const BYID = new Map(ALL.map(q => [q.id, q]));
 STRUCTURED.forEach(q => BYID.set(q.id, q));
 const DB = window.HomeworkDB;
-
-// 与 homework.html 约定的「口令交接」键名：统计页点「用 Tester 打开学生页」时
-// 短暂写入 localStorage，学生页读走后立即销毁（2 分钟有效）。
-const TESTER_HANDOFF_KEY = "chembank-tester-handoff";
 
 let assignments = [];
 let trackFilter = "";
@@ -342,13 +338,13 @@ function renderModeration(comments, latestFirst) {
     if (qctx) {
       const qline = document.createElement("div");
       qline.className = "mod-q";
-      qline.innerHTML = '📌 <b>' + esc(qctx.label) + '</b>'
+      qline.innerHTML = '<span class="ui-icon ui-pin" aria-hidden="true"></span> <b>' + esc(qctx.label) + '</b>'
         + (qctx.snippet ? ' · ' + esc(qctx.snippet) : '');
       row.appendChild(qline);
     } else {
       const qline = document.createElement("div");
       qline.className = "mod-q";
-      qline.textContent = '📌 ' + c.question_id;
+      qline.innerHTML = '<span class="ui-icon ui-pin" aria-hidden="true"></span> ' + esc(c.question_id);
       row.appendChild(qline);
     }
     const head = document.createElement("div");
@@ -356,7 +352,7 @@ function renderModeration(comments, latestFirst) {
     head.innerHTML =
       '<span class="mod-who">' + esc(c.student_no) + '</span>' +
       '<span class="mod-time">' + new Date(c.created_at).toLocaleString("zh-CN", { hour12: false }) + '</span>' +
-      '<span class="mod-meta">👍 ' + c.likes + (c.parent_id ? " · 回复" : "") + "</span>";
+      '<span class="mod-meta"><span class="ui-icon ui-like" aria-hidden="true"></span> ' + c.likes + (c.parent_id ? " · 回复" : "") + "</span>";
     const body = document.createElement("div");
     body.className = "mod-body";
     body.textContent = c.body;
@@ -501,7 +497,7 @@ async function selectAssignment(id, pillEl) {
     // 口令错误/失效：清掉缓存并退回登录框。否则错误口令会一直假装「已登录」
     // （作业列表是公开可读的，不校验口令，很容易让人误以为登录成功）。
     if (/口令|token|access/i.test(msg)) {
-      try { sessionStorage.removeItem("stats-token"); } catch (_) {}
+      try { window.ChemBankSession.saveTeacher(null); } catch (_) {}
       __token = null;
       showStatsErr("教师口令无效或已更改，正在返回登录框，请重新输入…");
       setTimeout(() => location.reload(), 1400);
@@ -597,23 +593,9 @@ function renderOverview(ass, qs, rows, submissions) {
     testerOpen.style.display = "block";
     testerOpen.innerHTML = "";
     const a = document.createElement("a");
-    a.href = "homework.html?id=" + encodeURIComponent(ass.id) + "&track=" + encodeURIComponent(track) + "&v=20261108c";
-    a.target = "_blank";
-    a.rel = "noopener";
+    a.href = "homework.html?id=" + encodeURIComponent(ass.id) + "&track=" + encodeURIComponent(track) + "&tester=1";
     a.textContent = "用 Tester 打开学生页";
-    // 口令交接：统计页已经持有口令，而老师往往并不记得它（登录框被 sessionStorage 跳过）。
-    // 点击时把口令短暂放进 localStorage（2 分钟有效，学生页读走后立即销毁），
-    // 学生页据此自动填入 Tester 的口令框，老师不必手打。
-    a.onclick = () => {
-      try {
-        localStorage.setItem(TESTER_HANDOFF_KEY, JSON.stringify({
-          token: __token || "",
-          exp: Date.now() + 120000,
-        }));
-      } catch (e) {}
-    };
     testerOpen.appendChild(a);
-    testerOpen.appendChild(document.createTextNode(" · 选 Tester：口令会自动带过去，直接 Start"));
 
     const cp = document.createElement("button");
     cp.type = "button";
@@ -979,11 +961,11 @@ function questionDetailHTML(it) {
       const topN = topWrong ? topWrong[1] : 0;
       const ratio = wrong ? topN / wrong : 0;
       if (topN >= 2 && ratio >= 0.5) {
-        diag = `<div class="diag common">⚠️ <b>普遍误区</b>：${wrong} 个错答里有 <b>${topN}</b> 个选了 <b>${esc(topWrong[0])}</b> —— 多数人栽在同一个坑，值得当堂重点讲。</div>`;
+        diag = `<div class="diag common"><span class="ui-icon ui-warning" aria-hidden="true"></span> <b>普遍误区</b>：${wrong} 个错答里有 <b>${topN}</b> 个选了 <b>${esc(topWrong[0])}</b> —— 多数人栽在同一个坑，值得当堂重点讲。</div>`;
       } else if (wrong === 1) {
-        diag = `<div class="diag minor">🔸 <b>个别疏忽</b>：只有 1 人答错，属个人问题，不必全班讲。</div>`;
+        diag = `<div class="diag minor"><span class="ui-icon ui-diamond" aria-hidden="true"></span> <b>个别疏忽</b>：只有 1 人答错，属个人问题，不必全班讲。</div>`;
       } else {
-        diag = `<div class="diag minor">🔸 <b>错答分散</b>：${wrong} 个错答分散在多个选项，没有集中的误区，多为粗心或个别知识漏洞。</div>`;
+        diag = `<div class="diag minor"><span class="ui-icon ui-diamond" aria-hidden="true"></span> <b>错答分散</b>：${wrong} 个错答分散在多个选项，没有集中的误区，多为粗心或个别知识漏洞。</div>`;
       }
     }
 
@@ -1012,7 +994,7 @@ function questionDetailHTML(it) {
     + "</div>";
 
   const notYetLine = `<div class="who-line missing"><span class="who-k">未提交 ${notYet.length} 人</span>`
-    + (notYet.length ? notYet.map(s => chip(s, "none")).join("") : '<span class="muted">全班都交了 🎉</span>') + "</div>";
+    + (notYet.length ? notYet.map(s => chip(s, "none")).join("") : '<span class="muted">全班都交了 <span class="ui-icon ui-spark" aria-hidden="true"></span></span>') + "</div>";
 
   // 默认折叠：summary 只给人数（不含姓名），点开才显示姓名 → 投屏安全。
   const whoSummary = isStructured
@@ -1043,7 +1025,7 @@ function questionDetailHTML(it) {
   const worked = (window.QUESTION_WORKED || {})[q.id];
   const workedHtml = worked && worked.solution
     ? `<div class="q-worked">
-      <div class="worked-head">📖 做题解析（Worked solution）</div>
+      <div class="worked-head"><span class="ui-icon ui-book" aria-hidden="true"></span> 做题解析（Worked solution）</div>
       <div class="worked-body">${esc(worked.solution)}</div>
     </div>`
     : "";
@@ -1091,17 +1073,18 @@ function setupGate() {
   const err = document.getElementById("gateErr");
   const btn = document.getElementById("gateBtn");
 
-  const unlock = async () => {
-    const v = input.value.trim();
+  const unlock = async (cached = "") => {
+    const v = cached || input.value.trim();
     if (!v) { err.textContent = "请输入教师口令"; input.focus(); return; }
     // 🔒 真实校验：先调后端验证口令，防止「随便输入就进入」。
     btn.disabled = true;
     err.textContent = "";
     try {
-      await window.StampDB.configGet(v);
+      await window.ChemBankPortal.loadTeacherRoster(v);
     } catch (e) {
       btn.disabled = false;
       const msg = String((e && e.message) || e || "");
+      if (/unauthorized|no access/i.test(msg)) window.ChemBankSession.saveTeacher(null);
       err.textContent = /unauthorized|no access/i.test(msg) ? "口令错误，请重试" : ("无法连接服务器：" + msg);
       input.focus();
       input.select();
@@ -1109,19 +1092,19 @@ function setupGate() {
     }
     __token = v;
     // 记住口令（仅当次会话），刷新页面不用再输
-    try { sessionStorage.setItem("stats-token", __token); } catch (e) {}
+    try { window.ChemBankSession.saveTeacher(__token); } catch (e) {}
     btn.disabled = false;
     document.getElementById("loginGate").style.display = "none";
     document.getElementById("mainWrap").style.display = "block";
     loadAssignments();
   };
-  btn.onclick = unlock;
+  btn.onclick = () => unlock();
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); unlock(); } });
 
   // 本会话已通过 → 跳过登录，直接进入
   try {
-    const cached = sessionStorage.getItem("stats-token");
-    if (cached) { __token = cached; document.getElementById("loginGate").style.display = "none"; document.getElementById("mainWrap").style.display = "block"; loadAssignments(); return; }
+    const cached = window.ChemBankSession.teacher();
+    if (cached) { unlock(cached); return; }
   } catch (e) {}
   input.focus();
 }

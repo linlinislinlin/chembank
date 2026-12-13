@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="theme.css?v=line-icons" />
 <style>
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
@@ -64,11 +64,13 @@
 </head>
 <body>
 <header>
-  <h1>⚗️ ChemBank 作业后台</h1>
+  <h1><span class="ui-icon ui-flask" aria-hidden="true"></span> ChemBank 作业后台</h1>
   <div class="nav">
     <a href="home.html">Home</a>
     <a href="assign.html" class="on">布置作业</a>
     <a href="stats.html">查看统计</a>
+    <a href="as.html?preview=tester">AS 学生预览</a>
+    <a href="ig.html?preview=tester">IGCSE 学生预览</a>
     <a href="stamp-card-admin.html">Stamps</a>
     <a href="stamp-admin.html">抽奖管理</a>
   </div>
@@ -76,7 +78,7 @@
 
 <div class="wrap" id="loginGate" style="max-width:420px;margin:80px auto">
   <div class="card">
-    <h2>🔒 教师口令</h2>
+    <h2><span class="ui-icon ui-lock" aria-hidden="true"></span> 教师口令</h2>
     <p style="color:var(--muted);font-size:12px">布置作业需要教师口令（与统计页相同）。</p>
     <input class="input" id="tokenInput" type="password" placeholder="教师口令" />
     <div class="msg err" id="gateErr"></div>
@@ -124,7 +126,7 @@
     <!-- 右栏：题目列表 -->
     <div class="card">
       <h2 id="topicTitle">题目</h2>
-      <input class="input search" id="qsearch" placeholder="🔍 在当前考点内搜索…" />
+      <input class="input search" id="qsearch" placeholder="在当前考点内搜索…" />
       <div class="filters" id="filters">
         <button data-f="cur" class="on">当前考点</button>
         <button data-f="all">全库</button>
@@ -340,8 +342,8 @@ function escapeHtml(s) {
 }
 
 function setupGate() {
-  const unlock = async () => {
-    const v = $("tokenInput").value.trim();
+  const unlock = async (cached = "") => {
+    const v = cached || $("tokenInput").value.trim();
     if (!v) { $("gateErr").textContent = "请输入教师口令"; return; }
     // 🔒 真实校验：先调后端验证口令，防止「随便输入就进入」。
     $("gateBtn").disabled = true;
@@ -357,16 +359,16 @@ function setupGate() {
       return;
     }
     __token = v;
-    try { sessionStorage.setItem("stats-token", __token); } catch (e) {}
+    try { window.ChemBankSession.saveTeacher(__token); } catch (e) {}
     $("gateBtn").disabled = false;
     $("loginGate").style.display = "none";
     $("mainWrap").style.display = "block";
   };
-  $("gateBtn").onclick = unlock;
+  $("gateBtn").onclick = () => unlock();
   $("tokenInput").addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
   try {
-    const cached = sessionStorage.getItem("stats-token");
-    if (cached) { __token = cached; $("loginGate").style.display = "none"; $("mainWrap").style.display = "block"; }
+    const cached = window.ChemBankSession.teacher();
+    if (cached) unlock(cached);
   } catch (e) {}
 }
 
@@ -374,9 +376,9 @@ renderSyl();
 renderList();
 refreshTreeSide();
 </script>
-<script src="config.js?v=20260906c"></script>
+<script src="config.js?v=course-release"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-client.js"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
 <script>setupGate();</script>
 </body>
 </html>

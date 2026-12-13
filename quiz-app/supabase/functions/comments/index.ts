@@ -1,3 +1,4 @@
+import { attachStudent } from "../_shared/student-session.ts";
 // Supabase Edge Function: comments
 //
 // 学生讨论区（评论 + 点赞 + 回复），按题目组织。
@@ -106,6 +107,10 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { body = {}; }
 
   const action = clean(body.action);
+  if (action === "post" || action === "like") {
+    const student = await attachStudent(supabase, body);
+    if (!student) return json(401, { error: "Student sign-in required" });
+  }
 
   try {
     // ---- 读评论树 ----
@@ -127,9 +132,10 @@ Deno.serve(async (req: Request) => {
 
       // 带身份时标出"我点过哪些"（只查不建，读操作不产生新学生行）
       const myLikes = new Set<number>();
+      const caller = await attachStudent(supabase, body);
       const name = clean(body.name);
       const studentNo = clean(body.student_no);
-      if (name && studentNo) {
+      if (caller && name && studentNo) {
         const stu = await findStudent(name, studentNo);
         if (stu) {
           const { data: mine } = await supabase

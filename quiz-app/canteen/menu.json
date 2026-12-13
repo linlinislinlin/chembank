@@ -1,7 +1,1215 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-07T03:08:02.810Z",
+  "generatedAt": "2026-12-13T14:44:27.230Z",
   "weeks": [
+    {
+      "schemaVersion": "1.0",
+      "school": "清澜山学校",
+      "canteen": "学校餐厅",
+      "weekStart": "2026-12-14",
+      "weekEnd": "2026-12-20",
+      "source": {
+        "type": "wechat",
+        "url": "https://mp.weixin.qq.com/s/-eoBvowofxVPxrBuShsI_A",
+        "importedAt": "2026-12-13T22:44:26"
+      },
+      "days": [
+        {
+          "date": "2026-12-14",
+          "weekday": "Monday",
+          "weekdayZh": "周一",
+          "meals": {
+            "breakfast": {
+              "items": [
+                {
+                  "name": "小笼包",
+                  "nameEn": "Steamed Mini Pork Bun"
+                },
+                {
+                  "name": "盐水花生",
+                  "nameEn": "Salted Peanuts"
+                },
+                {
+                  "name": "玉米段",
+                  "nameEn": "Steamed Corn"
+                },
+                {
+                  "name": "炝炒大豆芽",
+                  "nameEn": "Stir-Fried Soybean Sprcy*s"
+                },
+                {
+                  "name": "杂粮粥",
+                  "nameEn": "Mixed Grains Congee"
+                },
+                {
+                  "name": "木耳肉片汤米粉/面",
+                  "nameEn": "Fungus and Pork with Rice Noodle in Soup"
+                },
+                {
+                  "name": "低糖豆浆",
+                  "nameEn": "Low-Sugar Soybean Milk"
+                },
+                {
+                  "name": "吐司篮配果酱",
+                  "nameEn": "Toast with Jam"
+                },
+                {
+                  "name": "紫薯面包",
+                  "nameEn": "Purple Potato Bread"
+                },
+                {
+                  "name": "茶叶蛋",
+                  "nameEn": "Tea Egg"
+                },
+                {
+                  "name": "猪肉早餐肠",
+                  "nameEn": "Pork Breakfast Sausage"
+                },
+                {
+                  "name": "纯牛奶",
+                  "nameEn": "Pure Milk"
+                },
+                {
+                  "name": "红茶",
+                  "nameEn": "Black Tea"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "lunch": {
+              "items": [
+                {
+                  "name": "美式烤肋排",
+                  "nameEn": "Roasted Pork Rib in American Style"
+                },
+                {
+                  "name": "客家盐焗鸡",
+                  "nameEn": "Salty Baked Chicken in HHakka Style"
+                },
+                {
+                  "name": "馒头",
+                  "category": "G1 年级",
+                  "nameEn": "Steamed Bun"
+                },
+                {
+                  "name": "肉松蒸水蛋",
+                  "nameEn": "Steamed Egg with Meat Floss"
+                },
+                {
+                  "name": "蒜茸大白菜",
+                  "nameEn": "Chinese Cabbage with Minced Garlic"
+                },
+                {
+                  "name": "温氏酸奶",
+                  "nameEn": "Wensdi Yogurt"
+                },
+                {
+                  "name": "苹果",
+                  "category": "G1 年级",
+                  "nameEn": "Apple"
+                },
+                {
+                  "name": "松露奶油土豆",
+                  "nameEn": "Truffle Cream Potator"
+                },
+                {
+                  "name": "清炒甘蓝",
+                  "nameEn": "Stir-fried Cabbage"
+                },
+                {
+                  "name": "大虾配豉油辣椒圈",
+                  "nameEn": "Prawns with Chilli Rings in Soya Sauce"
+                },
+                {
+                  "name": "醋溜土豆丝",
+                  "nameEn": "Spicy Sour Shredded Potatoes"
+                },
+                {
+                  "name": "麻婆豆腐",
+                  "nameEn": "Mapo Tofu"
+                },
+                {
+                  "name": "胡萝卜玉米煲大骨",
+                  "nameEn": "Carrot and Corn Stew with Pork Ribs"
+                },
+                {
+                  "name": "咖喱鱼蛋面/米粉",
+                  "nameEn": "Curry Fish Ball Noodles/Rice Noodles"
+                },
+                {
+                  "name": "雪菜红烧肉面/米粉",
+                  "nameEn": "Noodle/Rice Noodle Soup with Preserved Mustard Greens and Braised Pork"
+                },
+                {
+                  "name": "粗粮饭/馒头",
+                  "nameEn": "Coarse Grain Rice / Steamed Bun"
+                },
+                {
+                  "name": "番茄芝士披萨",
+                  "nameEn": "Tomato & Cheese Pizza"
+                },
+                {
+                  "name": "蔬果",
+                  "nameEn": "Vegetables & Fruit"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "dinner": {
+              "items": [
+                {
+                  "name": "香草慢火烤鸭腿",
+                  "nameEn": "Black Pepper Sauce with Coconut Tom Yum Stewed Roast Duck Legs"
+                },
+                {
+                  "name": "蘑菇番茄意面",
+                  "nameEn": "Pasta with Mushroom and Tomato"
+                },
+                {
+                  "name": "黃油蒜茸椰菜花",
+                  "nameEn": "Sauteed Broccoli With arlic and Butter"
+                },
+                {
+                  "name": "梅菜扣肉",
+                  "nameEn": "Braised Pork with Preserved Vegetable ir Soya Sauce"
+                },
+                {
+                  "name": "酸汤羊肉卷",
+                  "nameEn": "Soup Lamb"
+                },
+                {
+                  "name": "西芹脆果鸡丁",
+                  "nameEn": "Diced Chicken with elery and Nut"
+                },
+                {
+                  "name": "红烧南瓜",
+                  "nameEn": "Braised Pumpkin"
+                },
+                {
+                  "name": "蒜苗炒豆干",
+                  "nameEn": "Stir-Fried Dried Tofu with Garlic Sta”"
+                },
+                {
+                  "name": "蒜茸上海青",
+                  "nameEn": "Pak Choy with Minced Garlic"
+                },
+                {
+                  "name": "菠菜瘦肉猪肝汤",
+                  "nameEn": "Spinach and pork Liver Soup"
+                },
+                {
+                  "name": "海苔蛋糕",
+                  "nameEn": "Seaweed Cake"
+                },
+                {
+                  "name": "冬阴功汤面/米粉",
+                  "nameEn": "Shredded Chicken & Potatoes Noodles/Rice Noodles"
+                },
+                {
+                  "name": "橙子",
+                  "nameEn": "Orange"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "snack": {
+              "items": [
+                {
+                  "name": "果汁",
+                  "nameEn": "Juice"
+                },
+                {
+                  "name": "麻薯",
+                  "nameEn": "Mochi"
+                },
+                {
+                  "name": "裙带菜虾皮煮云吞/水饺",
+                  "nameEn": "Shepherd's Purse"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            }
+          }
+        },
+        {
+          "date": "2026-12-15",
+          "weekday": "Tuesday",
+          "weekdayZh": "周二",
+          "meals": {
+            "breakfast": {
+              "items": [
+                {
+                  "name": "豆沙包",
+                  "nameEn": "Red Bean Bun"
+                },
+                {
+                  "name": "炸春卷",
+                  "nameEn": "Fried Spring Rolls"
+                },
+                {
+                  "name": "蒸土豆",
+                  "nameEn": "Steamed Potatoes"
+                },
+                {
+                  "name": "小米椒炒黄瓜条",
+                  "nameEn": "Stir-fried Cucumber"
+                },
+                {
+                  "name": "皮蛋瘦肉粥",
+                  "nameEn": "Preserved Egg and Lean Pork Congee"
+                },
+                {
+                  "name": "胡萝卜鸡蛋炒米粉",
+                  "nameEn": "Stir-fried Rice Noodles with Carrots and Egg"
+                },
+                {
+                  "name": "低糖豆浆",
+                  "nameEn": "Low-Sugar Soybean Milk"
+                },
+                {
+                  "name": "法包",
+                  "nameEn": "Baguette"
+                },
+                {
+                  "name": "巧克力蛋糕",
+                  "nameEn": "Chocolate Cake"
+                },
+                {
+                  "name": "卤水蛋",
+                  "nameEn": "Marinated Egg"
+                },
+                {
+                  "name": "营养麦片",
+                  "nameEn": "Breakfast Cereal"
+                },
+                {
+                  "name": "纯牛奶",
+                  "nameEn": "Pure Milk"
+                },
+                {
+                  "name": "红茶",
+                  "nameEn": "Black Tea"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "lunch": {
+              "items": [
+                {
+                  "name": "香煎巴沙鱼",
+                  "nameEn": "Pan-Fried Sole Fish"
+                },
+                {
+                  "name": "萝卜牛腩",
+                  "nameEn": "Braised Beef Brisket with Radish"
+                },
+                {
+                  "name": "粗粮饭",
+                  "category": "G1 年级",
+                  "nameEn": "Coarse Grain Rice"
+                },
+                {
+                  "name": "莴笋炒瘦肉",
+                  "category": "G1 年级",
+                  "nameEn": "Stir-Fried Sliced Pork with Celtuce"
+                },
+                {
+                  "name": "清炒绿豆芽",
+                  "nameEn": "Stir-Fried Mung Bean Sprouts"
+                },
+                {
+                  "name": "果汁",
+                  "category": "G1 年级",
+                  "nameEn": "Juice"
+                },
+                {
+                  "name": "橙子",
+                  "nameEn": "Orange"
+                },
+                {
+                  "name": "蒜片榄油炒意粉",
+                  "nameEn": "Olive Oil Spaghetti with Sliced Garlic"
+                },
+                {
+                  "name": "蒜香西葫芦",
+                  "nameEn": "Garlic Zucchini"
+                },
+                {
+                  "name": "东莞碌鹅",
+                  "nameEn": "Dongguan Braised Goose"
+                },
+                {
+                  "name": "豆豉圆椒炒瘦肉",
+                  "nameEn": "Sauteed Pork Tenderloin with Sweet Per"
+                },
+                {
+                  "name": "五彩素丁",
+                  "nameEn": "Yam Bean"
+                },
+                {
+                  "name": "辣椒炒攸县香干",
+                  "nameEn": "Stir-fried Dried Bean Curd with Chili"
+                },
+                {
+                  "name": "香芋西米露",
+                  "nameEn": "Sweet Potato Sago Sauce"
+                },
+                {
+                  "name": "金针菇肉丝面/米粉",
+                  "nameEn": "Mushroom Pork Noodles/Rice Noodles"
+                },
+                {
+                  "name": "三杯鸭盖浇面/米粉",
+                  "nameEn": "Soy Sauce Duck Noodles/Rice Noodles"
+                },
+                {
+                  "name": "粗粮饭/馒头",
+                  "nameEn": "Coarse Grain Rice / Steamed Bun"
+                },
+                {
+                  "name": "燕麦欧包",
+                  "nameEn": "Oat bread 265 kc："
+                },
+                {
+                  "name": "蔬果",
+                  "nameEn": "Vegetables & Fruit"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "dinner": {
+              "items": [
+                {
+                  "name": "椰香冬阴功炖鸡",
+                  "nameEn": "Chicker"
+                },
+                {
+                  "name": "法棍",
+                  "nameEn": "Baguette"
+                },
+                {
+                  "name": "烤洋葱",
+                  "nameEn": "Roasted Onion"
+                },
+                {
+                  "name": "紫苏焖鸭",
+                  "nameEn": "Braised Duck with Purple Perilla"
+                },
+                {
+                  "name": "豉汁蒸排骨",
+                  "nameEn": "Steamed Pork Ribs with Soy Sauce"
+                },
+                {
+                  "name": "菜花炒鸡柳",
+                  "nameEn": "Stir-fried Chicken with Cauliflower"
+                },
+                {
+                  "name": "东北大丰收",
+                  "nameEn": "Braised Pork Ribs with Mixed Vegetables"
+                },
+                {
+                  "name": "捞起杏鲍菇",
+                  "nameEn": "Tossed King Oyster Mushroom"
+                },
+                {
+                  "name": "清炒芥菜",
+                  "nameEn": "Sauteed Leaf Mustard"
+                },
+                {
+                  "name": "青菜豆腐汤",
+                  "nameEn": "Tofu and Bok Choy Soup"
+                },
+                {
+                  "name": "墨西哥餐包",
+                  "nameEn": "Bolillo"
+                },
+                {
+                  "name": "油泼面",
+                  "nameEn": "Oil-Splashed Noodles"
+                },
+                {
+                  "name": "卡士酸奶",
+                  "nameEn": "Classy Kiss Yogurt"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "snack": {
+              "items": [
+                {
+                  "name": "温氏酸奶",
+                  "nameEn": "Wensdi Yogurt"
+                },
+                {
+                  "name": "蔓越莓黄油蛋糕",
+                  "nameEn": "Cranberry Butter Cake"
+                },
+                {
+                  "name": "土豆鸡肉面/河粉"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            }
+          }
+        },
+        {
+          "date": "2026-12-16",
+          "weekday": "Wednesday",
+          "weekdayZh": "周三",
+          "meals": {
+            "breakfast": {
+              "items": [
+                {
+                  "name": "大葱鲜肉包",
+                  "nameEn": "Scallion and Pork Runs"
+                },
+                {
+                  "name": "油条",
+                  "nameEn": "Deep-Fried Dough Stick"
+                },
+                {
+                  "name": "小米糕",
+                  "nameEn": "Millet Sponge Cake"
+                },
+                {
+                  "name": "山水豆腐",
+                  "nameEn": "Steamed Tofu with Soy Sauce"
+                },
+                {
+                  "name": "八宝粥",
+                  "nameEn": "Mixed Beans Congee"
+                },
+                {
+                  "name": "榨菜肉丝汤米粉/面",
+                  "nameEn": "Pickled Mustard & Shredded Pork with Rice Noodles in Soup"
+                },
+                {
+                  "name": "低糖豆浆",
+                  "nameEn": "Low-Sugar Soybean Milk"
+                },
+                {
+                  "name": "吐司篮配果酱",
+                  "nameEn": "Toast with Jam"
+                },
+                {
+                  "name": "藜麦面包",
+                  "nameEn": "Quinoa Bread"
+                },
+                {
+                  "name": "豉油煎蛋",
+                  "nameEn": "Fried Egg with Soya Sauce"
+                },
+                {
+                  "name": "肉松蛋糕",
+                  "nameEn": "Pork Floss Cake"
+                },
+                {
+                  "name": "纯牛奶",
+                  "nameEn": "Pure Milk"
+                },
+                {
+                  "name": "红茶",
+                  "nameEn": "Black Tea"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "lunch": {
+              "items": [
+                {
+                  "name": "西西里肉丸",
+                  "nameEn": "Sicilian-Style Beef Meatballs"
+                },
+                {
+                  "name": "东坡肉",
+                  "nameEn": "Braised Dongpo Pork"
+                },
+                {
+                  "name": "家常烧茄子肉沫（不辣）",
+                  "category": "G1 年级",
+                  "nameEn": "Home-Made Fried Eggplant"
+                },
+                {
+                  "name": "素炒三丝",
+                  "nameEn": "Stir-fried Shredded Carrots, Lettuce and Black Fungus"
+                },
+                {
+                  "name": "蒜茸芥菜",
+                  "nameEn": "Sautéed Mustard Greens"
+                },
+                {
+                  "name": "卡士酸奶",
+                  "nameEn": "Classy Kiss Yogurt"
+                },
+                {
+                  "name": "番石榴",
+                  "category": "G1 年级",
+                  "nameEn": "Guava"
+                },
+                {
+                  "name": "卡真薯角",
+                  "nameEn": "Cajun Potato Wedges"
+                },
+                {
+                  "name": "法式田园烩蔬菜",
+                  "nameEn": "French Rustic Braised Vegetables"
+                },
+                {
+                  "name": "椰子鸡",
+                  "nameEn": "Coconut Chicken"
+                },
+                {
+                  "name": "家常烧茄子肉沫",
+                  "nameEn": "e-Made Fried"
+                },
+                {
+                  "name": "时蔬焗鹰嘴豆",
+                  "nameEn": "Baked Chickpeas with Tomato Sauce"
+                },
+                {
+                  "name": "冬瓜薏米煲老鸭",
+                  "nameEn": "Winter Melon and Barley Stewed with Duck"
+                },
+                {
+                  "name": "番茄鸡蛋汤面/米粉",
+                  "nameEn": "Noodles with Tomatoes and Eggs in Soup"
+                },
+                {
+                  "name": "重庆小面",
+                  "nameEn": "Chongqing Spicy Noodles"
+                },
+                {
+                  "name": "粗粮饭/馒头",
+                  "nameEn": "Coarse Grain Rice / Steamed Bun"
+                },
+                {
+                  "name": "原味蛋糕",
+                  "nameEn": "Plain Sponge Cake"
+                },
+                {
+                  "name": "蔬果",
+                  "nameEn": "Vegetables & Fruit"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "dinner": {
+              "items": [
+                {
+                  "name": "吉列猪扒",
+                  "nameEn": "Pork Cutlet"
+                },
+                {
+                  "name": "烤迷你土豆",
+                  "nameEn": "Baked Mini Potato"
+                },
+                {
+                  "name": "蒜香西葫芦",
+                  "nameEn": "Garlic Zucchini"
+                },
+                {
+                  "name": "藤椒辣子鸡",
+                  "nameEn": "Sichuan Pepper Chicken"
+                },
+                {
+                  "name": "香葱蒸鱼块",
+                  "nameEn": "Steamed Fish Cubes with Scallion"
+                },
+                {
+                  "name": "海苔蒸水蛋",
+                  "nameEn": "Steamed Eggs with Seaweed"
+                },
+                {
+                  "name": "金蒜菠菜炒千张",
+                  "nameEn": "Stir-fried Bean Curd with Spinach and Crispyg"
+                },
+                {
+                  "name": "红枣百合蒸南瓜",
+                  "nameEn": "Steamed Pumpkin with Red Dates and Lily Bulb"
+                },
+                {
+                  "name": "蒜香大白菜",
+                  "nameEn": "Chinese Cabbage"
+                },
+                {
+                  "name": "香菇瘦肉汤",
+                  "nameEn": "Lean Pork Soup with Shiitake Mushrooms"
+                },
+                {
+                  "name": "香妃蛋糕",
+                  "nameEn": "Coconut Cake"
+                },
+                {
+                  "name": "冒菜",
+                  "nameEn": "Maocai (Spicy Sichuan Stew)"
+                },
+                {
+                  "name": "梨",
+                  "nameEn": "Pear"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "snack": {
+              "items": [
+                {
+                  "name": "纯牛奶",
+                  "nameEn": "Pure Milk"
+                },
+                {
+                  "name": "全麦提子包",
+                  "nameEn": "Whole-wheat Raisin Bread"
+                },
+                {
+                  "name": "姜丝生菜瘦肉粥",
+                  "nameEn": "Ginger, Lettuce and Lean Pork Porridge"
+                },
+                {
+                  "name": "扬州炒饭/豉油皇炒面",
+                  "nameEn": "Fried Rice in Yangchow Style /Soy Sauce Fried Noodles"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            }
+          }
+        },
+        {
+          "date": "2026-12-17",
+          "weekday": "Thursday",
+          "weekdayZh": "周四",
+          "meals": {
+            "breakfast": {
+              "items": [
+                {
+                  "name": "糯米鸡",
+                  "nameEn": "Sticky Rice in Lotus Leaf"
+                },
+                {
+                  "name": "炒玉米粒",
+                  "nameEn": "Stir Fried Corn Kernels"
+                },
+                {
+                  "name": "烤红薯",
+                  "nameEn": "Roasted Sweet Potatoes"
+                },
+                {
+                  "name": "剁椒大白菜",
+                  "nameEn": "Sour & Hot Chinese Cabbage"
+                },
+                {
+                  "name": "生滚生菜牛肉粥",
+                  "nameEn": "Beef and Lettuce Congee"
+                },
+                {
+                  "name": "番茄鸡蛋汤面/米粉",
+                  "nameEn": "Noodles with Tomatoes and Eggs in Soup"
+                },
+                {
+                  "name": "低糖豆浆",
+                  "nameEn": "Low-Sugar Soybean Milk"
+                },
+                {
+                  "name": "法包",
+                  "nameEn": "Baguette"
+                },
+                {
+                  "name": "黄油蛋糕",
+                  "nameEn": "Butter Cake"
+                },
+                {
+                  "name": "蒸水蛋",
+                  "nameEn": "Steamed Egg"
+                },
+                {
+                  "name": "香甜蛋挞",
+                  "nameEn": "Sweet Egg Tart"
+                },
+                {
+                  "name": "纯牛奶",
+                  "nameEn": "Pure Milk"
+                },
+                {
+                  "name": "红茶",
+                  "nameEn": "Black Tea"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "lunch": {
+              "items": [
+                {
+                  "name": "加勒比烤鸡腿",
+                  "nameEn": "Caribbean Roast Chicken Thighs"
+                },
+                {
+                  "name": "牛丼饭",
+                  "nameEn": "Gyudon"
+                },
+                {
+                  "name": "西兰花炒瘦肉",
+                  "nameEn": "Stir-fried Broccoli with Lean Pork"
+                },
+                {
+                  "name": "香葱嫩豆腐",
+                  "nameEn": "Tofu with Scallions"
+                },
+                {
+                  "name": "清炒包菜",
+                  "nameEn": "Stir-fried Cabbage"
+                },
+                {
+                  "name": "益力多",
+                  "category": "G1 年级",
+                  "nameEn": "Yakult"
+                },
+                {
+                  "name": "杨桃",
+                  "nameEn": "Star Fruit"
+                },
+                {
+                  "name": "茄汁通心粉",
+                  "nameEn": "Macaroni with Tomato Sauce"
+                },
+                {
+                  "name": "烤时蔬",
+                  "nameEn": "Roasted Seasonal Vegetable"
+                },
+                {
+                  "name": "沙姜鸭",
+                  "nameEn": "Galangal Duck"
+                },
+                {
+                  "name": "干煸豆角",
+                  "nameEn": "Fried Green Beans"
+                },
+                {
+                  "name": "雪梨银耳润肺汤",
+                  "nameEn": "Snow Pear and White Fungus Lung-Nourishing"
+                },
+                {
+                  "name": "香菇鸡肉面/米粉",
+                  "nameEn": "Mushroom and Chicken Noodles/Rice Noodles"
+                },
+                {
+                  "name": "红烧排骨面/米粉",
+                  "nameEn": "Braised pork rib Noodles/Rice Noodles"
+                },
+                {
+                  "name": "粗粮饭/馒头",
+                  "nameEn": "Coarse Grain Rice / Steamed Bun"
+                },
+                {
+                  "name": "南瓜椰香布丁",
+                  "nameEn": "Pumpkin Coconut Pudding"
+                },
+                {
+                  "name": "蔬果",
+                  "nameEn": "Vegetables & Fruit"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "dinner": {
+              "items": [
+                {
+                  "name": "西班牙烩牛肉",
+                  "nameEn": "Spanish Style Stewed"
+                },
+                {
+                  "name": "牛油通心粉",
+                  "nameEn": "Butter Macaroni"
+                },
+                {
+                  "name": "清炒甘蓝",
+                  "nameEn": "Stir-fried Cabbage"
+                },
+                {
+                  "name": "卤水猪手",
+                  "nameEn": "Mrinated Pork"
+                },
+                {
+                  "name": "茶香虾",
+                  "nameEn": "Fried Shrimp with Tea"
+                },
+                {
+                  "name": "虎皮尖椒肉沫",
+                  "nameEn": "Sauteed Green Chili per with Minced"
+                },
+                {
+                  "name": "醋溜藕片",
+                  "nameEn": "Stir-fried Lotus Root with Fermented Bean Curd"
+                },
+                {
+                  "name": "芥菜腐竹煲",
+                  "nameEn": "Mustard Greens and Bean Curd Stick Casserole"
+                },
+                {
+                  "name": "清炒冬瓜片",
+                  "nameEn": "Sauteed Winter Melon"
+                },
+                {
+                  "name": "白萝卜雪梨汤",
+                  "nameEn": "White Radish and Snow Pear Soup"
+                },
+                {
+                  "name": "豆沙卷",
+                  "nameEn": "Red Bean Paste Roll"
+                },
+                {
+                  "name": "雪菜肉丝粉/面",
+                  "nameEn": "Pickle and Shredded Pork SoupRice Noodle/Noodles 62kc~！"
+                },
+                {
+                  "name": "椰子水",
+                  "nameEn": "Coconut Water"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "snack": {
+              "items": [
+                {
+                  "name": "香蕉",
+                  "nameEn": "Banana"
+                },
+                {
+                  "name": "原味可颂",
+                  "nameEn": "Butter Croissant"
+                },
+                {
+                  "name": "果汁",
+                  "nameEn": "Juice"
+                },
+                {
+                  "name": "坚果欧包/叉烧包",
+                  "nameEn": "European Bun with Nuts/ Steamed BBQ Pork Bun"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            }
+          }
+        },
+        {
+          "date": "2026-12-18",
+          "weekday": "Friday",
+          "weekdayZh": "周五",
+          "meals": {
+            "breakfast": {
+              "items": [
+                {
+                  "name": "手工酸菜肉包",
+                  "nameEn": "Sauerkraut and Perk P：："
+                },
+                {
+                  "name": "油条",
+                  "nameEn": "Deep-Fried Dough Stick"
+                },
+                {
+                  "name": "南瓜馒头",
+                  "nameEn": "Pumpkin Steamed B"
+                },
+                {
+                  "name": "白灼生菜",
+                  "nameEn": "Poached Lettuce"
+                },
+                {
+                  "name": "燕麦粥",
+                  "nameEn": "Oatmeal Porridge"
+                },
+                {
+                  "name": "肉酱蒸猪肠粉",
+                  "nameEn": "Steamed Rice Noodle Rolls with Meat Sauce"
+                },
+                {
+                  "name": "低糖豆浆",
+                  "nameEn": "Low-Sugar Soybean Milk"
+                },
+                {
+                  "name": "吐司篮配果酱",
+                  "nameEn": "Toast with Jam"
+                },
+                {
+                  "name": "玫瑰豆沙包",
+                  "nameEn": "Rose and Red Bean Paste Bun"
+                },
+                {
+                  "name": "奄列蛋",
+                  "nameEn": "Omelette"
+                },
+                {
+                  "name": "鸡肉早餐肠",
+                  "nameEn": "Chicken Breakfast Sausage"
+                },
+                {
+                  "name": "纯牛奶",
+                  "nameEn": "Pure Milk"
+                },
+                {
+                  "name": "红茶",
+                  "nameEn": "Black Tea"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "lunch": {
+              "items": [
+                {
+                  "name": "德国香肠拼盘",
+                  "nameEn": "German Sausage Platter"
+                },
+                {
+                  "name": "干豆角红烧肉",
+                  "nameEn": "Braised Pork with Dried Beans"
+                },
+                {
+                  "name": "车轮芝士烩意粉",
+                  "nameEn": "Wheel Cheese Spaghetti"
+                },
+                {
+                  "name": "番茄炒蛋",
+                  "nameEn": "Scrambled Eggs with Tomatoes"
+                },
+                {
+                  "name": "盐水菜心",
+                  "nameEn": "Poached Choy Sum in Salted Water"
+                },
+                {
+                  "name": "豆本豆奶",
+                  "category": "G1 年级",
+                  "nameEn": "Soy Milk"
+                },
+                {
+                  "name": "炒杂菜",
+                  "nameEn": "Sauteed Vegetables"
+                },
+                {
+                  "name": "川味水煮鱼",
+                  "nameEn": "Sichuan-Style Poached Fish in Spicy Stock"
+                },
+                {
+                  "name": "罗勒炒菌菇",
+                  "nameEn": "Sauteed Mushrooms with Basil"
+                },
+                {
+                  "name": "芋头丸子",
+                  "nameEn": "Taro Balls"
+                },
+                {
+                  "name": "鲜淮山玉竹煲乌鸡",
+                  "nameEn": "Soup with Fresh Chinese Yam and Solomon' s Seal and Black Chicken"
+                },
+                {
+                  "name": "菠菜猪肝面/粉",
+                  "nameEn": "Spinach and Pork Livel Noodles / Rice Noodles"
+                },
+                {
+                  "name": "经典牛肉红薯面/米粉",
+                  "nameEn": "Classic beef Noodles/Rice Noodles"
+                },
+                {
+                  "name": "粗粮饭/馒头",
+                  "nameEn": "Coarse Grain Rice / Steamed Bun"
+                },
+                {
+                  "name": "原味曲奇",
+                  "nameEn": "Cookie"
+                },
+                {
+                  "name": "蔬果",
+                  "nameEn": "Vegetables & Fruit"
+                },
+                {
+                  "name": "鲜橙柠檬茶",
+                  "nameEn": "Fresh Orange Lemon Tea| surgayeXO"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "dinner": {
+              "items": [
+                {
+                  "name": "蒜香黄油鸡腿肉",
+                  "nameEn": "Garlic Butter Chicken Thighs"
+                },
+                {
+                  "name": "洋葱玉米粒炒饭",
+                  "nameEn": "Fried Rice Onion and Sweet Corn"
+                },
+                {
+                  "name": "炒杂菜",
+                  "nameEn": "Sauteed Vegetables"
+                },
+                {
+                  "name": "广式南乳鸭",
+                  "nameEn": "Cantonese Style Custard Duck"
+                },
+                {
+                  "name": "青蒜尖椒回锅肉",
+                  "nameEn": "Twice Cooked Pork with Chili and Garlic"
+                },
+                {
+                  "name": "木须肉",
+                  "nameEn": "Fried Pork with Fungus & Cucumr"
+                },
+                {
+                  "name": "金沙南瓜",
+                  "nameEn": "Fried Pumpkin with alted Egg Yolk"
+                },
+                {
+                  "name": "粉丝蒸丝瓜",
+                  "nameEn": "Steamed Loofah with Vermicellli"
+                },
+                {
+                  "name": "清炒杭白菜",
+                  "nameEn": "Stir-fried Chinese Cabbage"
+                },
+                {
+                  "name": "黄牙白瘦肉汤",
+                  "nameEn": "Soybean Sprout and Lean Pork Soup"
+                },
+                {
+                  "name": "肉松面包",
+                  "nameEn": "Pork Floss Bread"
+                },
+                {
+                  "name": "刀削面",
+                  "nameEn": "Sliced Noodles"
+                },
+                {
+                  "name": "圣女果",
+                  "nameEn": "Cherry Tomato"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "snack": {
+              "items": [
+                {
+                  "name": "椰子水",
+                  "nameEn": "Coconut Water"
+                },
+                {
+                  "name": "奶酪棒",
+                  "nameEn": "Cheese Stick"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            }
+          }
+        },
+        {
+          "date": "2026-12-20",
+          "weekday": "Sunday",
+          "weekdayZh": "周日",
+          "meals": {
+            "breakfast": {
+              "items": [],
+              "featured": [],
+              "status": "not_listed"
+            },
+            "lunch": {
+              "items": [],
+              "featured": [],
+              "status": "not_listed"
+            },
+            "dinner": {
+              "items": [
+                {
+                  "name": "黑椒汁鸡扒",
+                  "nameEn": "Chicken Chop with Black Pepper Sal"
+                },
+                {
+                  "name": "黑椒杂菜炒意粉",
+                  "nameEn": "Fried Rotini with Mixed Vegetable"
+                },
+                {
+                  "name": "烤茄子",
+                  "nameEn": "Roasted Eggplany"
+                },
+                {
+                  "name": "豉汁蒸鱼块",
+                  "nameEn": "Steamed Fish with Fermented Soybeans"
+                },
+                {
+                  "name": "青蒜尖椒回锅肉",
+                  "nameEn": "Twice Cooked Pork with Chili and Garlic"
+                },
+                {
+                  "name": "五柳炸蛋",
+                  "nameEn": "Fried egg with the willows Dishes T"
+                },
+                {
+                  "name": "菌菇煮油豆腐",
+                  "nameEn": "Mushrooms and Tofu"
+                },
+                {
+                  "name": "素炒三丝",
+                  "nameEn": "Stir-fried Shredded Carrots, Lettuce and Black Fungus"
+                },
+                {
+                  "name": "清炒娃娃菜",
+                  "nameEn": "Fried Mini Cabbage"
+                },
+                {
+                  "name": "粉葛赤小豆猪骨汤",
+                  "nameEn": "Pork Bone Soupwith Arrowroot and Red Beans"
+                },
+                {
+                  "name": "牛油面包",
+                  "nameEn": "Butter Bread"
+                },
+                {
+                  "name": "香菇肉丝面/米线",
+                  "nameEn": "Rice Noodles With Mushrooms & Chicken"
+                },
+                {
+                  "name": "果汁",
+                  "nameEn": "Juice"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            },
+            "snack": {
+              "items": [
+                {
+                  "name": "维他奶",
+                  "nameEn": "Vitasoy Soy Milk"
+                },
+                {
+                  "name": "豆沙包/岩烧芝士蛋糕",
+                  "nameEn": "Red Bean Meat Bun /Cheesecake"
+                }
+              ],
+              "featured": [],
+              "status": "complete"
+            }
+          }
+        }
+      ],
+      "createdAt": 1797173066765,
+      "updatedAt": 1797173066765
+    },
     {
       "schemaVersion": "1.0",
       "school": "清澜山学校",

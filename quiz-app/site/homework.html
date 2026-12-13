@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="theme.css?v=line-icons" />
 <style>
   .stage-icon {
     width: 56px; height: 56px; margin: 4px auto 12px;
@@ -92,7 +92,7 @@
 <body>
 
 <div class="top">
-  <h1><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 3h5.6"/><path d="M10.4 3v5.9L5.2 17.4A2.2 2.2 0 0 0 7.2 21h9.6a2.2 2.2 0 0 0 2-3.6l-5.2-8.5V3"/><path d="M7.6 15.4h8.8"/></svg></span> Chemistry Homework</h1>
+  <h1><span class="brand-mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6m-4.5 0v5l-5 8.4A1.7 1.7 0 0 0 7 20h10a1.7 1.7 0 0 0 1.5-2.6l-5-8.4V4M8 14.5h8m-5 2.8h.1"/></svg></span> Chemistry Homework</h1>
   <span class="meta" id="topMeta">Loading…</span>
   <span class="navline home-link"><a href="home.html" id="homeLink">Home</a></span>
 </div>
@@ -100,31 +100,16 @@
 <div class="wrap">
   <div class="card center" id="idCard" style="display:none">
     <div class="stage-icon neutral">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="8" r="4"/>
         <path d="M4 20c0-3.3 3.6-5 8-5s8 1.7 8 5"/>
       </svg>
     </div>
     <h2 class="stage-title" id="idTitle">First, tell us who you are</h2>
     <p class="hint" id="idInstr"></p>
-    <label>Class</label>
-    <div class="pick" id="iclassPick">
-      <button type="button" class="pick-btn" id="iclassBtn"><span class="lab">All students</span><span class="chev">▼</span></button>
-      <div class="pick-menu" id="iclassMenu"></div>
-    </div>
-    <label>Your name</label>
-    <div class="pick" id="inamePick">
-      <button type="button" class="pick-btn" id="inameBtn"><span class="lab">Select your name…</span><span class="chev">▼</span></button>
-      <div class="pick-menu" id="inameMenu"></div>
-    </div>
-    <label id="idNoLabel">Last 4 digits of student number</label>
-    <input class="input" id="istudentNo" placeholder="e.g. 1111" autocomplete="off" maxlength="8" />
-    <label class="remember" style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;font-size:14px">
-      <input type="checkbox" id="idRemember" style="width:auto;flex:0 0 auto" />
-      <span>Remember me on this device</span>
-    </label>
-    <button class="btn block" id="startBtn" style="margin-top:18px">Start →</button>
-    <button class="btn ghost" id="switchBtn" style="display:none;margin-top:8px">Not you? Switch account</button>
+    <label for="istudentNo">Teacher passcode</label>
+    <input class="input" id="istudentNo" type="password" autocomplete="off" />
+    <button class="btn block" id="startBtn" style="margin-top:18px">Start Tester preview →</button>
     <div class="err" id="idErr"></div>
   </div>
 
@@ -143,7 +128,7 @@
 
   <div class="card center" id="doneCard" style="display:none">
     <div class="stage-icon success">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 12.5 10 17 19 7"/>
       </svg>
     </div>
@@ -154,7 +139,7 @@
 
   <div class="card center" id="errCard" style="display:none">
     <div class="stage-icon warn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 8v5"/>
         <circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/>
         <path d="M10.3 4.5 3.4 16.5a2 2 0 0 0 1.7 3h13.8a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/>
@@ -164,10 +149,10 @@
   </div>
 </div>
 
-<script src="roster.js?v=20261108a"></script>
-<script src="config.js?v=20260906c"></script>
+<script src="roster.js?v=student-number-login"></script>
+<script src="config.js?v=course-release"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-client.js?v=20260913d"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
 <script src="question-hints.js?v=20261007a"></script>
 <script src="question-worked-solutions.js?v=20261108c"></script>
 <script>
@@ -178,37 +163,12 @@ const chosen = {};
 let assignment = null;
 let identity = null;
 let track = "as";
-let classValue = "";
-let nameValue = "";
-
-// 教师口令在当前标签页内记住：用 Tester 反复试跑时不用每次手打。
-// 只存 sessionStorage（关掉标签页即清），不落 localStorage、不进 URL、不写进源码。
-const TOKEN_KEY = "hw-teacher-token";
-const HANDOFF_KEY = "chembank-tester-handoff";
-const IDENTITY_KEY = "hw-remember-identity";
-function savedToken() { try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
-function saveToken(t) { try { sessionStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
-function clearToken() { try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {} }
-function savedIdentity() { try { return JSON.parse(localStorage.getItem(IDENTITY_KEY) || "null"); } catch (e) { return null; } }
-function saveIdentityLocal(s) { try { localStorage.setItem(IDENTITY_KEY, JSON.stringify(s)); } catch (e) {} }
-function clearIdentityLocal() { try { localStorage.removeItem(IDENTITY_KEY); } catch (e) {} }
-
-// 从统计页「用 Tester 打开学生页」跳转过来时，统计页会把口令短暂交接过来
-// （localStorage，2 分钟有效）。这里读走后**立即销毁**，再存进本标签页的
-// sessionStorage，这样 Tester 的口令框会自动填好，老师不必手打。
-function consumeTeacherHandoff() {
-  let raw = null;
-  try {
-    raw = localStorage.getItem(HANDOFF_KEY);
-    if (raw) localStorage.removeItem(HANDOFF_KEY);   // 一次性，先销毁再解析
-  } catch (e) { return; }
-  if (!raw) return;
-  try {
-    const h = JSON.parse(raw);
-    if (h && h.token && (!h.exp || Date.now() < h.exp)) saveToken(String(h.token));
-  } catch (e) {}
-}
-consumeTeacherHandoff();
+const Session = window.ChemBankSession;
+try {
+  localStorage.removeItem("hw-remember-identity");
+  localStorage.removeItem("chembank-tester-handoff");
+  sessionStorage.removeItem("hw-teacher-token");
+} catch (_) {}
 
 function currentTrack() {
   const q = new URLSearchParams(location.search).get("track");
@@ -220,41 +180,6 @@ function applyTrackTheme(t) {
   document.documentElement.setAttribute("data-course", t === "ig" ? "ig" : "as");
   const mc = document.querySelector('meta[name="theme-color"]');
   if (mc) mc.setAttribute("content", t === "ig" ? "#169C96" : "#E85D6A");
-}
-
-function closePicks() {
-  document.querySelectorAll(".pick").forEach((p) => p.classList.remove("open"));
-}
-
-function fillPick(menuId, btnId, items, current, onPick) {
-  const menu = document.getElementById(menuId);
-  const btn = document.getElementById(btnId);
-  menu.innerHTML = "";
-  items.forEach((item) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "pick-opt" + (item.value === current ? " on" : "");
-    b.textContent = item.label;
-    b.onclick = () => {
-      onPick(item.value, item.label);
-      closePicks();
-    };
-    menu.appendChild(b);
-  });
-  const chosen = items.find((x) => x.value === current);
-  btn.querySelector(".lab").textContent = chosen ? chosen.label : items[0].label;
-}
-
-function fillClassOptions() {
-  const items = Portal.classOptions(track);
-  if (!items.some((o) => o.value === classValue)) classValue = items[0] ? items[0].value : "";
-  fillPick("iclassMenu", "iclassBtn", items, classValue, (value) => {
-    classValue = value;
-    nameValue = "";
-    fillClassOptions();
-    fillRoster();
-    syncIdField();
-  });
 }
 
 init();
@@ -279,171 +204,64 @@ async function init() {
       : "Select your name from the class list. Answers stay hidden until you submit.";
     track = currentTrack();
     applyTrackTheme(track);
-    document.getElementById("homeLink").href = Portal.homeHref(track);
-    fillClassOptions();
-    document.getElementById("idCard").style.display = "block";
-    fillRoster();
-    syncIdField();
-    restoreRememberedIdentity();
+    const tester = new URLSearchParams(location.search).get("tester") === "1";
+    document.getElementById("homeLink").href = Portal.homeHref(track) +
+      (tester ? "?preview=tester#homework" : "#homework");
+    const session = tester ? null : Session.student();
+    const student = session?.track === track ? { name: session.name, student_no: session.no } : null;
+    if (student) {
+      await openHomework(student);
+    } else if (tester) {
+      const preview = { name: "Tester", student_no: "TESTER", class_name: track === "ig" ? "IGCSE-Test" : "AS-Test" };
+      document.getElementById("idCard").style.display = "block";
+      const button = document.getElementById("startBtn");
+      const tokenInput = document.getElementById("istudentNo");
+      button.onclick = () => {
+        const token = tokenInput.value.trim();
+        if (token) openHomework(preview, token);
+        else document.getElementById("idErr").textContent = "Enter the teacher passcode.";
+      };
+      const token = Session.teacher();
+      if (token) await openHomework(preview, token);
+    } else {
+      const params = new URLSearchParams({ from: "homework", assignment: String(id), track });
+      location.replace("practice.html?" + params);
+    }
   } catch (e) {
     showErr(e.message);
   }
 }
 
-function rosterList() {
-  const all = Portal.roster(track);
-  const klass = classValue;
-  const testers = all.filter((s) => s.class === "T" || s.student_no === "TESTER");
-  const rest = all
-    .filter((s) => s.class !== "T" && s.student_no !== "TESTER")
-    .filter((s) => !klass || klass === "T" || s.class === klass)
-    .slice()
-    .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  if (klass === "T") return testers;
-  return testers.concat(rest);
-}
-
-function fillRoster() {
-  const items = [{ value: "", label: "Select your name…" }].concat(
-    rosterList().map((s) => ({
-      value: s.student_no,
-      label: Portal.studentLabel(s),
-    }))
-  );
-  if (!items.some((o) => o.value === nameValue)) nameValue = "";
-  fillPick("inameMenu", "inameBtn", items, nameValue, (value) => {
-    nameValue = value;
-    fillRoster();
-    syncIdField();
-  });
-}
-
-function isTesterPick() {
-  return nameValue === "TESTER" || classValue === "T";
-}
-
-function syncIdField() {
-  const box = document.getElementById("istudentNo");
-  const lab = document.getElementById("idNoLabel");
-  const tester = isTesterPick();
-  box.type = tester ? "password" : "text";
-  box.placeholder = tester ? "Teacher token" : "e.g. 1111";
-  box.maxLength = tester ? 64 : 8;
-  box.value = tester ? savedToken() : "";   // Tester：本标签页内自动带回上次口令
-  lab.textContent = tester ? "Teacher token（本标签页内记住）" : "Last 4 digits of student number";
-}
-
-// 「记住我」：上次勾选并登录过的身份，自动填好名字+学号，学生点一下 Start 即可。
-function restoreRememberedIdentity() {
-  const s = savedIdentity();
-  if (!s || !s.studentNo) return;
-  const stu = Portal.roster(track).find((x) => x.student_no === s.studentNo && x.name === s.name);
-  if (!stu) { clearIdentityLocal(); return; }
-  const tester = stu.class === "T" || stu.student_no === "TESTER";
-  classValue = stu.class || "";
-  nameValue = stu.student_no;
-  fillClassOptions();
-  fillRoster();
-  syncIdField();
-  if (tester) {
-    // tester 自动带回上次记住的口令（否则每次手打，体验就跟学生不一致了）
-    if (s.teacherToken) document.getElementById("istudentNo").value = s.teacherToken;
-  } else {
-    document.getElementById("istudentNo").value = String(stu.student_no).slice(-4);
-  }
-  const cb = document.getElementById("idRemember");
-  if (cb) cb.checked = true;
-  const sw = document.getElementById("switchBtn");
-  if (sw) sw.style.display = "inline-block";
-}
-
-function typedDigits() {
-  return document.getElementById("istudentNo").value.replace(/\s+/g, "");
-}
-
-function selectedStudent() {
-  return Portal.roster(track).find((s) => s.student_no === nameValue) || null;
-}
-
-document.getElementById("iclassBtn").onclick = (e) => {
-  e.stopPropagation();
-  const pick = document.getElementById("iclassPick");
-  const open = !pick.classList.contains("open");
-  closePicks();
-  if (open) pick.classList.add("open");
-};
-document.getElementById("inameBtn").onclick = (e) => {
-  e.stopPropagation();
-  const pick = document.getElementById("inamePick");
-  const open = !pick.classList.contains("open");
-  closePicks();
-  if (open) pick.classList.add("open");
-};
-document.addEventListener("click", closePicks);
-
-document.getElementById("switchBtn").onclick = () => {
-  clearIdentityLocal();
-  clearToken();   // 一并清掉本标签页记住的 tester 口令
-  classValue = "";
-  nameValue = "";
-  document.getElementById("istudentNo").value = "";
-  const cb = document.getElementById("idRemember");
-  if (cb) cb.checked = false;
-  document.getElementById("switchBtn").style.display = "none";
-  fillClassOptions();
-  fillRoster();
-  syncIdField();
-};
-
-document.getElementById("startBtn").onclick = async () => {
+async function openHomework(student, teacherToken = "") {
   const err = document.getElementById("idErr");
-  const typedNo = typedDigits();
-  const stu = selectedStudent();
-  if (!stu) { err.textContent = "Please select your name from the list"; return; }
-  const last4 = (s) => String(s || "").slice(-4).toUpperCase();
-  const isTester = stu.student_no === "TESTER" || stu.class === "T";
-  if (!typedNo) { err.textContent = isTester ? "Enter the teacher token" : "Type the last 4 digits of your student number"; return; }
-  let testerOk = false;
-  if (isTester) {
-    testerOk = true; // 真实校验在后端：typedNo 将作为 teacher_token 传给后端比对 TEACHER_TOKEN
-  } else if (last4(typedNo) !== last4(stu.student_no) && typedNo.toUpperCase() !== String(stu.student_no).toUpperCase()) {
-    err.textContent = "Those 4 digits do not match this name";
-    return;
-  }
-  const name = stu.name;
-  const no = stu.student_no;
-  const className = stu.class_name;
-  identity = { name, studentNo: no, className, testerOk, teacherToken: testerOk ? typedNo : "" };
-  const remember = !!(document.getElementById("idRemember") && document.getElementById("idRemember").checked);
-  if (remember) {
-    // tester 也走和学生一样的「记住我」：连 teacher token 一起存，下次自动带出。
-    saveIdentityLocal({ name, studentNo: no, className, teacherToken: isTester ? typedNo : "" });
-  } else {
-    clearIdentityLocal();
-  }
+  const button = document.getElementById("startBtn");
+  if (button.disabled) return;
+  button.disabled = true;
+  err.textContent = "";
+  const name = student.name;
+  const studentNo = student.student_no;
+  const className = student.class_name;
   try {
     const prev = await DB.getSubmissionResult({
-      assignmentId: assignment.id, name, studentNo: no, className,
-      teacherToken: identity.teacherToken,
+      assignmentId: assignment.id, name, studentNo, className, teacherToken,
     });
-    if (isTester) saveToken(typedNo);   // 口令已被后端接受 → 本标签页记住
-    if (prev && prev.already_submitted) {
+    identity = { name, studentNo, className, testerOk: Boolean(teacherToken), teacherToken };
+    if (teacherToken) Session.saveTeacher(teacherToken);
+    if (prev?.already_submitted) {
       if (prev.review === false) showLocked();
       else showResult(prev);
       return;
     }
+    document.getElementById("idCard").style.display = "none";
+    renderQuiz();
   } catch (e) {
-    // Tester：口令错误要在这里就报出来，不能让人一路答到提交才发现。
-    if (isTester) {
-      clearToken();
-      err.textContent = "口令不对，或统计服务暂时不可用：" + (e && e.message ? e.message : e);
-      return;
-    }
-    /* 学生首次进入：忽略（可能是网络抖动） */
+    if (!teacherToken) throw e;
+    if (/token|passcode|unauthorized|access|口令/i.test(e.message || "")) Session.saveTeacher(null);
+    err.textContent = e.message || "Could not open Tester preview.";
+  } finally {
+    button.disabled = false;
   }
-  document.getElementById("idCard").style.display = "none";
-  renderQuiz();
-};
+}
 
 function qImg(q) {
   if (q.type === "structured") return q.paper_img || "";
@@ -543,7 +361,7 @@ function mountDiscussion(container, qid) {
   toggle.type = "button";
   toggle.className = "disc-toggle";
   toggle.innerHTML =
-    '<span class="disc-ico">💬</span><span class="disc-lab">Discussion</span>' +
+    '<span class="disc-ico"><span class="ui-icon ui-chat" aria-hidden="true"></span></span><span class="disc-lab">Discussion</span>' +
     '<span class="disc-count"></span><span class="disc-chev">▸</span>';
   const body = document.createElement("div");
   body.className = "disc-body";
@@ -610,7 +428,7 @@ function mountDiscussion(container, qid) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "disc-like" + (c.liked_by_me ? " on" : "");
-    b.innerHTML = "👍 <span>" + c.likes + "</span>";
+    b.innerHTML = "<span class=\"ui-icon ui-like\" aria-hidden=\"true\"></span> <span>" + c.likes + "</span>";
     b.onclick = async () => {
       if (!identity || !CDB) return;
       b.disabled = true;
@@ -618,7 +436,7 @@ function mountDiscussion(container, qid) {
         const r = await CDB.like(c.id, identity, !c.liked_by_me);
         c.likes = r.likes; c.liked_by_me = r.liked_by_me;
         b.classList.toggle("on", c.liked_by_me);
-        b.innerHTML = "👍 <span>" + c.likes + "</span>";
+        b.innerHTML = "<span class=\"ui-icon ui-like\" aria-hidden=\"true\"></span> <span>" + c.likes + "</span>";
       } catch (e) {}
       b.disabled = false;
     };
@@ -815,14 +633,14 @@ function showResult(result) {
     stampBtn.style.color = "#4a2600";
     stampBtn.style.fontWeight = "800";
     stampBtn.style.boxShadow = "0 4px 0 #c96f00, 0 8px 18px rgba(255,178,0,.35)";
-    stampBtn.textContent = "🎡 Spin & Win a Stamp";
+    stampBtn.innerHTML = '<span class="ui-icon ui-wheel" aria-hidden="true"></span> Spin & Win a Stamp';
     stampBtn.onclick = () => {
-      const p = new URLSearchParams({
-        assignment_id: String(assignment.id),
-        name: identity.name || "",
-        studentNo: identity.studentNo || "",
-        className: identity.className || "",
-      });
+      const p = new URLSearchParams({ assignment_id: String(assignment.id) });
+      if (identity.testerOk) {
+        p.set("name", identity.name);
+        p.set("studentNo", identity.studentNo);
+        p.set("className", identity.className || "");
+      }
       location.href = "stamp.html?" + p.toString();
     };
     st.insertAdjacentElement("afterend", stampBtn);
@@ -854,7 +672,7 @@ function showResult(result) {
       ms.style.display = "block";
       const label = document.createElement("div");
       label.className = "msfig-label";
-      label.textContent = "📖 Mark scheme · 答案（点击放大）";
+      label.innerHTML = '<span class="ui-icon ui-book" aria-hidden="true"></span> Mark scheme · 答案（点击放大）';
       ms.appendChild(label);
       const img = document.createElement("img");
       img.src = esc(it.ms_img);
@@ -874,7 +692,7 @@ function showResult(result) {
       ws.style.background = "var(--soft, #f7f7f8)";
       const sol = String(worked.solution).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       ws.innerHTML =
-        `<summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--accent-deep, #8a2d3b)">📖 Worked solution (做题解析)</summary>` +
+        `<summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--accent-deep, #8a2d3b)"><span class="ui-icon ui-book" aria-hidden="true"></span> Worked solution (做题解析)</summary>` +
         `<div style="margin-top:8px;font-size:14px;line-height:1.65;white-space:pre-line">${sol}</div>`;
       card.appendChild(ws);
     }

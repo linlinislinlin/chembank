@@ -1,3 +1,4 @@
+import { attachStudent } from "../_shared/student-session.ts";
 // Supabase Edge Function: practice-log
 //
 // 用途：自由刷题页 practice.html 的“唯一读门”。
@@ -63,33 +64,20 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { body = {}; }
 
   const action = clean(body.action);
+  if (action === "getHistory" || action === "record") {
+    const student = await attachStudent(supabase, body);
+    if (!student) return json(401, { error: "Student sign-in required" });
+  }
   const name = clean(body.name);
   const studentNo = clean(body.student_no);
-
-  if (action === "resolveStudent") {
-    if (!name || !studentNo) return json(400, { error: "missing name or student_no" });
-    const { data: found } = await supabase
-      .from("students").select("id, name, student_no, class_name")
-      .eq("name", name).eq("student_no", studentNo).maybeSingle();
-    if (found) return json(200, { student: found });
-
-    const { data: inserted, error: insErr } = await supabase
-      .from("students").insert({ name, student_no: studentNo, class_name: null })
-      .select("id, name, student_no, class_name").single();
-    if (insErr) {
-      // 并发下撞唯一键：再查一次
-      const { data: again } = await supabase
-        .from("students").select("id, name, student_no, class_name")
-        .eq("name", name).eq("student_no", studentNo).maybeSingle();
-      if (again) return json(200, { student: again });
-      return json(500, { error: insErr.message });
-    }
-    return json(200, { student: inserted });
-  }
 
   if (action === "getHistory") {
     if (!name || !studentNo) return json(400, { error: "missing name or student_no" });
     const limit = Math.max(1, Math.min(500, Math.floor(Number(body.limit) || 200)));
+    const offset = Number(body.offset ?? 0);
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000) {
+      return json(400, { error: "invalid history offset" });
+    }
 
     const { data: stu } = await supabase
       .from("students").select("id").eq("name", name).eq("student_no", studentNo).maybeSingle();
@@ -100,9 +88,11 @@ Deno.serve(async (req: Request) => {
       .select("question_id, qtype, paper, year, session, qno, correct, answered_at")
       .eq("student_id", stu.id)
       .order("answered_at", { ascending: false })
-      .limit(limit);
+      .order("question_id", { ascending: true })
+      .range(offset, offset + limit - 1);
     if (rowsErr) return json(500, { error: rowsErr.message });
-    return json(200, { rows: rows ?? [] });
+    const page = rows ?? [];
+    return json(200, { rows: page, next_offset: page.length === limit ? offset + limit : null });
   }
 
   if (action === "record") {

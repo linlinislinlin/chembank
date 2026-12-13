@@ -24,26 +24,27 @@ window.SUPABASE_CONFIG = {
   //    https://<project-ref>.functions.supabase.co/stats-edge
   //    留空表示尚未部署，stats.html 会提示“接口未配置”。
   statsEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/stats-edge",
-  assignmentEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/assignment",
+  assignmentEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/assignment-v2",
 
   // ---- 自由刷题（practice.html）配置 ----
   // 回看自己的练习记录走 Edge Function practice-log（service_role + 姓名+学号鉴权）。
   // 部署见 quiz-app/practice-logs.sql 与 supabase/functions/practice-log/。
   // 留空表示尚未部署：practice 页会降级为"仅本地(localStorage)记录"，读写同步上不去但仍可用。
-  practiceEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/practice-log",
+  studentLoginEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/student-login",
+  practiceEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/practice-log-v2",
 
   // ---- 学生讨论区（comments）配置 ----
   // 评论/点赞/回复走 Edge Function comments（service_role 写库，anon 不直接碰表）。
   // 留空表示尚未部署，practice 页的讨论区会显示"未配置"。
-  commentsEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/comments",
+  commentsEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/comments-v2",
 
   // ---- 幸运转盘抽奖（stamp）配置 ----
   // 学生抽奖 + 教师对奖都走 Edge Function stamp。
   // 留空表示尚未部署，stamp 页会提示"未配置"。
-  stampEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/stamp",
+  stampEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/stamp-v2",
 
   // ---- 上课表现印章账本（stamp-ledger）配置 ----
   // 老师手动加章 + 学生查自己的章，走 Edge Function stamp-ledger。
   // 与幸运转盘 stamp 完全独立。留空表示尚未部署。
-  stampLedgerEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/stamp-ledger",
+  stampLedgerEdgeUrl: "https://jrobrcaiqtfwuomzycui.supabase.co/functions/v1/stamp-ledger-v2",
 };

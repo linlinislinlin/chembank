@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ChemBank">
-  <rect width="64" height="64" rx="15" fill="#E85D6A"/>
-  <g fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(32 34) scale(1.14) translate(-32 -34)">
-    <path d="M25.5 14h13"/>
-    <path d="M28.4 14v13.2L16.6 47.3A5.6 5.6 0 0 0 21.4 56h21.2a5.6 5.6 0 0 0 4.8-8.7L35.6 27.2V14"/>
-    <path d="M22.4 39.5h19.2"/>
+  <rect width="64" height="64" rx="15" fill="#FCE8EB"/>
+  <g transform="translate(8 8) scale(2)" fill="none" stroke="#A83855" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 4h6m-4.5 0v5l-5 8.4A1.7 1.7 0 0 0 7 20h10a1.7 1.7 0 0 0 1.5-2.6l-5-8.4V4M8 14.5h8m-5 2.8h.1"/>
   </g>
 </svg>

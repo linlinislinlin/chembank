@@ -1,3 +1,4 @@
+import { attachStudent } from "../_shared/student-session.ts";
 // Supabase Edge Function: stamp-ledger
 //
 // 上课表现印章账本（老师手动加章）。与「幸运转盘」stamp 完全独立。
@@ -100,6 +101,10 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { body = {}; }
 
   const action = clean(body.action);
+  if (action === "studentStatus") {
+    const student = await attachStudent(supabase, body);
+    if (!student) return json(401, { error: "Student sign-in required" });
+  }
 
   try {
     // ---- 教师：给一个/多个学生加章 ----

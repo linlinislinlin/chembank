@@ -1,259 +1,7 @@
-// AS Chemistry 2026-27 roster. Edit here if a student is added/removed.
-window.AS_ROSTER = [
-  {
-    "id": "TESTER",
-    "name": "Tester",
-    "name_zh": "测试账号",
-    "student_no": "TESTER",
-    "class_name": "AS-Test",
-    "class": "T"
-  },
-  {
-    "id": "T20280178",
-    "name": "Monica Liu",
-    "name_zh": "刘新月",
-    "student_no": "T20280178",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281163",
-    "name": "Stephen Wu",
-    "name_zh": "吴齐阳",
-    "student_no": "T20281163",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281181",
-    "name": "Melanie Gong",
-    "name_zh": "宫轶澜",
-    "student_no": "T20281181",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281127",
-    "name": "Ailey Li",
-    "name_zh": "李真仪",
-    "student_no": "T20281127",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20280224",
-    "name": "Elsa Li",
-    "name_zh": "李莯萱",
-    "student_no": "T20280224",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281140",
-    "name": "Vava Yang",
-    "name_zh": "杨兴赢",
-    "student_no": "T20281140",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20280148",
-    "name": "Lynn Wang",
-    "name_zh": "汪瑞琳",
-    "student_no": "T20280148",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281160",
-    "name": "Vanessa Yuan",
-    "name_zh": "袁仕绮",
-    "student_no": "T20281160",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281066",
-    "name": "Sean Zou",
-    "name_zh": "邹骐泽",
-    "student_no": "T20281066",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281180",
-    "name": "Yolanda Guo",
-    "name_zh": "郭秋瑶",
-    "student_no": "T20281180",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20280116",
-    "name": "Thomas Chen",
-    "name_zh": "陈子文",
-    "student_no": "T20280116",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281174",
-    "name": "George Chen",
-    "name_zh": "陈彦桥",
-    "student_no": "T20281174",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20281047",
-    "name": "Michael Chen",
-    "name_zh": "陈连瑞",
-    "student_no": "T20281047",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20280209",
-    "name": "Lucy Lei",
-    "name_zh": "雷睿雅",
-    "student_no": "T20280209",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20280229",
-    "name": "Angel Fok",
-    "name_zh": "霍晴",
-    "student_no": "T20280229",
-    "class_name": "AS-C",
-    "class": "C"
-  },
-  {
-    "id": "T20271079",
-    "name": "Grey He",
-    "name_zh": "何宇川",
-    "student_no": "T20271079",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20271088",
-    "name": "Joyce Liu",
-    "name_zh": "刘恬静",
-    "student_no": "T20271088",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281022",
-    "name": "Yohann Zhou",
-    "name_zh": "周岳恒",
-    "student_no": "T20281022",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281191",
-    "name": "Avery Zhang",
-    "name_zh": "张乐瑶",
-    "student_no": "T20281191",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281030",
-    "name": "Ray Zhang",
-    "name_zh": "张恒睿",
-    "student_no": "T20281030",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281192",
-    "name": "Felix Pan",
-    "name_zh": "潘晋宇",
-    "student_no": "T20281192",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281004",
-    "name": "George Wang",
-    "name_zh": "王兆琪",
-    "student_no": "T20281004",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281101",
-    "name": "Cathy Luo",
-    "name_zh": "罗茗熙",
-    "student_no": "T20281101",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281183",
-    "name": "Martin Cai",
-    "name_zh": "蔡睿特",
-    "student_no": "T20281183",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281188",
-    "name": "Tason Chen",
-    "name_zh": "陈泰锡",
-    "student_no": "T20281188",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20280141",
-    "name": "Kylin Lei",
-    "name_zh": "雷鈜森",
-    "student_no": "T20280141",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281157",
-    "name": "Mark Ma",
-    "name_zh": "马楚阳",
-    "student_no": "T20281157",
-    "class_name": "AS-F",
-    "class": "F"
-  },
-  {
-    "id": "T20281136",
-    "name": "Cici Wang",
-    "name_zh": "王溪琳",
-    "student_no": "T20281136",
-    "class_name": "AS-F",
-    "class": "F"
-  }
-];
+window.AS_ROSTER = [];
 
 // IGCSE Chemistry 0620 · Qingyun 青云班（不含 Caleb Liu）
-window.IG_ROSTER = [
-  {
-    "id": "TESTER",
-    "name": "Tester",
-    "name_zh": "测试账号",
-    "student_no": "TESTER",
-    "class_name": "IGCSE-Test",
-    "class": "T"
-  },
-  { "id": "T20291259", "name": "Phoebe He", "name_zh": "何依璟", "student_no": "T20291259", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291270", "name": "Alex Huang", "name_zh": "黄潇霆", "student_no": "T20291270", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291260", "name": "Lynn Lin", "name_zh": "林予浠", "student_no": "T20291260", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291246", "name": "Zeki Liu", "name_zh": "刘知几", "student_no": "T20291246", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291230", "name": "Cindy Ma", "name_zh": "马心霖", "student_no": "T20291230", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291112", "name": "Brice Yang", "name_zh": "杨梓谦", "student_no": "T20291112", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291257", "name": "Queeny Ye", "name_zh": "叶晴", "student_no": "T20291257", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291271", "name": "Tina Yi", "name_zh": "易涵菁", "student_no": "T20291271", "class_name": "IGCSE-Qingyun", "class": "Q" },
-  { "id": "T20291017", "name": "Aden Zhou", "name_zh": "周子峻", "student_no": "T20291017", "class_name": "IGCSE-Qingyun", "class": "Q" }
-];
+window.IG_ROSTER = [];
 
 /* IGCSE 0620 syllabus units — used to file homework under 2 → 2.4 etc.
    Source: syllabus/cie-0620-igcse-chemistry.yaml (topics + subtopics). */
@@ -273,6 +21,12 @@ const IG_UNITS = {
 };
 
 window.ChemBankPortal = {
+  async loadTeacherRoster(token) {
+    const groups = await window.ChemBankSession.teacherRoster(token);
+    const tester = { name: "Tester", student_no: "TESTER", class: "T" };
+    window.AS_ROSTER = [{ ...tester, class_name: "AS-Test" }, ...groups.as];
+    window.IG_ROSTER = [{ ...tester, class_name: "IGCSE-Test" }, ...groups.ig];
+  },
   trackOf: function (a) {
     const t = String((a && a.title) || "");
     if (/^\s*(\[?igcse\]?|ig\b|0620)/i.test(t)) return "ig";
@@ -442,6 +196,150 @@ window.ChemBankPortal = {
     if (/^12[\s.]|nitrogen\s*(?:and|&)\s*sul(?:f|ph)ur/i.test(t)) return "12 Nitrogen and Sulfur";
     return "Other";
   },
+  mountStudentCourse: function (track) {
+    const byId = id => document.getElementById(id);
+    const session = window.ChemBankSession;
+    const form = byId("courseLogin");
+    const workspace = byId("courseWorkspace");
+    const username = byId("courseUsername");
+    const studentNumber = byId("courseStudentNumber");
+    const remember = byId("courseRemember");
+    const status = byId("courseLoginStatus");
+    const button = byId("courseSignIn");
+    const rememberKey = `pr-remember-username:${track}`;
+
+    try {
+      username.value = localStorage.getItem(rememberKey) || localStorage.getItem("pr-remember-username") || "";
+      remember.checked = Boolean(username.value);
+    } catch (_) {}
+
+    const showWorkspace = (student, teacherPreview = false) => {
+      form.hidden = true;
+      workspace.hidden = false;
+      byId("courseStudent").textContent = student.name;
+      let homeworkLoaded = false;
+      const tiles = byId("courseTiles");
+      const homework = byId("courseHomework");
+      if (teacherPreview) {
+        byId("coursePreviewNote").hidden = false;
+        byId("courseSignOut").textContent = "Exit preview";
+        for (const link of tiles.querySelectorAll("a")) {
+          if (link.getAttribute("href") !== "#homework" && link.getAttribute("href") !== "micro-lessons.html") link.hidden = true;
+        }
+      }
+      const showSection = (focus = false) => {
+        const isHomework = location.hash === "#homework";
+        tiles.hidden = isHomework;
+        homework.hidden = !isHomework;
+        if (isHomework && !homeworkLoaded) {
+          homeworkLoaded = true;
+          this.renderHomeworkList({ track, student: teacherPreview ? null : student, teacherPreview, box: byId("hwList"), err: byId("assignErr") });
+        }
+        if (focus) {
+          if (isHomework) byId("courseHomeworkTitle").focus();
+          else tiles.querySelector("a").focus();
+        }
+      };
+      showSection();
+      window.addEventListener("hashchange", () => showSection(true));
+      if (teacherPreview) return;
+      window.StampLedgerDB.studentStatus({
+        name: student.name, student_no: student.student_no, class_name: student.class_name,
+      }).then(stamps => {
+        const count = Number(stamps.total) || 0;
+        byId("courseStamps").textContent = `${count} ${count === 1 ? "stamp" : "stamps"}`;
+        byId("courseStamps").hidden = false;
+      }).catch(() => {});
+    };
+
+    const previewRequested = new URLSearchParams(location.search).get("preview") === "tester";
+    let previewActive = false;
+
+    const enterPreview = async token => {
+      button.disabled = true;
+      status.textContent = "Opening teacher preview…";
+      try {
+        await window.StampDB.configGet(token);
+        session.saveTeacher(token);
+        const next = new URL(location.href);
+        next.searchParams.set("preview", "tester");
+        history.replaceState(null, "", next);
+        studentNumber.value = "";
+        previewActive = true;
+        showWorkspace({ name: "Tester" }, true);
+      } catch (e) {
+        status.textContent = "Could not open teacher preview. Re-enter your teacher passcode.";
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    const current = session.student();
+    const previewLink = form.querySelector(".course-teacher-preview a");
+    previewLink.onclick = event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const cached = session.teacher();
+      if (cached) enterPreview(cached);
+      else {
+        username.value = "Tester";
+        status.textContent = "Enter your existing teacher passcode in the Student number field.";
+        studentNumber.focus();
+      }
+    };
+    if (previewRequested) {
+      username.value = "Tester";
+      const cached = session.teacher();
+      if (cached) enterPreview(cached);
+      else status.textContent = "Enter your existing teacher passcode in the Student number field.";
+    } else if (current?.track === track) {
+      showWorkspace({ name: current.name, student_no: current.no });
+    }
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const enteredName = username.value.trim();
+      const number = studentNumber.value.trim();
+      if (enteredName.toLowerCase() === "tester") {
+        await enterPreview(number);
+        return;
+      }
+      button.disabled = true;
+      status.textContent = "Signing in…";
+      try {
+        const account = await session.login(enteredName, number, track);
+        try {
+          if (remember.checked) localStorage.setItem(rememberKey, enteredName);
+          else localStorage.removeItem(rememberKey);
+        } catch (_) {}
+        studentNumber.value = "";
+        status.textContent = "";
+        showWorkspace({ name: account.name, student_no: account.no });
+      } catch (e) {
+        status.textContent = "Could not sign in. " + e.message;
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    byId("courseSignOut").onclick = () => {
+      if (previewActive) {
+        location.replace(location.pathname);
+        return;
+      }
+      session.saveStudent(null);
+      try {
+        localStorage.removeItem(rememberKey);
+        localStorage.removeItem("pr-remember-username");
+      } catch (_) {}
+      location.reload();
+    };
+
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) location.reload();
+    });
+  },
   renderHomeworkList: async function (opts) {
     const box = opts.box;
     const err = opts.err;
@@ -496,19 +394,46 @@ window.ChemBankPortal = {
         btn.querySelector(".count").textContent = items.length + (items.length === 1 ? " homework" : " homeworks");
         const ul = document.createElement("div");
         ul.className = "hw-list";
+        const grades = [];
         items.forEach(function (a) {
           const n = (a.question_ids || []).length;
           const link = document.createElement("a");
           link.className = "hw-item";
-          link.href = "homework.html?id=" + a.id + "&track=" + track + "&v=20261108c";
+          link.href = "homework.html?id=" + a.id + "&track=" + track + "&v=20261108c" +
+            (opts.teacherPreview ? "&tester=1" : "");
           link.innerHTML = "<b></b><div class=\"meta\"></div>";
           link.querySelector("b").textContent = window.ChemBankPortal.shortCode(a);
           link.querySelector(".meta").textContent = (a.title || "") + (n ? " · " + n + " questions" : "");
+          if (opts.student) {
+            const grade = document.createElement("div");
+            grade.className = "hw-score";
+            link.appendChild(grade);
+            grades.push({ assignmentId: a.id, grade });
+          }
           ul.appendChild(link);
         });
         btn.addEventListener("click", function () {
           const open = sec.classList.toggle("open");
           btn.querySelector(".chev").textContent = open ? "▼" : "▶";
+          if (!open) return;
+          const student = opts.student;
+          for (const item of grades) {
+            if (item.loaded || item.loading) continue;
+            item.loading = true;
+            item.grade.textContent = "Checking submission…";
+            window.HomeworkDB.getSubmissionResult({
+              assignmentId: item.assignmentId, name: student.name,
+              studentNo: student.student_no, className: student.class_name,
+            }).then(result => {
+              item.loaded = true;
+              if (!result?.already_submitted) item.grade.textContent = "Not submitted";
+              else if (result.review === false || result.score == null || result.total_score == null) {
+                item.grade.textContent = "Submitted · Score not released";
+              } else item.grade.textContent = `Score: ${result.score} / ${result.total_score}`;
+            }).catch(() => {
+              item.grade.textContent = "Score unavailable · Reopen folder to retry";
+            }).finally(() => { item.loading = false; });
+          }
         });
         sec.appendChild(btn);
         sec.appendChild(ul);

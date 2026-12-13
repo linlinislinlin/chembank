@@ -1,3 +1,4 @@
+import { attachStudent } from "../_shared/student-session.ts";
 // Supabase Edge Function: assignment
 //
 // 作业考试模式的唯一服务端入口。
@@ -554,6 +555,10 @@ Deno.serve(async (req: Request) => {
 
     if (action === "result" || action === "submit") {
       const id = Number(body.assignment_id);
+      const preview = clean(body.student_no) === "TESTER" && !!TEACHER_TOKEN &&
+        tokEq(clean(body.teacher_token), TEACHER_TOKEN);
+      const caller = preview ? null : await attachStudent(supabase, body);
+      if (!preview && !caller) return json(401, { error: "Student sign-in required" });
       const name = clean(body.name);
       const studentNo = clean(body.student_no);
       if (!id) return json(400, { error: "missing assignment_id" });
@@ -561,6 +566,8 @@ Deno.serve(async (req: Request) => {
 
       const ass = await loadAssignment(id);
       if (!ass) return json(404, { error: "Assignment not found or has been deleted" });
+      if (caller && (ass.programme || "as") !== caller.course)
+        return json(403, { error: "Assignment belongs to another course" });
 
       const isTester = studentNo === "TESTER" || name.toLowerCase() === "tester";
       if (isTester) {

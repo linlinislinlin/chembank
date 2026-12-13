@@ -26,3 +26,27 @@ verify_jwt = false
 [functions.stamp-ledger]
 enabled = true
 verify_jwt = false
+
+[functions.student-login]
+enabled = true
+verify_jwt = false
+
+[functions.assignment-v2]
+enabled = true
+verify_jwt = false
+
+[functions.practice-log-v2]
+enabled = true
+verify_jwt = false
+
+[functions.comments-v2]
+enabled = true
+verify_jwt = false
+
+[functions.stamp-v2]
+enabled = true
+verify_jwt = false
+
+[functions.stamp-ledger-v2]
+enabled = true
+verify_jwt = false

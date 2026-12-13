@@ -193,7 +193,7 @@ window.PracticeDB = (() => {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "content-type": "text/plain" },
-      body: JSON.stringify(["getHistory", "record"].includes(payload.action) ? window.ChemBankSession.withStudent(payload) : payload),
+      body: JSON.stringify(["getHistory", "getHomeworkMistakes", "record"].includes(payload.action) ? window.ChemBankSession.withStudent(payload) : payload),
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 401 || resp.status === 403) throw new Error("Could not confirm this name and student number");
@@ -207,11 +207,11 @@ window.PracticeDB = (() => {
     return d.student;
   }
 
-  async function readHistory(name, studentNo, limit = 500) {
+  async function readPages(action, limit) {
     const rows = [];
     let offset = 0;
     for (;;) {
-      const page = await callEdge({ action: "getHistory", name, student_no: studentNo, limit, offset });
+      const page = await callEdge({ action, limit, offset });
       const batch = page.rows || [];
       rows.push(...batch);
       if (!(page.next_offset > offset)) {
@@ -231,7 +231,12 @@ window.PracticeDB = (() => {
     });
   }
 
-  return { resolveStudent, readHistory, recordPractice };
+  return {
+    resolveStudent,
+    readHistory: (_name, _studentNo, limit = 500) => readPages("getHistory", limit),
+    readHomeworkMistakes: () => readPages("getHomeworkMistakes", 500),
+    recordPractice,
+  };
 })();
 
 // ---- 学生讨论区（comments）封装 ----

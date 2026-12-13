@@ -589,7 +589,7 @@
 <script src="roster.js?v=student-number-login"></script>
 <script src="config.js?v=course-release"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-client.js?v=student-number-login"></script>
+<script src="supabase-client.js?v=homework-mistakes"></script>
 <script>
 "use strict";
 
@@ -2146,15 +2146,17 @@ function mysticElement(tag, text, className) {
 }
 
 function mysticGroup(q) {
-  const code = (q?.codes?.[0] || q?.learning_outcomes?.[0] || "").split(".")[0];
+  const courseTopic = q?.id?.startsWith("as-kin-") ? "8" : q?.id?.startsWith("as-redox-") ? "6" : "";
+  const code = (q?.codes?.[0] || q?.learning_outcomes?.[0] || courseTopic).split(".")[0];
   return SYLLABUS.find(unit => String(unit.code) === code);
 }
 
 function mysticSimilar(q) {
   const outcomes = new Set(q?.learning_outcomes || []);
-  if (!outcomes.size) return [];
+  const chapter = mysticGroup(q);
   return pool.mcq.filter(item => item.id !== q.id && item.ms_answer &&
-    item.learning_outcomes?.some(outcome => outcomes.has(outcome))).slice(0, 3);
+    (outcomes.size ? item.learning_outcomes?.some(outcome => outcomes.has(outcome))
+      : chapter && mysticGroup(item) === chapter)).slice(0, 3);
 }
 
 function startMysticReview(questions) {
@@ -2168,9 +2170,10 @@ function startMysticReview(questions) {
 }
 
 function mysticQuestion(row) {
-  const q = BYID.get(row.qid);
+  const q = BYID.get(row.qid) || row.original;
   const card = mysticElement("article", "", "mystic-item");
-  card.append(mysticElement("h3", recSource(row)));
+  card.append(mysticElement("h3", (q && sourceLabel(q)) || recSource(row) || row.qid));
+  card.append(mysticElement("p", [...row.sources].join(" · ")));
   if (!q) {
     card.append(mysticElement("p", "Original question unavailable."));
     return card;
@@ -2190,6 +2193,7 @@ function mysticQuestion(row) {
     fig.append(img);
     original.append(fig);
   }
+  if (q.body) original.append(mysticElement("p", q.body));
   const detail = recDetail(row);
   if (detail) original.append(mysticElement("p", detail));
   if (q.type === "structured" && q.ms_img) {
@@ -2225,12 +2229,35 @@ async function showMysticBook() {
   book.hidden = false;
   status.textContent = "Loading your mistakes…";
   window.scrollTo(0, 0);
-  const { rows, complete } = await collectHistory();
+  const [practice, homework] = await Promise.all([
+    collectHistory(),
+    PDB.readHomeworkMistakes().catch(() => ({ rows: [], complete: false })),
+  ]);
   if (identity !== __identity || book.hidden) return;
-  const mistakes = rows.filter(row => row.rec.correct === false);
+  const byQuestion = new Map();
+  for (const row of practice.rows) {
+    if (row.rec.correct === false) {
+      byQuestion.set(row.qid, { ...row, sources: new Set(["Free Practice"]) });
+    }
+  }
+  for (const answer of homework.rows) {
+    const qid = answer.question_id;
+    const existing = byQuestion.get(qid);
+    const t = Date.parse(answer.answered_at) || 0;
+    const sources = existing?.sources || new Set();
+    sources.add("Homework");
+    if (!existing || t > (existing.rec.t || 0)) {
+      byQuestion.set(qid, { qid, rec: { ...answer, t }, sources,
+        original: answer.original || existing?.original });
+    } else if (!existing.original) {
+      existing.original = answer.original;
+    }
+  }
+  const mistakes = [...byQuestion.values()].sort((a, b) => b.rec.t - a.rec.t);
+  const complete = practice.complete && homework.complete;
   const grouped = new Map();
   for (const row of mistakes) {
-    const unit = mysticGroup(BYID.get(row.qid));
+    const unit = mysticGroup(BYID.get(row.qid) || row.original);
     if (!grouped.has(unit)) grouped.set(unit, []);
     grouped.get(unit).push(row);
   }

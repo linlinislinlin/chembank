@@ -1,34 +1,6 @@
 import { attachStudent } from "../_shared/student-session.ts";
-// Supabase Edge Function: practice-log
-//
-// 用途：自由刷题页 practice.html 的“唯一读门”。
-//   - resolveStudent：用 service_role 幂等地找/建学生，返回稳定 student_id。
-//     （因为 hardening 已撤销 anon 对 students 的 select，前端的 ensureStudent
-//       里“查重”部分会失败，回看由本函数负责解析身份。）
-//   - getHistory：确认姓名+学号后，用 service_role 返回该学生最近的练习记录。
-//
-// 背景：practice_logs 表对 anon 只开 insert/update（不能 select），所以浏览器
-//       无法直接 REST 读任何记录。回看自己历史必须走本函数；函数用 service_role
-//       绕过 RLS 只读属于该学生的行。
-//
-// 鉴权模型（诚实说明）：纯静态无登录，本函数用「姓名+学号」确认“这是本人” ——
-//   它只是弱口令，不是强认证。已知晓某人姓名+学号的人可读其记录（学生之间常互知学号）。
-//   它的价值是：把「匿名爬 whole 表」堵死（REST 读关闭），同时让学生能回看自己。
-//   要做到绝对只能本人看，需引入真实登录，超出本方案范围。
-//
-// 调用方式（与 stats-edge 一致，避免 CORS 预检）：
-//   POST {practiceEdgeUrl}
-//     headers: { "content-type": "text/plain" }
-//     body(文本): JSON.stringify({ "action":"resolveStudent", "name":..., "student_no":... })
-//              或 JSON.stringify({ "action":"getHistory", "name":..., "student_no":..., "limit":N })
-//
-// 返回：
-//   resolveStudent -> { "student": { id, name, student_no, class_name } }
-//   getHistory    -> { "rows": [ { question_id, qtype, paper, year, session, qno, correct, answered_at } ] }
-//   auth 失败时 401，缺字段 400，服务端错误 500。
-//
-// 部署（一次性）：见 quiz-app/practice-logs.sql 末尾说明。
-
+// Practice history and AS homework mistakes are read server-side for the
+// student in the verified session. The browser never queries these tables.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const supabase = createClient(
@@ -64,14 +36,13 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { body = {}; }
 
   const action = clean(body.action);
-  if (action === "getHistory" || action === "record") {
-    const student = await attachStudent(supabase, body);
-    if (!student) return json(401, { error: "Student sign-in required" });
-  }
+  const needsStudent = ["getHistory", "getHomeworkMistakes", "record"].includes(action);
+  const student = needsStudent ? await attachStudent(supabase, body) : null;
+  if (needsStudent && !student) return json(401, { error: "Student sign-in required" });
   const name = clean(body.name);
   const studentNo = clean(body.student_no);
 
-  if (action === "getHistory") {
+  if (action === "getHistory" || action === "getHomeworkMistakes") {
     if (!name || !studentNo) return json(400, { error: "missing name or student_no" });
     const limit = Math.max(1, Math.min(500, Math.floor(Number(body.limit) || 200)));
     const offset = Number(body.offset ?? 0);
@@ -79,19 +50,33 @@ Deno.serve(async (req: Request) => {
       return json(400, { error: "invalid history offset" });
     }
 
-    const { data: stu } = await supabase
-      .from("students").select("id").eq("name", name).eq("student_no", studentNo).maybeSingle();
-    if (!stu) return json(401, { error: "unknown student (check name / student number)" });
-
-    const { data: rows, error: rowsErr } = await supabase
-      .from("practice_logs")
-      .select("question_id, qtype, paper, year, session, qno, correct, answered_at")
-      .eq("student_id", stu.id)
+    if (!student) return json(401, { error: "Student sign-in required" });
+    if (action === "getHomeworkMistakes" && student.course !== "as") {
+      return json(403, { error: "AS student sign-in required" });
+    }
+    const isHomework = action === "getHomeworkMistakes";
+    const query = isHomework
+      ? supabase.from("answers")
+        .select("question_id, chosen, correct, answered_at, assignments!inner(question_snapshot)")
+        .eq("student_id", student.id).eq("correct", false).eq("assignments.programme", "as")
+      : supabase.from("practice_logs")
+        .select("question_id, qtype, paper, year, session, qno, correct, answered_at")
+        .eq("student_id", student.id);
+    const { data: rows, error: rowsErr } = await query
       .order("answered_at", { ascending: false })
       .order("question_id", { ascending: true })
+      .order("id", { ascending: true })
       .range(offset, offset + limit - 1);
     if (rowsErr) return json(500, { error: rowsErr.message });
-    const page = rows ?? [];
+    const page = (rows ?? []).map((row) => {
+      if (!("assignments" in row)) return row;
+      const { assignments, ...answer } = row;
+      const snapshot = assignments?.question_snapshot;
+      const original = Array.isArray(snapshot)
+        ? snapshot.find((question) => question?.id === answer.question_id)
+        : undefined;
+      return { ...answer, original };
+    });
     return json(200, { rows: page, next_offset: page.length === limit ? offset + limit : null });
   }
 

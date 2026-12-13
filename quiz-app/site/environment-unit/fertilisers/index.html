@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fertilisers and runoff</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="stylesheet" href="../lib/book.css">
+<style>
+.card.band.water-prediction,
+#ui .card.band.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+#ui .card.band.quiz .mascot { display: none; }
+#ui .card.band.quiz .head { align-self: stretch; order: 0; }
+#ui .card.band.quiz .body { order: 1; }
+#ui .card.band.quiz .fb { order: 2; align-self: stretch; }
+#ui .card.band.quiz .acts { order: 3; }
+#ui .card.band.quiz .acts:empty { display: none; }
+#ui .card.band.quiz .opts,
+.card.band.water-prediction .acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#ui .card.band.quiz .opt,
+.card.band.water-prediction .btn {
+  min-height: 48px;
+  padding: 7px 19px;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 12px;
+}
+.card.band.water-prediction .btn { background: transparent; color: var(--chalk); border: 2px solid var(--edge); }
+.card.band.water-prediction .btn:hover { border-color: var(--dim); }
+</style>
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="audio/en/timings.js"></script>
+<script src="content.js"></script>
+<script src="../lib/inquiry.js"></script>
+</body>
+</html>

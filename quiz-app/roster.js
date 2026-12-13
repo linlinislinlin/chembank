@@ -213,20 +213,27 @@ window.ChemBankPortal = {
       remember.checked = Boolean(username.value);
     } catch (_) {}
 
-    const showWorkspace = student => {
+    const showWorkspace = (student, teacherPreview = false) => {
       form.hidden = true;
       workspace.hidden = false;
       byId("courseStudent").textContent = student.name;
       let homeworkLoaded = false;
       const tiles = byId("courseTiles");
       const homework = byId("courseHomework");
+      if (teacherPreview) {
+        byId("coursePreviewNote").hidden = false;
+        byId("courseSignOut").textContent = "Exit preview";
+        for (const link of tiles.querySelectorAll("a")) {
+          if (link.getAttribute("href") !== "#homework" && link.getAttribute("href") !== "micro-lessons.html") link.hidden = true;
+        }
+      }
       const showSection = (focus = false) => {
         const isHomework = location.hash === "#homework";
         tiles.hidden = isHomework;
         homework.hidden = !isHomework;
         if (isHomework && !homeworkLoaded) {
           homeworkLoaded = true;
-          this.renderHomeworkList({ track, student, box: byId("hwList"), err: byId("assignErr") });
+          this.renderHomeworkList({ track, student: teacherPreview ? null : student, teacherPreview, box: byId("hwList"), err: byId("assignErr") });
         }
         if (focus) {
           if (isHomework) byId("courseHomeworkTitle").focus();
@@ -235,6 +242,7 @@ window.ChemBankPortal = {
       };
       showSection();
       window.addEventListener("hashchange", () => showSection(true));
+      if (teacherPreview) return;
       window.StampLedgerDB.studentStatus({
         name: student.name, student_no: student.student_no, class_name: student.class_name,
       }).then(stamps => {
@@ -244,14 +252,59 @@ window.ChemBankPortal = {
       }).catch(() => {});
     };
 
+    const previewRequested = new URLSearchParams(location.search).get("preview") === "tester";
+    let previewActive = false;
+
+    const enterPreview = async token => {
+      button.disabled = true;
+      status.textContent = "Opening teacher preview…";
+      try {
+        await window.StampDB.configGet(token);
+        session.saveTeacher(token);
+        const next = new URL(location.href);
+        next.searchParams.set("preview", "tester");
+        history.replaceState(null, "", next);
+        studentNumber.value = "";
+        previewActive = true;
+        showWorkspace({ name: "Tester" }, true);
+      } catch (e) {
+        status.textContent = "Could not open teacher preview. Re-enter your teacher passcode.";
+      } finally {
+        button.disabled = false;
+      }
+    };
+
     const current = session.student();
-    if (current?.track === track) showWorkspace({ name: current.name, student_no: current.no });
+    const previewLink = form.querySelector(".course-teacher-preview a");
+    previewLink.onclick = event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const cached = session.teacher();
+      if (cached) enterPreview(cached);
+      else {
+        username.value = "Tester";
+        status.textContent = "Enter your existing teacher passcode in the Student number field.";
+        studentNumber.focus();
+      }
+    };
+    if (previewRequested) {
+      username.value = "Tester";
+      const cached = session.teacher();
+      if (cached) enterPreview(cached);
+      else status.textContent = "Enter your existing teacher passcode in the Student number field.";
+    } else if (current?.track === track) {
+      showWorkspace({ name: current.name, student_no: current.no });
+    }
 
     form.onsubmit = async event => {
       event.preventDefault();
       if (button.disabled) return;
       const enteredName = username.value.trim();
       const number = studentNumber.value.trim();
+      if (enteredName.toLowerCase() === "tester") {
+        await enterPreview(number);
+        return;
+      }
       button.disabled = true;
       status.textContent = "Signing in…";
       try {
@@ -271,6 +324,10 @@ window.ChemBankPortal = {
     };
 
     byId("courseSignOut").onclick = () => {
+      if (previewActive) {
+        location.replace(location.pathname);
+        return;
+      }
       session.saveStudent(null);
       try {
         localStorage.removeItem(rememberKey);
@@ -342,7 +399,8 @@ window.ChemBankPortal = {
           const n = (a.question_ids || []).length;
           const link = document.createElement("a");
           link.className = "hw-item";
-          link.href = "homework.html?id=" + a.id + "&track=" + track + "&v=20261108c";
+          link.href = "homework.html?id=" + a.id + "&track=" + track + "&v=20261108c" +
+            (opts.teacherPreview ? "&tester=1" : "");
           link.innerHTML = "<b></b><div class=\"meta\"></div>";
           link.querySelector("b").textContent = window.ChemBankPortal.shortCode(a);
           link.querySelector(".meta").textContent = (a.title || "") + (n ? " · " + n + " questions" : "");

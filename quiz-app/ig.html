@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="theme.css?v=fluid-login" />
+  <link rel="stylesheet" href="theme.css?v=tester-course-preview" />
 </head>
 <body class="student-workspace">
 
@@ -56,11 +56,13 @@
     <label class="course-remember"><input id="courseRemember" type="checkbox" /> Remember my username</label>
     <button id="courseSignIn" type="submit">Sign in</button>
     <p id="courseLoginStatus" role="status"></p>
+    <p class="course-teacher-preview"><a href="ig.html?preview=tester">Teacher preview</a></p>
   </form>
   <button class="login-motion" id="loginMotion" type="button" hidden>Pause background</button>
   <div id="courseWorkspace" hidden>
     <section class="course-profile">
       <h3 id="courseStudent"></h3>
+      <p id="coursePreviewNote" hidden>Teacher preview · Work is recorded under Tester.</p>
       <button id="courseSignOut" type="button">Switch student</button>
     </section>
 
@@ -102,7 +104,7 @@
   <div class="foot">ChemBank · IGCSE Chemistry 0620 · Qingyun</div>
 </div>
 
-<script src="roster.js?v=student-number-login"></script>
+<script src="roster.js?v=tester-course-preview"></script>
 <script src="config.js?v=course-release"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-client.js?v=student-number-login"></script>

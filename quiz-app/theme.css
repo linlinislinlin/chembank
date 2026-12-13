@@ -1132,3 +1132,8 @@ body.landing .hero .sub {
 @media (prefers-reduced-motion:reduce) {
   .login-fluid, .login-motion { display:none; }
 }
+
+.course-tile[hidden] { display:none; }
+.course-login .course-teacher-preview { margin:16px 0 0; text-align:center; }
+.course-teacher-preview a { color:var(--muted); font-size:13px; }
+#coursePreviewNote { margin:0; color:var(--muted); font-size:13px; }

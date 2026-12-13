@@ -204,8 +204,9 @@ async function init() {
       : "Select your name from the class list. Answers stay hidden until you submit.";
     track = currentTrack();
     applyTrackTheme(track);
-    document.getElementById("homeLink").href = Portal.homeHref(track) + "#homework";
     const tester = new URLSearchParams(location.search).get("tester") === "1";
+    document.getElementById("homeLink").href = Portal.homeHref(track) +
+      (tester ? "?preview=tester#homework" : "#homework");
     const session = tester ? null : Session.student();
     const student = session?.track === track ? { name: session.name, student_no: session.no } : null;
     if (student) {

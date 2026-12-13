@@ -352,6 +352,19 @@
   }
   .disc-post:hover { background:var(--accent-deep); }
   .disc-login-hint { color:var(--muted); font-size:14px; padding:4px 0; }
+  .mystic-status { color:var(--muted); margin:0 0 15px; }
+  .mystic-unit { margin:12px 0; padding:0 14px; border:1px solid var(--line); border-radius:12px; }
+  .mystic-unit > summary { padding:13px 0; cursor:pointer; color:var(--accent-deep); font-weight:700; }
+  .mystic-item { padding:13px 0; border-top:1px solid var(--line); }
+  .mystic-item h3, .mystic-item p { margin:0 0 7px; }
+  .mystic-item h3 { font-size:15px; }
+  .mystic-item p { font-size:14px; color:var(--muted); }
+  .mystic-item details { margin:9px 0; }
+  .mystic-item summary { cursor:pointer; }
+  .mystic-item .msfig { display:block; }
+  .mystic-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .mystic-actions .btn { font-size:14px; padding:8px 11px; }
+  .mystic-objective { background:var(--accent-soft); border-inline-start:3px solid var(--accent); padding:8px 10px; }
 </style>
 </head>
 <body>
@@ -462,6 +475,13 @@
     <button type="button" class="btn cta-start" id="startPractice">Start Practice →</button>
     <div class="err" id="setupErr" role="status"></div>
   </div>
+
+  <section class="card" id="mysticBook" hidden aria-labelledby="mysticTitle">
+    <a class="course-back" href="as.html#workspace">← Back to workspace</a>
+    <h2 id="mysticTitle">Mistake Book</h2>
+    <p class="mystic-status" id="mysticStatus" role="status"></p>
+    <div id="mysticUnits"></div>
+  </section>
 
   <section class="card" id="chapterCard" hidden>
     <h2>Chapter practice</h2>
@@ -596,6 +616,7 @@ const Session = window.ChemBankSession;
 const destination = portalParams.get("from");
 const portalLogin = destination === "home" || destination === "homework";
 const mistakesLink = destination === "mistakes";
+const mysticLink = mistakesLink && !isIG;
 const requestedTrack = portalParams.get("track");
 const assignmentId = Number(portalParams.get("assignment"));
 const loginDestination = destination === "homework" && Number.isSafeInteger(assignmentId) && assignmentId > 0
@@ -623,6 +644,7 @@ const LS_STORE = "pr-store-v3";
 const LS_RUN_PREFIX = "pr-current-run-v1:";
 const WORKSHEET_SIZE = 20;
 let activeChapter = null;
+let mysticReview = false;
 let inspectedTopic = null;
 let syllabusHistory = null;
 const LS_IDENTITY = "pr-identity";
@@ -952,6 +974,7 @@ function escHtml(s) {
 
 
 function hidePracticeViews() {
+  document.getElementById("mysticBook").hidden = true;
   document.getElementById("chapterCard").hidden = true;
   document.getElementById("chapterTools").hidden = true;
   document.getElementById("practiceTools").hidden = true;
@@ -981,6 +1004,7 @@ function startRun() {
 }
 
 function saveRun() {
+  if (mysticReview) return;
   const error = document.getElementById("saveError");
   try {
     if (activeChapter) {
@@ -1049,7 +1073,7 @@ function showRun(scrollToQuestion = false) {
   document.getElementById("switchView").hidden = !!activeChapter;
   document.getElementById("chapterNavigation").hidden = !activeChapter;
   document.getElementById("jumpForm").hidden = !!activeChapter;
-  document.getElementById("leavePractice").textContent = activeChapter ? "Back to chapters" : "Save & exit";
+  document.getElementById("leavePractice").textContent = mysticReview ? "Back to Mistake Book" : activeChapter ? "Back to chapters" : "Save & exit";
   if (activeChapter) document.getElementById("chapterTitle").textContent = activeChapter.title;
   document.getElementById("jumpInput").max = window.__qs.length;
   document.getElementById("jumpInput").value = window.__idx + 1;
@@ -1882,8 +1906,8 @@ function showDone() {
   continueBtn.textContent = done === total ? "Review questions" : "Continue practice";
   continueBtn.onclick = () => showRun();
   const back = document.getElementById("againBtn");
-  back.textContent = activeChapter ? "Back to chapters" : "Practice setup";
-  back.onclick = activeChapter ? showChapters : showSetup;
+  back.textContent = mysticReview ? "Back to Mistake Book" : activeChapter ? "Back to chapters" : "Practice setup";
+  back.onclick = mysticReview ? showMysticBook : activeChapter ? showChapters : showSetup;
   document.getElementById("doneRecordsBtn").onclick = () => openRecords();
 }
 
@@ -1896,7 +1920,8 @@ document.getElementById("stackFinish").onclick = showDone;
 document.getElementById("finishPractice").onclick = showDone;
 document.getElementById("leavePractice").onclick = () => {
   captureRunPosition();
-  if (activeChapter) showChapters();
+  if (mysticReview) showMysticBook();
+  else if (activeChapter) showChapters();
   else showSetup();
 };
 document.getElementById("switchView").onclick = () => {
@@ -1999,7 +2024,8 @@ async function saveIdentity(event) {
     idNoEl.value = "";
     if (portalLogin) { location.replace(loginDestination); return; }
     showSetup();
-    if (mistakesLink) openRecords("wrong");
+    if (mysticLink) showMysticBook();
+    else if (mistakesLink) openRecords("wrong");
     syncPendingAnswers();
   } catch (e) {
     idBadgeEl.textContent = "Could not sign in. " + e.message;
@@ -2112,6 +2138,117 @@ async function collectHistory() {
   return { rows, complete };
 }
 
+function mysticElement(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function mysticGroup(q) {
+  const code = (q?.codes?.[0] || q?.learning_outcomes?.[0] || "").split(".")[0];
+  return SYLLABUS.find(unit => String(unit.code) === code);
+}
+
+function mysticSimilar(q) {
+  const outcomes = new Set(q?.learning_outcomes || []);
+  if (!outcomes.size) return [];
+  return pool.mcq.filter(item => item.id !== q.id && item.ms_answer &&
+    item.learning_outcomes?.some(outcome => outcomes.has(outcome))).slice(0, 3);
+}
+
+function startMysticReview(questions) {
+  mysticReview = true;
+  activeChapter = null;
+  window.__qs = questions;
+  window.__idx = 0;
+  window.__results = {};
+  window.__mode = "one";
+  showRun();
+}
+
+function mysticQuestion(row) {
+  const q = BYID.get(row.qid);
+  const card = mysticElement("article", "", "mystic-item");
+  card.append(mysticElement("h3", recSource(row)));
+  if (!q) {
+    card.append(mysticElement("p", "Original question unavailable."));
+    return card;
+  }
+  if (q.learning_outcome_texts?.[0]) {
+    card.append(mysticElement("p", q.learning_outcome_texts[0], "mystic-objective"));
+  }
+  const original = mysticElement("details");
+  original.append(mysticElement("summary", "View original question"));
+  const src = q.type === "structured" ? q.paper_img : q.figures?.[0];
+  if (src) {
+    const fig = mysticElement("div", "", "qfig");
+    const img = mysticElement("img");
+    img.alt = "Original question";
+    img.loading = "lazy";
+    img.src = src;
+    fig.append(img);
+    original.append(fig);
+  }
+  const detail = recDetail(row);
+  if (detail) original.append(mysticElement("p", detail));
+  if (q.type === "structured" && q.ms_img) {
+    const markScheme = mysticElement("details");
+    markScheme.append(mysticElement("summary", "Mark scheme"), makeMsFig(q));
+    original.append(markScheme);
+  }
+  card.append(original);
+
+  const actions = mysticElement("div", "", "mystic-actions");
+  const addAction = (title, questions) => {
+    const button = mysticElement("button", title, "btn ghost");
+    button.type = "button";
+    button.onclick = () => startMysticReview(questions);
+    actions.append(button);
+  };
+  if (practiceQuestionIds.has(q.id)) addAction("Retry original", [q]);
+  const similar = mysticSimilar(q);
+  if (similar.length) addAction("Practise similar questions", similar);
+  if (actions.children.length) card.append(actions);
+  return card;
+}
+
+async function showMysticBook() {
+  const identity = __identity;
+  if (!identity || !__cloudId) return;
+  mysticReview = false;
+  hidePracticeViews();
+  const book = document.getElementById("mysticBook");
+  const status = document.getElementById("mysticStatus");
+  const units = document.getElementById("mysticUnits");
+  units.replaceChildren();
+  book.hidden = false;
+  status.textContent = "Loading your mistakes…";
+  window.scrollTo(0, 0);
+  const { rows, complete } = await collectHistory();
+  if (identity !== __identity || book.hidden) return;
+  const mistakes = rows.filter(row => row.rec.correct === false);
+  const grouped = new Map();
+  for (const row of mistakes) {
+    const unit = mysticGroup(BYID.get(row.qid));
+    if (!grouped.has(unit)) grouped.set(unit, []);
+    grouped.get(unit).push(row);
+  }
+  for (const unit of [...SYLLABUS, undefined]) {
+    const items = grouped.get(unit);
+    if (!items) continue;
+    const section = mysticElement("details", "", "mystic-unit");
+    const title = unit ? `${unit.code} · ${unit.title}` : "Other questions";
+    const count = `${items.length} ${items.length === 1 ? "mistake" : "mistakes"}`;
+    section.append(mysticElement("summary", `${title} · ${count}`), ...items.map(mysticQuestion));
+    section.open = units.children.length === 0;
+    units.append(section);
+  }
+  const count = mistakes.length === 1 ? "1 question to review" : `${mistakes.length} questions to review`;
+  status.textContent = complete ? (mistakes.length ? count : "No mistakes to review yet.")
+    : `Some online records could not be loaded. ${count}.`;
+}
+
 let historyComplete = true;
 
 async function openRecords(tab = "records") {
@@ -2219,7 +2356,8 @@ if (__identity && (portalLogin || __identity.track !== practiceTrack)) {
   if (__identity) document.getElementById("accountName").textContent = __identity.name;
   showSetup();
   syncPendingAnswers();
-  if (__identity && mistakesLink) openRecords("wrong");
+  if (__identity && mysticLink) showMysticBook();
+  else if (__identity && mistakesLink) openRecords("wrong");
 }
 </script>
 </body>

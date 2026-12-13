@@ -43,7 +43,7 @@ window.HomeworkDB = (() => {
       const resp = await fetch(assignmentUrl(), {
         method: "POST",
         headers: { "content-type": "text/plain" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(["result", "submit"].includes(payload.action) ? window.ChemBankSession.withStudent(payload) : payload),
       });
       const data = await resp.json().catch(() => ({}));
       if (resp.status === 401 || resp.status === 403) {
@@ -193,7 +193,7 @@ window.PracticeDB = (() => {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "content-type": "text/plain" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(["getHistory", "record"].includes(payload.action) ? window.ChemBankSession.withStudent(payload) : payload),
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 401 || resp.status === 403) throw new Error("Could not confirm this name and student number");
@@ -207,10 +207,18 @@ window.PracticeDB = (() => {
     return d.student;
   }
 
-  // 读取该学生最近的练习记录（仅本人；同时本地也会再兜一层 localStorage）
-  async function readHistory(name, studentNo, limit) {
-    const d = await callEdge({ action: "getHistory", name, student_no: studentNo, limit: limit || 200 });
-    return d.rows || [];
+  async function readHistory(name, studentNo, limit = 500) {
+    const rows = [];
+    let offset = 0;
+    for (;;) {
+      const page = await callEdge({ action: "getHistory", name, student_no: studentNo, limit, offset });
+      const batch = page.rows || [];
+      rows.push(...batch);
+      if (!(page.next_offset > offset)) {
+        return { rows, complete: page.next_offset === null || batch.length < limit };
+      }
+      offset = page.next_offset;
+    }
   }
 
   async function recordPractice(input, log) {
@@ -237,7 +245,7 @@ window.CommentDB = (() => {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "content-type": "text/plain" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(["list", "post", "like"].includes(payload.action) ? window.ChemBankSession.withStudent(payload) : payload),
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 401 || resp.status === 403) throw new Error(data.error || "no access");
@@ -296,7 +304,7 @@ window.StampDB = (() => {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "content-type": "text/plain" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(["status", "draw"].includes(payload.action) ? window.ChemBankSession.withStudent(payload) : payload),
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 401 || resp.status === 403) throw new Error(data.error || "no access");
@@ -359,7 +367,7 @@ window.StampLedgerDB = (() => {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "content-type": "text/plain" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(["studentStatus"].includes(payload.action) ? window.ChemBankSession.withStudent(payload) : payload),
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 401 || resp.status === 403) throw new Error(data.error || "no access");
@@ -402,3 +410,61 @@ window.StampLedgerDB = (() => {
 
   return { addEntries, redeem, summary, history, undo, studentStatus };
 })();
+
+// Sessions shared by ChemBank pages in the current tab.
+window.ChemBankSession = {
+  async studentRequest(payload) {
+    const cfg = window.SUPABASE_CONFIG || {};
+    const url = cfg.studentLoginEdgeUrl || cfg.practiceEdgeUrl?.replace(/practice-log\/?$/, "student-login");
+    if (!url) throw new Error("Student sign-in is unavailable.");
+    const response = await fetch(url, {
+      method: "POST", headers: { "content-type": "text/plain" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Could not complete the account request.");
+    return data;
+  },
+  async teacherRoster(token) {
+    return this.studentRequest({ action: "teacherRoster", teacher_token: token });
+  },
+  async login(name, number, course) {
+    const data = await this.studentRequest({ action: "login", name, student_number: number, course });
+    if (!data.token || !data.account) throw new Error(data.error || "Could not sign in.");
+    const profile = { name: data.name, no: data.account, cloudId: data.account, track: data.course,
+      token: data.token, expiresAt: data.expires_at };
+    this.saveStudent(profile);
+    return profile;
+  },
+  withStudent(payload) {
+    const token = this.student()?.token;
+    return token ? { ...payload, student_session: token } : payload;
+  },
+
+  student() {
+    try {
+      const value = JSON.parse(sessionStorage.getItem("pr-tab-session") || "null");
+      return value?.name && value.no && value.token && Date.parse(value.expiresAt) > Date.now() ? value : null;
+    } catch (_) { return null; }
+  },
+  saveStudent(value) {
+    try {
+      if (value) sessionStorage.setItem("pr-tab-session", JSON.stringify(value));
+      else {
+        const previous = this.student();
+        sessionStorage.removeItem("pr-tab-session");
+        if (previous) this.studentRequest({ action: "logout", token: previous.token }).catch(() => {});
+      }
+    } catch (_) {}
+  },
+  teacher() {
+    try { return sessionStorage.getItem("stats-token") || ""; }
+    catch (_) { return ""; }
+  },
+  saveTeacher(token) {
+    try {
+      if (token) sessionStorage.setItem("stats-token", token);
+      else sessionStorage.removeItem("stats-token");
+    } catch (_) {}
+  },
+};

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link rel="stylesheet" href="theme.css" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
+<link rel="stylesheet" href="theme.css?v=line-icons" />
 <style>
   body { font-family: 'Inter', -apple-system, 'PingFang SC', sans-serif; background: var(--bg); color: var(--text); margin: 0; }
   .page { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
@@ -62,7 +62,7 @@
 </head>
 <body>
 <header>
-  <h1>🎡 抽奖管理</h1>
+  <h1><span class="ui-icon ui-wheel" aria-hidden="true"></span> 抽奖管理</h1>
   <div class="nav">
     <a href="home.html">Home</a>
     <a href="assign.html">布置作业</a>
@@ -103,7 +103,7 @@
   </div>
 
   <div class="gate" id="gate">
-    <h2>🔒 教师口令</h2>
+    <h2><span class="ui-icon ui-lock" aria-hidden="true"></span> 教师口令</h2>
     <p class="sub" style="margin:0 0 12px">请输入教师口令以管理抽奖。</p>
     <input class="input" id="tokenInput" type="password" placeholder="教师口令" />
     <button class="btn" id="goBtn" style="margin-top:10px; width:100%">进入</button>
@@ -111,8 +111,8 @@
   </div>
 </div>
 
-<script src="config.js"></script>
-<script src="supabase-client.js"></script>
+<script src="config.js?v=course-release"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
 <script>
   let __token = null;
   const $ = (id) => document.getElementById(id);
@@ -122,7 +122,10 @@
   function showGate(err) {
     $("main").style.display = "none";
     $("gate").style.display = "block";
-    if (err) $("gateErr").textContent = err;
+    if (err) {
+      if (/passcode|token|access|unauthorized|口令/i.test(err)) window.ChemBankSession.saveTeacher(null);
+      $("gateErr").textContent = err;
+    }
   }
   function enterMain() {
     $("gate").style.display = "none";
@@ -131,20 +134,20 @@
   }
 
   // 进入
-  async function submitToken() {
-    const v = $("tokenInput").value.trim();
+  async function submitToken(cached = "") {
+    const v = cached || $("tokenInput").value.trim();
     if (!v) { $("gateErr").textContent = "请输入教师口令"; return; }
     __token = v;
-    try { sessionStorage.setItem("stamp-token", __token); } catch (_) {}
-    // 真实校验在后端（拉数据时 401 → 退回登录框）
+    // 真实校验在后端。
     try {
       await window.StampDB.configGet(__token);
+      window.ChemBankSession.saveTeacher(__token);
       enterMain();
     } catch (e) {
       showGate(e.message || "口令错误");
     }
   }
-  $("goBtn").onclick = submitToken;
+  $("goBtn").onclick = () => submitToken();
   $("tokenInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitToken(); });
 
   // 配置
@@ -269,10 +272,10 @@
   // 恢复会话
   (function init() {
     try {
-      const t = sessionStorage.getItem("stamp-token");
-      if (t) { __token = t; $("tokenInput").value = t; }
+      const t = window.ChemBankSession.teacher();
+      if (t) __token = t;
     } catch (_) {}
-    if (__token) { enterMain(); } else { showGate(); }
+    if (__token) { submitToken(__token); } else { showGate(); }
   })();
 </script>
 </body>

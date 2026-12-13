@@ -1,3 +1,4 @@
+import { attachStudent } from "../_shared/student-session.ts";
 // Supabase Edge Function: stamp
 //
 // 幸运转盘抽奖系统。
@@ -181,6 +182,15 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { body = {}; }
 
   const action = clean(body.action);
+  if (action === "status" || action === "draw") {
+    const student = await attachStudent(supabase, body);
+    if (!student) return json(401, { error: "Student sign-in required" });
+    const { data: assignment, error } = await supabase.from("assignments").select("programme")
+      .eq("id", Number(body.assignment_id) || 0).maybeSingle();
+    if (error) return json(503, { error: "Assignment unavailable" });
+    if (!assignment || (assignment.programme || "as") !== student.course)
+      return json(403, { error: "Assignment belongs to another course" });
+  }
 
   try {
     // ---- 教师：读全部抽奖记录 ----

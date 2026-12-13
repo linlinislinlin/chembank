@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-<link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link rel="stylesheet" href="theme.css" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
+<link rel="stylesheet" href="theme.css?v=line-icons" />
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Inter', -apple-system, 'PingFang SC', sans-serif; background: var(--bg); color: var(--text); margin: 0; min-height: 100vh; }
@@ -60,20 +60,16 @@
 </head>
 <body>
 <div class="top">
-  <h1>⭐ My Stamp Card</h1>
+  <h1><span class="ui-icon ui-star" aria-hidden="true"></span> My Stamp Card</h1>
   <div class="navline">
     <a href="home.html">Home</a>
   </div>
 </div>
 <div class="page">
   <div id="login">
-    <p class="sub">Enter your name and student number to see the stamps you've earned.</p>
-    <div class="login-card">
-      <div class="field"><label>Name (English, same as homework)</label><input class="input" id="inName" placeholder="Your English name" /></div>
-      <div class="field"><label>Student number</label><input class="input" id="inNo" placeholder="Your student number" /></div>
-      <button class="btn" id="goBtn">See my stamps</button>
-      <div class="err" id="err"></div>
-    </div>
+    <p class="sub">Sign in to see the stamps you’ve earned.</p>
+    <a class="btn" href="home.html">Choose your course to sign in</a>
+    <div class="err" id="err" role="status"></div>
   </div>
 
   <div id="view" style="display:none">
@@ -92,38 +88,31 @@
   </div>
 </div>
 
-<script src="config.js"></script>
-<script src="supabase-client.js"></script>
+<script src="config.js?v=course-release"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
 function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-const ID_KEY = "stamp-card-id";
-
-function currentIdentity() {
-  return { name: $("inName").value.trim(), student_no: $("inNo").value.trim() };
-}
-
-async function doView() {
-  const id = currentIdentity();
-  if (!id.name || !id.student_no) { $("err").textContent = "Please enter your name and student number."; return; }
-  try { localStorage.setItem(ID_KEY, JSON.stringify(id)); } catch (_) {}
-  const btn = $("goBtn"); btn.disabled = true; btn.textContent = "Loading…";
-  $("err").textContent = "";
+async function viewStamps() {
+  const student = window.ChemBankSession.student();
+  if (!student) return;
+  const id = { name: student.name, student_no: student.no };
+  $("err").textContent = "Loading your stamps…";
   try {
-    const s = await window.StampLedgerDB.studentStatus(id);
-    renderView(id, s);
+    const status = await window.StampLedgerDB.studentStatus(id);
+    renderView(id, status);
     $("login").style.display = "none";
     $("view").style.display = "block";
   } catch (e) {
-    $("err").textContent = e.message || "Failed to load";
-  } finally { btn.disabled = false; btn.textContent = "See my stamps"; }
+    $("err").textContent = e.message || "Could not load your stamps.";
+  }
 }
 
 function renderView(id, s) {
   const total = Number(s.total) || 0;
-  $("whoBox").textContent = id.name + " · " + id.student_no;
+  $("whoBox").textContent = id.name;
   $("totalNum").textContent = total;
 
   // stamp grid: 4 per row, pad the last row with empty cells
@@ -133,9 +122,9 @@ function renderView(id, s) {
   const pad = lastRowRem === 0 ? 0 : 4 - lastRowRem;
   const shown = filled + pad;
   for (let i = 0; i < shown; i++) {
-    cells.push(`<div class="cell ${i < filled ? "on" : "off"}">${i < filled ? "⭐" : "○"}</div>`);
+    cells.push(`<div class="cell ${i < filled ? "on" : "off"}">${i < filled ? '<span class="ui-icon ui-star" aria-hidden="true"></span>' : '<span class="ui-icon ui-circle" aria-hidden="true"></span>'}</div>`);
   }
-  if (shown === 0) cells.push('<div class="cell off" style="grid-column:span 4">○</div>');
+  if (shown === 0) cells.push('<div class="cell off" style="grid-column:span 4"><span class="ui-icon ui-circle" aria-hidden="true"></span></div>');
   $("grid").innerHTML = cells.join("");
 
   const hist = s.history || [];
@@ -143,33 +132,20 @@ function renderView(id, s) {
   if (!hist.length) { box.innerHTML = '<div class="empty">No stamps yet — raise your hand in class!</div>'; return; }
   box.innerHTML = hist.map((h) => {
     const isRedeem = h.type === "redeem";
-    const icon = isRedeem ? "🎁" : "⭐";
+    const icon = isRedeem ? "gift" : "star";
     return `<div class="h-item${isRedeem ? " redeem" : ""}">
       <span class="h-delta${h.delta < 0 ? " neg" : ""}">${h.delta > 0 ? "+" + h.delta : h.delta}</span>
-      <span class="h-reason">${icon} ${esc(h.reason)}${h.note ? ' <span class="h-note">(' + esc(h.note) + ')</span>' : ""}</span>
+      <span class="h-reason"><span class="ui-icon ui-${icon}" aria-hidden="true"></span> ${esc(h.reason)}${h.note ? ' <span class="h-note">(' + esc(h.note) + ')</span>' : ""}</span>
       <span class="h-time">${new Date(h.created_at).toLocaleString("zh-CN", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
     </div>`;
   }).join("");
 }
 
-$("goBtn").onclick = doView;
-$("inNo").addEventListener("keydown", (e) => { if (e.key === "Enter") doView(); });
 $("logout").onclick = () => {
-  try { localStorage.removeItem(ID_KEY); } catch (_) {}
-  $("view").style.display = "none";
-  $("login").style.display = "block";
+  window.ChemBankSession.saveStudent(null);
+  location.href = "home.html";
 };
-
-(function init() {
-  try {
-    const saved = localStorage.getItem(ID_KEY);
-    if (saved) {
-      const id = JSON.parse(saved);
-      $("inName").value = id.name || "";
-      $("inNo").value = id.student_no || "";
-    }
-  } catch (_) {}
-})();
+viewStamps();
 </script>
 </body>
 </html>

@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-<link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link rel="stylesheet" href="theme.css" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
+<link rel="stylesheet" href="theme.css?v=line-icons" />
 <style>
   * { box-sizing: border-box; }
   body {
@@ -106,7 +106,7 @@
 
   .result { margin-top: 18px; animation: pop .55s cubic-bezier(.2,1.4,.4,1); }
   @keyframes pop { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  .prize-emoji { font-size: 54px; }
+  .prize-icon { font-size: 54px; }
   .prize-text {
     font-size: 30px; font-weight: 900; margin: 4px 0 2px;
     background: linear-gradient(180deg, #fff3c4, #ffd54f 55%, #ff9d00);
@@ -144,7 +144,7 @@
 </style>
 </head>
 <body>
-<a class="home-fab" href="home.html">🏠 Home</a>
+<a class="home-fab" href="home.html"><span class="ui-icon ui-home" aria-hidden="true"></span> Home</a>
 <div class="wrap">
   <h1>Lucky Wheel</h1>
   <p class="sub">Finish your homework · hit the mark · spin &amp; win stamps!</p>
@@ -165,14 +165,16 @@
   <button class="back" id="backBtn" onclick="goBack()">← Back to homework</button>
 </div>
 
-<script src="config.js"></script>
-<script src="supabase-client.js"></script>
+<script src="config.js?v=course-release"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
 <script>
   const q = new URLSearchParams(location.search);
   const ASSIGNMENT_ID = Number(q.get("assignment_id") || 0);
+  const student = window.ChemBankSession.student();
+  const tester = q.get("studentNo") === "TESTER" ? q.get("name") : "";
   const identity = {
-    name: q.get("name") || "",
-    studentNo: q.get("studentNo") || q.get("student_no") || "",
+    name: tester || student?.name || "",
+    studentNo: tester ? "TESTER" : student?.no || "",
     className: q.get("className") || q.get("class_name") || "",
   };
 
@@ -321,10 +323,10 @@
   function setErr(t) { errEl.textContent = t || ""; }
 
   const PRIZE_VIEW = {
-    miss: { emoji: "😊", text: "Try next time!", note: "No stamp this time — better luck next spin!" },
-    "1":  { emoji: "⭐", text: "You won 1 Stamp!", note: "Show this code to your teacher to collect your stamp." },
-    "2":  { emoji: "⭐⭐", text: "You won 2 Stamps!", note: "Show this code to your teacher to collect your stamps." },
-    "3":  { emoji: "🎉", text: "JACKPOT! 3 Stamps!", note: "Show this code to your teacher to collect your 3 stamps!" },
+    miss: { icon: "smile", text: "Try next time!", note: "No stamp this time — better luck next spin!" },
+    "1":  { icon: "star", text: "You won 1 Stamp!", note: "Show this code to your teacher to collect your stamp." },
+    "2":  { icon: "star", text: "You won 2 Stamps!", note: "Show this code to your teacher to collect your stamps." },
+    "3":  { icon: "spark", text: "JACKPOT! 3 Stamps!", note: "Show this code to your teacher to collect your 3 stamps!" },
   };
 
   function launchConfetti() {
@@ -348,7 +350,7 @@
     if (prize !== "miss") launchConfetti();
     ui.innerHTML =
       `<div class="result">` +
-      `<div class="prize-emoji">${v.emoji}</div>` +
+      `<div class="prize-icon"><span class="ui-icon ui-${v.icon}" aria-hidden="true"></span></div>` +
       `<div class="prize-text">${v.text}</div>` +
       (prize !== "miss"
         ? `<div class="code-label">Redeem code</div><div class="code">${esc(redeemCode)}</div>`
@@ -362,7 +364,7 @@
   function showSpinButton(enabled) {
     const b = document.createElement("button");
     b.className = "btn";
-    b.textContent = "🎡 Spin the Wheel";
+    b.innerHTML = '<span class="ui-icon ui-wheel" aria-hidden="true"></span> Spin the Wheel';
     b.onclick = doDraw;
     if (!enabled) b.disabled = true;
     ui.innerHTML = "";
@@ -376,7 +378,7 @@
       ui.innerHTML = `<div class="msg lock">Missing info — please open this page from your homework after you submit.</div>`;
       return;
     }
-    $("whoName").textContent = identity.name + " · " + identity.studentNo;
+    $("whoName").textContent = identity.name;
     $("whoBox").style.display = "inline-flex";
 
     try {

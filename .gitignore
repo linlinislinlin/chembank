@@ -136,6 +136,8 @@ tests/test_exam.py
 scripts/_ex_ig_exam.py
 scripts/build-redox-kinetics-exam.py
 .cursor/skills/chembank-exam/
+# Local Codex copies of the Cursor skills, including private exam templates.
+/.agents/skills/
 
 # 组卷 / 选题 / 答案 / worked-solutions / 渲染脚本 —— 本地 only（泄题风险）。
 # 之前只有精确文件名，漏掉了新加的 build_midterm_s1.py（含期末选题单/题号，
@@ -237,3 +239,6 @@ draft/ukcho/**
 
 # 发布清单 = 「这次布置哪些题」，与 pick/ 同等敏感，本地 only
 publish/
+
+# Student identity import is private and never shipped to Pages.
+/quiz-app/roster-private.json

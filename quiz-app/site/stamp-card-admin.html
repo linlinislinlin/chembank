@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="icon" type="image/svg+xml" href="favicon.svg" />
-<link rel="stylesheet" href="theme.css" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
+<link rel="stylesheet" href="theme.css?v=line-icons" />
 <style>
   body { font-family: 'Inter', -apple-system, 'PingFang SC', sans-serif; background: var(--bg); color: var(--text); margin: 0; }
   .page { max-width: 920px; margin: 0 auto; padding: 24px 14px 80px; }
@@ -157,7 +157,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ Stamp Cards</h1>
+  <h1><span class="ui-icon ui-bolt" aria-hidden="true"></span> Stamp Cards</h1>
   <div class="nav">
     <a href="home.html">Home</a>
     <a href="assign.html">布置作业</a>
@@ -168,7 +168,7 @@
 </header>
 <div class="page">
   <div id="main" style="display:none">
-    <p class="sub">Pick a class → pick a reason → tap "+" to award a stamp. Tap the 🎁 coin to redeem stamps (e.g. 4 stamps → 1 point). For group work, select several students and award them all at once.</p>
+    <p class="sub">Pick a class → pick a reason → tap "+" to award a stamp. Tap the gift button to redeem stamps (e.g. 4 stamps → 1 point). For group work, select several students and award them all at once.</p>
 
     <div class="card">
       <h2>Class</h2>
@@ -181,7 +181,7 @@
     </div>
 
     <div class="card">
-      <h2>🎁 Redeem stamps</h2>
+      <h2><span class="ui-icon ui-gift" aria-hidden="true"></span> Redeem stamps</h2>
       <p class="sub" style="margin:0 0 12px">4 stamps = 1 point. Used occasionally — tap here, pick a student, then record what it's for.</p>
       <button class="btn danger" id="redeemEntry" type="button">Redeem stamps…</button>
     </div>
@@ -189,7 +189,7 @@
     <div class="card">
       <div class="toolbar">
         <input class="input" id="search" type="search" placeholder="Search by name or student number" />
-        <button class="btn ghost" id="toggleTotals" type="button">👁 Show totals</button>
+        <button class="btn ghost" id="toggleTotals" type="button"><span class="ui-icon ui-eye" aria-hidden="true"></span> Show totals</button>
         <button class="btn ghost" id="refresh" type="button">Refresh</button>
         <button class="btn ok" id="exportBtn" type="button">⬇ 导出 CSV</button>
       </div>
@@ -202,8 +202,8 @@
     </div>
 
     <div class="card">
-      <h2>👥 Group maker</h2>
-      <p class="sub" style="margin:0 0 12px">Make random or manual groups, then tap "⭐ +1 stamp" to award the whole group at once.</p>
+      <h2><span class="ui-icon ui-group" aria-hidden="true"></span> Group maker</h2>
+      <p class="sub" style="margin:0 0 12px">Make random or manual groups, then tap "+1 stamp" to award the whole group at once.</p>
       <div class="grow">
         <label class="glabel">Class</label>
         <div class="chips" id="gClassChips"></div>
@@ -234,7 +234,7 @@
   </div>
 
   <div class="gate" id="gate">
-    <h2>🔒 Teacher passcode</h2>
+    <h2><span class="ui-icon ui-lock" aria-hidden="true"></span> Teacher passcode</h2>
     <p class="sub" style="margin:0 0 12px">Enter the teacher passcode to award or redeem stamps.</p>
     <input class="input" id="tokenInput" type="password" placeholder="Teacher passcode" />
     <button class="btn" id="goBtn" style="margin-top:10px; width:100%">Enter</button>
@@ -245,7 +245,7 @@
 <!-- redeem picker modal (pick which student to redeem) -->
 <div class="modal-mask" id="rpMask">
   <div class="modal">
-    <h2>🎁 Redeem stamps</h2>
+    <h2><span class="ui-icon ui-gift" aria-hidden="true"></span> Redeem stamps</h2>
     <p class="who">Pick a student to redeem their stamps (4 stamps = 1 point).</p>
     <div class="rp-list" id="rpList"></div>
     <div class="actions" style="margin-top:12px">
@@ -257,7 +257,7 @@
 <!-- redeem modal -->
 <div class="modal-mask" id="redeemMask">
   <div class="modal">
-    <h2>🎁 Redeem stamps</h2>
+    <h2><span class="ui-icon ui-gift" aria-hidden="true"></span> Redeem stamps</h2>
     <p class="who" id="redeemWho"></p>
     <div class="field">
       <label>Redeem for what?</label>
@@ -283,23 +283,17 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js"></script>
-<script src="roster.js"></script>
-<script src="supabase-client.js"></script>
+<script src="config.js?v=course-release"></script>
+<script src="roster.js?v=student-number-login"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
 function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
 let __token = null;
-const ROSTER = [...(window.AS_ROSTER || []), ...(window.IG_ROSTER || [])];
-const CLASSES = [];
-ROSTER.forEach((s) => { if (s.class_name && CLASSES.indexOf(s.class_name) < 0) CLASSES.push(s.class_name); });
-// main classes first, test classes last
-CLASSES.sort((a, b) => {
-  const t = (x) => /test/i.test(x) ? 1 : 0;
-  return t(a) - t(b) || a.localeCompare(b);
-});
+let ROSTER = [];
+let CLASSES = [];
 
 const REASONS = ["Answering questions", "Group work", "Great homework", "Other"];
 let curClass = CLASSES[0] || "";
@@ -312,7 +306,7 @@ let logPage = 0;          // current page of the Recent stamps & redemptions log
 const LOG_PAGE_SIZE = 30; // items per page
 
 // ---------- group maker state ----------
-const G_CLASSES = CLASSES.filter((c) => !/test/i.test(c));
+let G_CLASSES = [];
 const G_COUNTS = [2, 3, 4, 5, 6, 7]; // number of groups to split into
 let gClass = G_CLASSES[0] || "";
 let gCount = 2;         // how many groups to make (default 2)
@@ -321,23 +315,32 @@ let groups = [];        // array of arrays of student objects
 let gSelected = null;   // student_no selected in manual mode
 let absent = new Set(); // student_no marked absent (left out of groups)
 
-function showGate(err) { $("main").style.display = "none"; $("gate").style.display = "block"; if (err) $("gateErr").textContent = err; }
+function showGate(err) { $("main").style.display = "none"; $("gate").style.display = "block"; if (err) {
+      if (/passcode|token|access|unauthorized|口令/i.test(err)) window.ChemBankSession.saveTeacher(null);
+      $("gateErr").textContent = err;
+    } }
 function enterMain() { $("gate").style.display = "none"; $("main").style.display = "block"; renderClassChips(); renderReasonChips(); renderGClassChips(); renderGAttendance(); renderGSizeChips(); renderGModeChips(); renderGActions(); renderGResult(); loadAll(); }
 
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1600); }
 
 // ---------- login ----------
-async function submitToken() {
-  const v = $("tokenInput").value.trim();
+async function submitToken(cached = "") {
+  const v = cached || $("tokenInput").value.trim();
   if (!v) { $("gateErr").textContent = "Please enter the teacher passcode."; return; }
   __token = v;
-  try { sessionStorage.setItem("stamp-ledger-token", __token); } catch (_) {}
   try {
-    await window.StampLedgerDB.summary(__token); // real validation happens on the backend
+    await window.ChemBankPortal.loadTeacherRoster(__token);
+    ROSTER = [...window.AS_ROSTER, ...window.IG_ROSTER];
+    CLASSES = [...new Set(ROSTER.map(s => s.class_name).filter(Boolean))]
+      .sort((a, b) => Number(/test/i.test(a)) - Number(/test/i.test(b)) || a.localeCompare(b));
+    G_CLASSES = CLASSES.filter(c => !/test/i.test(c));
+    curClass = CLASSES[0] || "";
+    gClass = G_CLASSES[0] || "";
+    window.ChemBankSession.saveTeacher(__token);
     enterMain();
   } catch (e) { showGate(e.message || "Wrong passcode"); }
 }
-$("goBtn").onclick = submitToken;
+$("goBtn").onclick = () => submitToken();
 $("tokenInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitToken(); });
 
 // ---------- rendering ----------
@@ -427,7 +430,7 @@ async function addOne(btn, no) {
     renderGrid();
     popCard(no);
     burstConfetti();
-    toast("⭐ " + s.name + " +1 stamp!");
+    toast("" + s.name + " +1 stamp!");
     loadLog();
   } catch (e) {
     btn.disabled = false;
@@ -450,7 +453,7 @@ $("batchAdd").onclick = async () => {
     $("batchAdd").disabled = false;
     renderGrid();
     burstConfetti();
-    toast("⭐ +1 stamp for " + entries.length + " students!");
+    toast("+1 stamp for " + entries.length + " students!");
     loadLog();
   } catch (e) {
     $("batchAdd").disabled = false;
@@ -527,7 +530,7 @@ $("exportBtn").onclick = exportStamps;
 $("toggleTotals").onclick = () => {
   showTotals = !showTotals;
   const b = $("toggleTotals");
-  b.textContent = showTotals ? "👁 Hide totals" : "👁 Show totals";
+  b.innerHTML = `<span class="ui-icon ui-eye" aria-hidden="true"></span> ${showTotals ? "Hide totals" : "Show totals"}`;
   b.classList.toggle("eyeing", showTotals);
   renderGrid();
 };
@@ -610,7 +613,7 @@ function renderGModeChips() {
 }
 function renderGActions() {
   if (gMode === "random") {
-    $("gActions").innerHTML = `<button class="btn" id="gShuffle" type="button">🔀 Shuffle groups</button>`;
+    $("gActions").innerHTML = `<button class="btn" id="gShuffle" type="button"><span class="ui-icon ui-shuffle" aria-hidden="true"></span> Shuffle groups</button>`;
     $("gShuffle").onclick = shuffleGroups;
   } else {
     $("gActions").innerHTML = `<button class="btn ghost" id="gAddGroup" type="button">+ New group</button>
@@ -649,7 +652,7 @@ function renderGResult() {
   const all = gPresent();
   if (!groups.length) {
     if (gMode === "random") {
-      box.innerHTML = '<div class="g-empty">Pick how many groups, then tap "🔀 Shuffle groups".</div>';
+      box.innerHTML = '<div class="g-empty">Pick how many groups, then tap "Shuffle groups".</div>';
     } else {
       box.innerHTML = '<div class="g-empty">Tap "+ New group", then click students to fill each group.</div>';
     }
@@ -677,7 +680,7 @@ function renderGResult() {
       g.map((s) => `<li data-no="${esc(s.student_no)}"><span class="nm">${esc(s.name)}</span><button class="rm" title="Remove">✕</button></li>`).join("") +
       (g.length ? "" : '<li style="color:var(--muted)">— empty —</li>') +
       `</ul>
-      <button class="btn ok g-award" data-award="${gi}" type="button">⭐ +1 stamp for group</button>
+      <button class="btn ok g-award" data-award="${gi}" type="button"><span class="ui-icon ui-star" aria-hidden="true"></span> +1 stamp for group</button>
     </div>`;
   });
   html += `</div>`;
@@ -720,13 +723,13 @@ function renderGResult() {
       try {
         await window.StampLedgerDB.addEntries(entries, __token);
         entries.forEach((e) => totals.set(e.student_no, (totals.get(e.student_no) || 0) + 1));
-        btn.disabled = false; btn.textContent = "⭐ +1 stamp for group";
+        btn.disabled = false; btn.innerHTML = '<span class="ui-icon ui-star" aria-hidden="true"></span> +1 stamp for group';
         burstConfetti();
-        toast("⭐ +1 stamp for Group " + (gi + 1) + " (" + members.length + " students)!");
+        toast("+1 stamp for Group " + (gi + 1) + " (" + members.length + " students)!");
         renderGrid();
         loadLog();
       } catch (err) {
-        btn.disabled = false; btn.textContent = "⭐ +1 stamp for group";
+        btn.disabled = false; btn.innerHTML = '<span class="ui-icon ui-star" aria-hidden="true"></span> +1 stamp for group';
         if (/passcode|token|access|unauthorized/i.test(err.message || "")) { showGate("Wrong or expired passcode"); return; }
         alert(err.message || "Group award failed");
       }
@@ -860,10 +863,10 @@ async function loadLog() {
 // restore session
 (function init() {
   try {
-    const t = sessionStorage.getItem("stamp-ledger-token");
-    if (t) { __token = t; $("tokenInput").value = t; }
+    const t = window.ChemBankSession.teacher();
+    if (t) __token = t;
   } catch (_) {}
-  if (__token) { enterMain(); } else { showGate(); }
+  if (__token) { submitToken(__token); } else { showGate(); }
 })();
 </script>
 </body>

@@ -33,6 +33,8 @@ IGCSE_QUESTIONS = REPO / "vault-igcse" / "questions"
 IGCSE_ASSETS = REPO / "vault-igcse" / "assets"
 IGCSE_STRUCTURED_DIR = REPO / "vault-igcse-structured" / "questions"
 IGCSE_STRUCTURED_ASSETS = REPO / "vault-igcse-structured" / "assets"
+IGCSE_PRACTICAL_ASSETS = REPO / "vault-igcse-practical" / "assets"
+HOMEWORK_ASSETS = Path(__file__).resolve().parent / "homework-assets"
 IGCSE_PICKS = REPO / "pick"
 UKCHO_QUESTIONS = REPO / "vault-ukcho" / "questions"
 #: Committed mock records, used as a fallback when the (gitignored, copyrighted)
@@ -352,6 +354,31 @@ def igcse_homework_ids() -> list[str]:
     return ids
 
 
+def write_igcse_practice_data() -> int:
+    """Reuse older Paper 4 questions already selected for IGCSE homework."""
+    records = []
+    for qid in igcse_homework_ids():
+        if not re.fullmatch(r"cie-0620-20(?:21|22|23)-[a-z]+-p4\d-q[\w-]+", qid):
+            continue
+        paper = OUT_STRUCTURED_ASSETS / f"{qid}-paper.png"
+        scheme = OUT_STRUCTURED_ASSETS / f"{qid}-ms.png"
+        source = IGCSE_STRUCTURED_DIR / f"{qid}.md"
+        if not (paper.is_file() and scheme.is_file() and source.is_file()):
+            continue
+        fm = parse_frontmatter(source.read_text(encoding="utf-8"))
+        records.append({
+            "id": qid, "type": "structured", "year": fm.get("year"),
+            "session": fm.get("session"), "paper": fm.get("paper"),
+            "question": fm.get("question"), "marks": fm.get("marks"),
+            "topics": fm.get("topic_titles") or [],
+            "paper_img": f"assets/structured/{paper.name}",
+            "ms_img": f"assets/structured/{scheme.name}",
+        })
+    payload = json.dumps({"questions": records}, ensure_ascii=False, separators=(",", ":"))
+    (SITE_DIR / "ig-practice-data.js").write_text(f"window.IG_PRACTICE_DATA = {payload};\n", encoding="utf-8")
+    return len(records)
+
+
 def copy_igcse_homework_assets() -> tuple[int, list[str]]:
     """Copy paper/MS clips for curated IGCSE homework into site/assets."""
     copied = 0
@@ -362,6 +389,8 @@ def copy_igcse_homework_assets() -> tuple[int, list[str]]:
         mcq_paper = IGCSE_ASSETS / f"{qid}-paper.png"
         st_paper = IGCSE_STRUCTURED_ASSETS / f"{qid}-paper.png"
         st_ms = IGCSE_STRUCTURED_ASSETS / f"{qid}-ms.png"
+        practical_paper = IGCSE_PRACTICAL_ASSETS / f"{qid}-paper.png"
+        practical_ms = IGCSE_PRACTICAL_ASSETS / f"{qid}-ms.png"
         if mcq_paper.exists():
             dest = OUT_ASSETS / mcq_paper.name
             shutil.copy2(mcq_paper, dest)
@@ -377,7 +406,25 @@ def copy_igcse_homework_assets() -> tuple[int, list[str]]:
             else:
                 missing.append(f"{qid} (no MS clip)")
             continue
+        if practical_paper.exists():
+            dest = OUT_STRUCTURED_ASSETS / practical_paper.name
+            shutil.copy2(practical_paper, dest)
+            copied += 1
+            if practical_ms.exists():
+                shutil.copy2(practical_ms, OUT_STRUCTURED_ASSETS / practical_ms.name)
+                copied += 1
+            else:
+                missing.append(f"{qid} (no practical MS clip)")
+            continue
         missing.append(qid)
+    homework_dst = OUT_ASSETS / "homework"
+    if HOMEWORK_ASSETS.is_dir():
+        homework_dst.mkdir(parents=True, exist_ok=True)
+        for src in sorted(HOMEWORK_ASSETS.glob("*.png")):
+            dest = homework_dst / src.name
+            if not dest.exists() or dest.stat().st_size != src.stat().st_size:
+                shutil.copy2(src, dest)
+                copied += 1
     return copied, missing
 
 
@@ -599,7 +646,8 @@ def main() -> int:
                         INDEX_SRC.parent / "ukcho-tag.html",
                         INDEX_SRC.parent / "stamp.html", INDEX_SRC.parent / "stamp-admin.html",
                         INDEX_SRC.parent / "stamp-card.html", INDEX_SRC.parent / "stamp-card-admin.html",
-                        INDEX_SRC.parent / "theme.css",
+                        INDEX_SRC.parent / "theme.css", INDEX_SRC.parent / "login-fluid.js",
+                        INDEX_SRC.parent / "favicon.svg", INDEX_SRC.parent / "apple-touch-icon.png",
                         INDEX_SRC.parent / "config.js", INDEX_SRC.parent / "supabase-client.js",
                         INDEX_SRC.parent / "roster.js"]
     for src in FRONTEND_SOURCES:
@@ -626,6 +674,7 @@ def main() -> int:
     )
     ig_copied, ig_missing = copy_igcse_homework_assets()
     print(f"OK: {ig_copied} IGCSE homework assets copied.")
+    print(f"OK: {write_igcse_practice_data()} IGCSE written practice questions.")
     if ig_missing:
         print(f"WARN: {len(ig_missing)} IGCSE homework images missing:")
         for e in ig_missing[:20]:

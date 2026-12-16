@@ -238,6 +238,7 @@
         <span class="pill on" data-qsort="order" data-label="题目顺序">题目顺序</span>
         <span class="pill" data-qsort="acc" data-label="错误率从高到低">错误率从高到低</span>
         <span class="pill" data-qhard="1">只看难题（正确率 ≤ 70%）</span>
+        <span class="pill" data-qtop="1">错误率最高的 5 题</span>
       </div>
       <table><thead><tr><th>序号</th><th>题目</th><th>答对人数</th><th>答错人数</th><th>正确率</th><th>标准答案</th><th>考点</th></tr></thead>
       <tbody id="qRows"></tbody></table>
@@ -439,11 +440,16 @@ document.getElementById("trackFilter").onclick = (e) => {
 const qToolbarEl = document.getElementById("qToolbar");
 if (qToolbarEl) {
   qToolbarEl.onclick = (e) => {
-    const el = e.target.closest("[data-qsort],[data-qhard]");
+    const el = e.target.closest("[data-qsort],[data-qhard],[data-qtop]");
     if (!el) return;
-    if (el.hasAttribute("data-qhard")) {
+    if (el.hasAttribute("data-qtop")) {
+      qTopFive = !qTopFive;
+      qOnlyHard = false;
+    } else if (el.hasAttribute("data-qhard")) {
       qOnlyHard = !qOnlyHard;
+      qTopFive = false;
     } else {
+      qTopFive = false;
       const f = el.getAttribute("data-qsort");
       if (qSort.field === f) qSort.dir *= -1;   // 同一字段再点 → 反向
       else qSort = { field: f, dir: 1 };         // 切字段：order 正序 / acc 从高到低（最差在前）
@@ -511,6 +517,7 @@ let stuSort = { field:"time", dir:-1 }; // 默认按提交时间降序（最新�
 // 讲义题目分析：排序(order|acc)、是否只看难题、以及最近一次渲染的参数（供排序/筛选后重绘）
 let qSort = { field:"order", dir:1 };
 let qOnlyHard = false;
+let qTopFive = false;
 let lastHandout = null;
 const Q_SORT_LABELS = { order:"题目顺序", acc:"错误率从高到低" };
 function updateQToolbar() {
@@ -518,10 +525,11 @@ function updateQToolbar() {
   if (!bar) return;
   bar.querySelectorAll("[data-qsort]").forEach((x) => {
     const f = x.getAttribute("data-qsort");
-    const on = f === qSort.field;
+    const on = !qTopFive && f === qSort.field;
     x.classList.toggle("on", on);
     x.textContent = Q_SORT_LABELS[f] + (on ? (qSort.dir < 0 ? " ↑" : " ↓") : "");
   });
+  bar.querySelector("[data-qtop]").classList.toggle("on", qTopFive);
   bar.querySelectorAll("[data-qhard]").forEach((x) => x.classList.toggle("on", qOnlyHard));
 }
 function stuKey(r){ return r.student_id ?? (r.students ? (r.students.student_no+"|"+r.students.name) : JSON.stringify(r.students)); }
@@ -849,7 +857,12 @@ function renderHandoutTable(rows, qs, notYet) {
   let shown = items;
   if (qOnlyHard) shown = shown.filter(it => it.acc != null && it.acc <= 70);
   shown = shown.slice();
-  if (qSort.field === "acc") {
+  if (qTopFive) {
+    shown = items.filter(it => it.acc != null)
+      .sort((a, b) => b.wrong * a.answered - a.wrong * b.answered || a.idx - b.idx)
+      .slice(0, 5)
+      .sort((a, b) => a.idx - b.idx);
+  } else if (qSort.field === "acc") {
     // 正确率升序 = 错误率从高到低（最差在前）；null（简答）排最后
     shown.sort((a, b) => {
       const av = a.acc == null ? 101 : a.acc, bv = b.acc == null ? 101 : b.acc;

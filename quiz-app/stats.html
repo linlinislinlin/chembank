@@ -237,7 +237,7 @@
         <span class="muted" style="font-size:12px">排序：</span>
         <span class="pill on" data-qsort="order" data-label="题目顺序">题目顺序</span>
         <span class="pill" data-qsort="acc" data-label="错误率从高到低">错误率从高到低</span>
-        <span class="pill" data-qhard="1">只看难题（正确率 &lt; 70%）</span>
+        <span class="pill" data-qhard="1">只看难题（正确率 ≤ 70%）</span>
       </div>
       <table><thead><tr><th>序号</th><th>题目</th><th>答对人数</th><th>答错人数</th><th>正确率</th><th>标准答案</th><th>考点</th></tr></thead>
       <tbody id="qRows"></tbody></table>
@@ -847,7 +847,7 @@ function renderHandoutTable(rows, qs, notYet) {
   });
 
   let shown = items;
-  if (qOnlyHard) shown = shown.filter(it => it.acc != null && it.acc < 70);
+  if (qOnlyHard) shown = shown.filter(it => it.acc != null && it.acc <= 70);
   shown = shown.slice();
   if (qSort.field === "acc") {
     // 正确率升序 = 错误率从高到低（最差在前）；null（简答）排最后
@@ -860,7 +860,7 @@ function renderHandoutTable(rows, qs, notYet) {
   }
 
   qEmpty.style.display = shown.length ? "none" : "block";
-  qEmpty.textContent = shown.length ? "" : (qOnlyHard ? "没有正确率低于 70% 的题目。" : "暂无数据");
+  qEmpty.textContent = shown.length ? "" : (qOnlyHard ? "没有正确率为 70% 或以下 的题目。" : "暂无数据");
 
   shown.forEach((it) => {
     const { q, idx, isStructured, ok, wrong, acc } = it;

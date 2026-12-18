@@ -110,7 +110,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
   <div id="overview" hidden>
     <header class="hero">
       <div><p class="brand">Chemingo · Question Bank 2</p><h1>Bonding &amp; Structure</h1>
-        <p class="lede">Look past the formula. Decide what holds the particles together, then how those particles are arranged.</p></div>
+        <p class="lede">Decide what holds the particles together, then how they are arranged. Four missions × 15 questions; every new attempt reshuffles the order.</p></div>
       <p id="unit-progress" role="status"></p>
     </header>
     <form id="profile" class="profile" hidden>
@@ -120,7 +120,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
     </form>
     <div class="layout">
       <div>
-        <p class="section-label">Your route · 6 missions</p>
+        <p class="section-label">Your route · 4 missions</p>
         <div id="map" aria-label="Bonding and structure missions"></div>
         <ul class="defs" aria-label="Colour key">
           <li><span class="swatch ionic"></span><span><b>Ionic:</b> electrostatic attraction between oppositely charged ions.</span></li>
@@ -132,14 +132,14 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
         <h2 id="board-title"><span class="crown" aria-hidden="true"></span>Bond Master</h2>
         <ol id="home-board" class="board-list"></ol>
         <p id="home-rank" class="footnote" role="status"></p>
-        <details class="rules"><summary>How ranking works</summary><p>Progress first, then accuracy, then time. Only this Bonding &amp; Structure bank counts here. Your teacher awards Stamps separately.</p></details>
+        <details class="rules"><summary>How ranking works</summary><p>Progress first, then accuracy, then time. Each new attempt reshuffles the questions; resuming keeps the same order. Only this Bonding &amp; Structure bank counts here. Your teacher awards Stamps separately.</p></details>
       </aside>
     </div>
   </div>
 
   <div id="session" hidden>
     <div class="session-top"><button id="map-back" class="ghost" type="button">← Back to missions</button><time id="timer">0:00</time></div>
-    <div class="progress-row"><progress id="progress" aria-label="Mission progress" max="20" value="0"></progress><span id="progress-count"></span></div>
+    <div class="progress-row"><progress id="progress" aria-label="Mission progress" max="15" value="0"></progress><span id="progress-count"></span></div>
     <p id="step" class="kicker"></p>
 
     <form id="quiz" novalidate hidden>
@@ -282,11 +282,17 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
     const group = button.dataset.group, container = button.parentElement;
     for (const option of container.querySelectorAll(".choice")) { option.classList.remove("selected"); option.setAttribute("aria-checked", "false"); }
     button.classList.add("selected"); button.setAttribute("aria-checked", "true"); selections[group] = button.dataset.value;
-    const question = levels[active].questions[index];
+    const question = activeQuestions()[index];
     check.disabled = question.type === "classify" ? (!selections.bond || !selections.structure) : !selections.mcq;
   }
+  function activeQuestions() {
+    const level = levels[active], run = savedRuns[level.id];
+    if (!Array.isArray(run?.order)) return level.questions;
+    const byId = new Map(level.questions.map(question => [question.id, question]));
+    return run.order.map(id => byId.get(id)).filter(Boolean);
+  }
   function show() {
-    const level = levels[active], q = level.questions[index]; checked = false; selections = { bond: "", structure: "", mcq: "" };
+    const level = levels[active], q = activeQuestions()[index]; checked = false; selections = { bond: "", structure: "", mcq: "" };
     get("step").textContent = "Mission " + (active + 1) + " · " + level.title;
     get("progress").max = level.questions.length; get("progress").value = index; get("progress-count").textContent = index + " / " + level.questions.length;
     next.textContent = index + 1 === level.questions.length ? "Finish mission" : "Continue"; next.hidden = true; check.hidden = false; check.disabled = true; feedback.textContent = ""; delete feedback.dataset.result;
@@ -305,7 +311,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
     const first = quiz.querySelector(".choice:not(:disabled)"); if (first) first.focus({ preventScroll: true });
   }
   async function checkAnswer() {
-    if (checked || pending || check.disabled) return; const level = levels[active], q = level.questions[index], run = savedRuns[level.id]; if (!run) return;
+    if (checked || pending || check.disabled) return; const level = levels[active], q = activeQuestions()[index], run = savedRuns[level.id]; if (!run) return;
     const submitted = q.type === "classify" ? selections.bond + "|" + selections.structure : selections.mcq; check.disabled = true;
     const data = await gameRequest({ action: "answer", levelId: level.id, runId: run.id, index, answer: submitted });
     if (!data?.feedback) { check.disabled = false; return; }

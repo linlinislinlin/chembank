@@ -1,6 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { attachStudent } from "../_shared/student-session.ts";
-import { levels, publicLevels, rankUnit, updateGame } from "./game.mjs";
+import { levels, publicLevels, rankUnit, restoreProfile, updateGame } from "./game.mjs";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { autoRefreshToken: false, persistSession: false } });
@@ -45,16 +45,19 @@ Deno.serve(async (req) => {
           display: levels.find(entry => entry.id === level.id)!.questions.find(entry => entry.id === q.id)!.display,
         })),
       })),
-      students: (data ?? []).map(row => ({
-        student: row.students,
-        nickname: row.state.name,
-        records: row.state.records ?? {},
-        runs: Object.fromEntries(Object.entries(row.state.runs ?? {}).map(([id, value]) => {
-          const run = value as { index: number; score: number; elapsed: number };
-          return [id, { index: run.index, score: run.score, elapsed: run.elapsed }];
-        })),
-        history: Array.isArray(row.state.history) ? row.state.history : [],
-      })),
+      students: (data ?? []).map(row => {
+        const profile = restoreProfile(row.state);
+        return {
+          student: row.students,
+          nickname: profile.name,
+          records: profile.records,
+          runs: Object.fromEntries(Object.entries(profile.runs).map(([id, value]) => {
+            const run = value as { index: number; score: number; elapsed: number };
+            return [id, { index: run.index, score: run.score, elapsed: run.elapsed }];
+          })),
+          history: profile.history,
+        };
+      }).filter(player => player.nickname),
     });
   }
   if (!["state", "nickname", "start", "answer"].includes(String(input.action))) {
@@ -71,13 +74,8 @@ Deno.serve(async (req) => {
     const { data: stored, error: readError } = await db.from("bonding_game_profiles")
       .select("version,state").eq("student_id", student.id).maybeSingle();
     if (readError) throw readError;
-    const source = stored?.state && typeof stored.state === "object" ? stored.state : {};
-    const profile = {
-      name: typeof source.name === "string" ? source.name : "",
-      records: source.records && typeof source.records === "object" ? source.records : {},
-      runs: source.runs && typeof source.runs === "object" ? source.runs : {},
-      history: Array.isArray(source.history) ? source.history : [],
-    };
+    // Version 2 is the compact 4 × 15 bank. Progress from the earlier draft is ignored.
+    const profile = restoreProfile(stored?.state);
     let feedback;
     if (input.action !== "state") {
       const result = updateGame(profile, input, Date.now(), crypto.randomUUID());

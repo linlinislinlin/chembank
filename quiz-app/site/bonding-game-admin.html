@@ -12,7 +12,7 @@
 <body>
 <header class="top"><h1>Chemingo · Bonding Results</h1><nav class="navline"><a href="stats.html">Teacher statistics</a><a href="formula-game-admin.html">Formula game results</a></nav></header>
 <main class="wrap wide">
-  <div class="hero-row"><div><h2>Bonding &amp; Structure</h2><p class="sub">Six missions · independent progress from Writing Chemical Formula.</p></div></div>
+  <div class="hero-row"><div><h2>Bonding &amp; Structure</h2><p class="sub">Four missions · 60 questions · independent progress from Writing Chemical Formula.</p></div></div>
   <p id="status" role="status">Loading…</p>
   <div id="table-wrap" class="results" hidden><table id="results"><thead><tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Student no.</th><th scope="col">Nickname</th><th scope="col">Missions cleared</th><th scope="col">Questions answered</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">Time</th></tr></thead><tbody></tbody></table></div>
 </main>
@@ -35,7 +35,7 @@ async function load(){
    const klass=row.insertCell();klass.textContent=student?.class_name??'';
    const no=row.insertCell();no.textContent=student?.student_no??'';
    const nick=row.insertCell();nick.textContent=player.nickname??'';
-   const cleared=row.insertCell();const badge=document.createElement('span');badge.className='badge';badge.textContent=completed.length+' / '+(data.levels?.length??6);cleared.append(badge);
+   const cleared=row.insertCell();const badge=document.createElement('span');badge.className='badge';badge.textContent=completed.length+' / '+(data.levels?.length??4);cleared.append(badge);
    for(const value of [progress,correct,progress?Math.round(correct*100/progress)+'%':'–',time]){const cell=row.insertCell();cell.className='num';cell.textContent=String(value);}
   }
   wrap.hidden=!data.students.length;statusLine.textContent=data.students.length?'':'No Bonding & Structure results yet.';

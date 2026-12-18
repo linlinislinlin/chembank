@@ -260,6 +260,7 @@ window.ChemBankPortal = {
 
     const previewRequested = new URLSearchParams(location.search).get("preview") === "tester";
     let previewActive = false;
+    let previewIntent = false;
 
     const enterPreview = async token => {
       button.disabled = true;
@@ -292,6 +293,7 @@ window.ChemBankPortal = {
       const cached = session.teacher();
       if (cached) enterPreview(cached);
       else {
+        previewIntent = true;
         username.value = "Tester";
         status.textContent = "Enter your existing teacher passcode in the Student number field.";
         studentNumber.focus();
@@ -301,7 +303,10 @@ window.ChemBankPortal = {
       username.value = "Tester";
       const cached = session.teacher();
       if (cached) enterPreview(cached);
-      else status.textContent = "Enter your existing teacher passcode in the Student number field.";
+      else {
+        previewIntent = true;
+        status.textContent = "Enter your existing teacher passcode in the Student number field.";
+      }
     } else if (current?.track === track) {
       showWorkspace({ name: current.name, student_no: current.no });
     }
@@ -311,7 +316,8 @@ window.ChemBankPortal = {
       if (button.disabled) return;
       const enteredName = username.value.trim();
       const number = studentNumber.value.trim();
-      if (enteredName.toLowerCase() === "tester") {
+      if (previewIntent) {
+        previewIntent = false;
         await enterPreview(number);
         return;
       }

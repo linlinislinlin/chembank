@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonding Game Results · Chemingo</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+.hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}.hero-row h2{margin:0}.hero-row p{margin:4px 0 0}.results{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}table{width:100%;border-collapse:collapse}th,td{padding:.8rem;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg-soft)}tr:last-child td{border-bottom:0}.num{text-align:right;font-variant-numeric:tabular-nums}.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#f0e8fb;color:#55358e;font-weight:750;font-size:.8rem}.empty{padding:22px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><h1>Chemingo · Bonding Results</h1><nav class="navline"><a href="stats.html">Teacher statistics</a><a href="formula-game-admin.html">Formula game results</a></nav></header>
+<main class="wrap wide">
+  <div class="hero-row"><div><h2>Bonding &amp; Structure</h2><p class="sub">Six missions · independent progress from Writing Chemical Formula.</p></div></div>
+  <p id="status" role="status">Loading…</p>
+  <div id="table-wrap" class="results" hidden><table id="results"><thead><tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Student no.</th><th scope="col">Nickname</th><th scope="col">Missions cleared</th><th scope="col">Questions answered</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">Time</th></tr></thead><tbody></tbody></table></div>
+</main>
+<script src="config.js?v=bonding-game"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
+<script>
+const statusLine=document.getElementById('status'),table=document.getElementById('results'),wrap=document.getElementById('table-wrap');
+async function load(){
+ const token=window.ChemBankSession.teacher();if(!token){statusLine.textContent='Sign in on Teacher statistics first.';return;}
+ try{
+  const response=await fetch(window.SUPABASE_CONFIG.url+'/functions/v1/bonding-game',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({action:'teacher',teacher_token:token})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Could not load results.');
+  const rows=table.tBodies[0];rows.replaceChildren();
+  for(const player of data.students){
+   const completed=Object.values(player.records||{});const partial=Object.entries(player.runs||{}).filter(([id])=>!player.records?.[id]).map(([,run])=>run);const attempts=[...completed,...partial];
+   const progress=attempts.reduce((sum,run)=>sum+(run.total??run.index??0),0),correct=attempts.reduce((sum,run)=>sum+(run.score??0),0);
+   const seconds=Math.floor(attempts.reduce((sum,run)=>sum+(run.elapsedMs??run.elapsed??0),0)/1000),time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+   const student=Array.isArray(player.student)?player.student[0]:player.student;const row=rows.insertRow();
+   const name=row.insertCell();name.textContent=student?.name??'';
+   const klass=row.insertCell();klass.textContent=student?.class_name??'';
+   const no=row.insertCell();no.textContent=student?.student_no??'';
+   const nick=row.insertCell();nick.textContent=player.nickname??'';
+   const cleared=row.insertCell();const badge=document.createElement('span');badge.className='badge';badge.textContent=completed.length+' / '+(data.levels?.length??6);cleared.append(badge);
+   for(const value of [progress,correct,progress?Math.round(correct*100/progress)+'%':'–',time]){const cell=row.insertCell();cell.className='num';cell.textContent=String(value);}
+  }
+  wrap.hidden=!data.students.length;statusLine.textContent=data.students.length?'':'No Bonding & Structure results yet.';
+ }catch(error){statusLine.textContent=error.message;}
+}
+void load();
+</script>
+</body>
+</html>

@@ -283,7 +283,7 @@ window.ChemBankPortal = {
 
     const current = session.student();
     if (chemigoRequested && current?.track === track) {
-      location.href = "chemical-formula-map.html";
+      location.href = "chemigo.html";
       return;
     }
     const previewLink = form.querySelector(".course-teacher-preview a");
@@ -333,7 +333,7 @@ window.ChemBankPortal = {
         status.textContent = "";
         if (chemigoPending) {
           chemigoPending = false;
-          location.href = "chemical-formula-map.html";
+          location.href = "chemigo.html";
           return;
         }
         showWorkspace({ name: account.name, student_no: account.no });

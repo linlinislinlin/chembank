@@ -54,3 +54,7 @@ verify_jwt = false
 [functions.formula-game]
 enabled = true
 verify_jwt = false
+
+[functions.bonding-game]
+enabled = true
+verify_jwt = false

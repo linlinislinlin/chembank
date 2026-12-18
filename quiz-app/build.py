@@ -642,6 +642,8 @@ def main() -> int:
                         INDEX_SRC.parent / "home.html", INDEX_SRC.parent / "as.html",
                         INDEX_SRC.parent / "ig.html", INDEX_SRC.parent / "practice.html",
                         INDEX_SRC.parent / "micro-lessons.html",
+                        INDEX_SRC.parent / "chemical-formula-map.html",
+                        INDEX_SRC.parent / "formula-game-admin.html",
                         INDEX_SRC.parent / "ukcho.html",
                         INDEX_SRC.parent / "ukcho-tag.html",
                         INDEX_SRC.parent / "stamp.html", INDEX_SRC.parent / "stamp-admin.html",

@@ -50,3 +50,7 @@ verify_jwt = false
 [functions.stamp-ledger-v2]
 enabled = true
 verify_jwt = false
+
+[functions.formula-game]
+enabled = true
+verify_jwt = false

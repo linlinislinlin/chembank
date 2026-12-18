@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chemingo Results · ChemBank</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+.results{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.7rem;text-align:left;border-bottom:1px solid #ddd5eb;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top"><h1>Chemingo Results</h1><nav class="navline"><a href="stats.html">Teacher statistics</a></nav></header>
+<main class="wrap wide">
+<p id="status" role="status">Loading…</p>
+<div class="results">
+<table id="results" hidden>
+<thead><tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Nickname</th><th scope="col">Levels complete</th><th scope="col">Progress</th><th scope="col">Correct</th><th scope="col">Time</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</main>
+<script src="config.js?v=formula-game"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
+<script>
+const statusLine=document.getElementById('status');
+const table=document.getElementById('results');
+async function load(){
+ const token=window.ChemBankSession.teacher();
+ if(!token){statusLine.textContent='Sign in on Teacher statistics first.';return;}
+ try{
+  const response=await fetch(window.SUPABASE_CONFIG.url+'/functions/v1/formula-game',{
+   method:'POST',headers:{'content-type':'text/plain'},
+   body:JSON.stringify({action:'teacher',teacher_token:token})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Could not load results.');
+  const rows=table.tBodies[0];
+  for(const player of data.students){
+   const completed=Object.values(player.records);
+   const partial=Object.entries(player.runs).filter(([id])=>!player.records[id]).map(([,run])=>run);
+   const attempts=[...completed,...partial];
+   const progress=attempts.reduce((sum,run)=>sum+(run.total??run.index),0);
+   const correct=attempts.reduce((sum,run)=>sum+run.score,0);
+   const seconds=Math.floor(attempts.reduce((sum,run)=>sum+(run.elapsedMs??run.elapsed),0)/1000);
+   const time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+   const student=Array.isArray(player.student)?player.student[0]:player.student;
+   const row=rows.insertRow();
+   for(const value of [student?.name,student?.class_name,player.nickname,completed.length,progress,correct,time]){
+    row.insertCell().textContent=value??'';
+   }
+  }
+  table.hidden=!data.students.length;
+  statusLine.textContent=data.students.length?'':'No game results yet.';
+ }catch(error){statusLine.textContent=error.message;}
+}
+void load();
+</script>
+</body>
+</html>

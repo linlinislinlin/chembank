@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Chemical Formula · Chemingo</title>
+<style>
+:root{
+ --ink:#29223e;
+ --purple:#6246a7;
+ --purple-dark:#442d7c;
+ --lavender-50:#f9f6fd;
+ --lavender-100:#f0eafa;
+ --lavender-200:#e2d7f4;
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--lavender-50);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:660px;margin:5vh auto;padding:0 16px}
+section{background:white;border:1px solid var(--lavender-200);border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px var(--lavender-100)}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center}
+h1{font-size:clamp(1.45rem,4vw,2rem);margin:0}
+progress{width:100%;height:16px;accent-color:#5743bf}
+label{display:block;font-size:1.25rem;font-weight:700;margin:12px 0}
+input,button{font:inherit;border-radius:10px;padding:9px 14px}
+input{width:100%;border:2px solid #c9c3e9}
+button{border:0;background:#5542b6;color:white;font-weight:700;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid #281870;outline-offset:3px}
+#keys{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#keys button{color:#312369;background:#eeeaff;min-width:40px}
+#keys button[data-charge]{background:#dcd5ff;border:1px solid #bfb1f2}
+#feedback:not(:empty){padding:12px;border-radius:10px;background:#ece1ff;color:#38236c}
+#feedback[data-correct="false"]{background:#f6eefb;color:#583869}
+#step,#hint{color:#504979}
+#sound{min-height:40px;background:#eeeaff;color:#312369;font-size:.85rem;margin:8px 0}
+#answer[data-result="correct"]{border-color:#7650c0;animation:correct-pulse .42s ease-out}
+#answer[data-result="wrong"]{border-color:#a282b4;animation:wrong-shake .32s ease-in-out}
+#result:not(:empty){margin-top:16px;padding:14px;border-radius:10px;background:#eeeaff;font-weight:700;animation:finish-pop .35s ease-out}
+@keyframes correct-pulse{45%{box-shadow:0 0 0 6px #d1b9fb}}
+@keyframes wrong-shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes finish-pop{from{opacity:.45;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ #answer[data-result],#result:not(:empty){animation:none}
+}
+main{max-width:960px;margin:clamp(12px,4vw,34px) auto}
+.shell{padding:0;overflow:hidden;border:1px solid var(--lavender-200);box-shadow:0 12px 32px #38236c20}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(16px,4vw,30px);background:#fff}
+.toolbar a{font-weight:750;text-underline-offset:4px}
+#sound{margin:0;min-height:44px;background:#f0edf9;color:#45336f}
+#overview{
+ background:radial-gradient(ellipse at 52% 0%,#ede3fa 0%,transparent 54%),#faf7fd;
+ padding:clamp(18px,5vw,42px)
+}
+.map-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ max-width:830px;margin:0 auto;padding:0 0 16px;border-bottom:1px solid #e1d6ee
+}
+.map-heading h1,.level h2{
+ font-family:ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif
+}
+.map-heading h1{font-size:clamp(1.52rem,5vw,2.3rem);font-weight:750;line-height:1.12;letter-spacing:-.035em;color:#35215d}
+.map-heading .game-brand{margin:0 0 4px;color:var(--purple);font-size:.86rem;font-weight:750}
+#unit-progress{
+ margin:0;padding:5px 10px;border-radius:999px;color:#614884;background:#ede4f7;
+ font-size:.82rem;font-weight:750;white-space:nowrap
+}
+.route{position:relative;max-width:340px;margin:18px auto 4px;--sway:clamp(42px,13vw,78px)}
+#route-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#map{position:relative;display:grid;gap:20px;padding:9px 0 12px}
+.level{
+ --offset:0;position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);
+ align-items:center;gap:17px;margin-left:calc(var(--sway)*var(--offset));min-height:66px;min-width:0
+}
+.level:nth-child(2){--offset:.58}
+.level:nth-child(3){--offset:1}
+.level:nth-child(4){--offset:.64}
+.level:nth-child(5){--offset:.1}
+.level button{
+ position:relative;width:56px;height:56px;padding:0;border-radius:50%;
+ border:1px solid #7656b1;color:white;font-size:1.15rem;font-weight:760;
+ background:linear-gradient(156deg,#8e70c5,#6246a7);
+ box-shadow:0 4px 0 #4e3687,0 7px 12px #4e327a1c,inset 0 1px 0 #ffffff65;
+ transition:transform .16s ease,box-shadow .16s ease
+}
+.level button:not(:disabled):hover{transform:translateY(-2px)}
+.level button:not(:disabled):active{transform:translateY(2px);box-shadow:0 2px 0 #4e3687}
+.level button:disabled{
+ cursor:default;color:#69558a;border-color:#ded0ef;background:linear-gradient(156deg,#f7f1fc,#eadef6);
+ box-shadow:0 3px 0 #d8c7eb,inset 0 1px 0 #fff
+}
+.level[data-cleared] button{
+ color:#49317b;border-color:#bfa7e0;background:linear-gradient(156deg,#efe5fb,#d3bfee);
+ box-shadow:0 4px 0 #b39ad7,inset 0 1px 0 #fff
+}
+.level[data-ready] button::after{
+ content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px solid #cfbaef;pointer-events:none
+}
+.level button:focus-visible{outline:3px solid #513c88;outline-offset:7px}
+.level-copy{min-width:0;padding-block:4px}
+.level h2{font-size:clamp(.98rem,3.7vw,1.14rem);font-weight:720;line-height:1.18;margin:0;letter-spacing:-.018em;overflow-wrap:break-word}
+.level .level-state{margin:4px 0 0;color:#69577c;font-size:.81rem;font-weight:600}
+.level[data-ready] h2{color:var(--purple-dark)}
+@media(max-width:360px){
+ .route{--sway:38px}
+ .level{gap:13px;grid-template-columns:50px minmax(0,1fr)}
+ .level button{width:49px;height:49px}
+}
+@media(prefers-reduced-motion:reduce){.level button{transition:none}}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.67fr);gap:clamp(16px,4vw,32px);max-width:830px;margin:0 auto}
+.map-layout .route{width:100%}
+.map-layout .board{align-self:start;width:100%;margin:24px 0 0}
+@media(max-width:650px){
+ .map-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+ .map-layout .board{max-width:420px;margin:8px auto 0}
+}
+.board{
+ max-width:510px;margin:14px auto 4px;padding:16px;border:1px solid #e1d5f0;
+ border-radius:20px;background:linear-gradient(160deg,#fff,#fcf9ff);box-shadow:0 7px 18px #4a2a6e0b
+}
+.board-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.board h2{display:flex;align-items:center;gap:8px;font-size:1.2rem;margin:0;color:var(--purple-dark);letter-spacing:-.025em}
+.crown-mark{
+ display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;
+ background:linear-gradient(145deg,#f7eeff,#e6d4f7);box-shadow:inset 0 0 0 1px #e1cfef
+}
+.crown-mark::before{
+ content:"";width:19px;height:15px;background:linear-gradient(155deg,#9168c7,#66459d);
+ clip-path:polygon(0 22%,25% 47%,50% 0,75% 47%,100% 22%,86% 90%,14% 90%)
+}
+.board p{margin:9px 0 0;color:#574772;font-size:.86rem}
+.profile label{font-size:.9rem;margin:0;color:#49316f}
+.board-list{display:grid;gap:6px;list-style:none;padding:0;margin:0}
+.board-list li{
+ display:grid;grid-template-columns:29px minmax(0,1fr) auto;gap:8px;align-items:center;
+ padding:7px;border:1px solid transparent;border-radius:11px;font-size:.87rem
+}
+.board-list li[data-rank="1"]{background:#ebdff9;border-color:#dfcdf2}
+.board-list li[data-rank="2"]{background:#f0e8fa}
+.board-list li[data-rank="3"]{background:#f5eefb}
+.board-list li[data-rank="4"],.board-list li[data-rank="5"]{background:#f8f6fa;color:#655d70}
+.board-list li[aria-current]{border-color:#9975cf}
+.board-list .place{
+ display:grid;place-items:center;width:27px;height:27px;border-radius:9px;
+ background:#ebe4f3;color:#534063;font-weight:800;font-variant-numeric:tabular-nums
+}
+.board-list li[data-rank="1"] .place{background:#65439c;color:white}
+.board-list li[data-rank="2"] .place{background:#dbc9f0;color:#4d2f75}
+.board-list li[data-rank="3"] .place{background:#e8d9f5;color:#593978}
+.board-list .rank-name{overflow-wrap:anywhere;font-weight:620}
+.board-list li[data-rank="1"] .rank-name,.board-list li[data-rank="2"] .rank-name,
+.board-list li[data-rank="3"] .rank-name{font-weight:800;color:#3c225e}
+.board-list .score{text-align:right;white-space:nowrap;font-weight:680;font-variant-numeric:tabular-nums}
+.board-rules{margin-top:12px;border-top:1px solid #eee5f4;padding-top:8px;color:#5f4a76;font-size:.8rem}
+.board-rules summary{cursor:pointer;font-weight:680}
+.board-rules p{font-size:inherit;margin:6px 0 0}
+.profile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-width:510px;margin:16px auto 0}
+.profile label,.profile-status{grid-column:1/-1}
+.profile input{min-width:0}
+.profile-status{margin:0;color:#574772;font-size:.86rem}
+#game-status{margin:12px 24px;color:var(--purple-dark)}
+#game-status:empty{display:none}
+#session{padding:clamp(18px,4vw,40px)}
+#reference-panel{margin:12px 0}
+#reference-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;padding:0;list-style:none}
+#reference-groups li{background:var(--lavender-50);border-radius:8px;padding:8px}
+#reference-groups strong,#reference-groups span{display:block}
+#reference-groups span{font-size:.86rem}
+nav a{color:#423295}
+</style>
+<main><section class="shell">
+<div class="toolbar"><nav><a href="as.html">AS Chemistry</a></nav>
+<button id="sound" type="button" aria-pressed="true">Sound on</button></div>
+<p id="game-status" role="status">Checking AS sign-in…</p>
+<div id="overview" hidden>
+<header class="map-heading">
+<div><p class="game-brand">Chemingo</p><h1>Writing Chemical Formula</h1></div>
+<p id="unit-progress" role="status"></p>
+</header>
+<form id="profile" class="profile">
+<label for="nickname">Nickname</label>
+<input id="nickname" maxlength="24" autocomplete="off" required placeholder="Enter a nickname">
+<button type="submit">Use nickname</button>
+<p id="profile-status" class="profile-status" role="status"></p>
+</form>
+<div class="map-layout">
+<div class="route" id="route">
+<canvas id="route-line" aria-hidden="true"></canvas>
+<div id="map" aria-label="Unit levels"></div>
+</div>
+<aside class="board" aria-labelledby="board-title">
+<div class="board-heading">
+<h2 id="board-title"><span class="crown-mark" aria-hidden="true"></span>Formula King</h2>
+</div>
+<ol id="home-board" class="board-list"></ol>
+<p id="home-rank" role="status"></p>
+<details class="board-rules">
+<summary>Ranking rules</summary>
+<p>Progress first, then accuracy, then time. Your teacher awards any Stamps manually.</p>
+</details>
+</aside>
+</div>
+</div>
+<div id="session" hidden>
+<button id="map-back" type="button">Back to map</button>
+<time id="timer">0:00</time>
+<progress id="progress" aria-label="Level progress" max="15" value="0"></progress>
+<p id="step"></p>
+<form id="quiz" hidden>
+<label id="prompt" for="answer"></label>
+<p id="hint"></p>
+<details id="reference-panel" hidden>
+<summary>Open periodic table reference</summary>
+<ul id="reference-groups"></ul>
+</details>
+<input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+<div id="keys" role="group" aria-label="Chemical formula keyboard"></div>
+<p id="feedback" role="status"></p>
+<button id="check">Check answer</button>
+<button id="next" type="button" hidden>Continue</button>
+</form>
+<div id="result" role="status"></div>
+<div id="leaderboard-preview" class="board" hidden>
+<div class="board-heading"><h2><span class="crown-mark" aria-hidden="true"></span>Formula King</h2></div>
+<ol id="podium" class="board-list"></ol>
+<p id="podium-personal" role="status"></p>
+<details class="board-rules">
+<summary>Ranking rules</summary>
+<p>Progress first, then accuracy, then time. Your teacher awards any Stamps manually.</p>
+</details>
+</div>
+<button id="retry" type="button" hidden>Play again</button>
+<button id="next-level" type="button" hidden>Next level</button>
+</div>
+</section></main>
+<script src="config.js?v=formula-game"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
+<script>
+let levels=[];
+const reference = [{"symbol": "Li", "name": "lithium", "group": 1, "period": 2}, {"symbol": "Na", "name": "sodium", "group": 1, "period": 3}, {"symbol": "K", "name": "potassium", "group": 1, "period": 4}, {"symbol": "Rb", "name": "rubidium", "group": 1, "period": 5}, {"symbol": "Cs", "name": "caesium", "group": 1, "period": 6}, {"symbol": "Be", "name": "beryllium", "group": 2, "period": 2}, {"symbol": "Mg", "name": "magnesium", "group": 2, "period": 3}, {"symbol": "Ca", "name": "calcium", "group": 2, "period": 4}, {"symbol": "Sr", "name": "strontium", "group": 2, "period": 5}, {"symbol": "Ba", "name": "barium", "group": 2, "period": 6}, {"symbol": "B", "name": "boron", "group": 13, "period": 2}, {"symbol": "Al", "name": "aluminium", "group": 13, "period": 3}, {"symbol": "Ga", "name": "gallium", "group": 13, "period": 4}, {"symbol": "In", "name": "indium", "group": 13, "period": 5}, {"symbol": "Tl", "name": "thallium", "group": 13, "period": 6}, {"symbol": "N", "name": "nitrogen", "group": 15, "period": 2}, {"symbol": "P", "name": "phosphorus", "group": 15, "period": 3}, {"symbol": "As", "name": "arsenic", "group": 15, "period": 4}, {"symbol": "Sb", "name": "antimony", "group": 15, "period": 5}, {"symbol": "Bi", "name": "bismuth", "group": 15, "period": 6}, {"symbol": "O", "name": "oxygen", "group": 16, "period": 2}, {"symbol": "S", "name": "sulfur", "group": 16, "period": 3}, {"symbol": "Se", "name": "selenium", "group": 16, "period": 4}, {"symbol": "Te", "name": "tellurium", "group": 16, "period": 5}, {"symbol": "Po", "name": "polonium", "group": 16, "period": 6}, {"symbol": "F", "name": "fluorine", "group": 17, "period": 2}, {"symbol": "Cl", "name": "chlorine", "group": 17, "period": 3}, {"symbol": "Br", "name": "bromine", "group": 17, "period": 4}, {"symbol": "I", "name": "iodine", "group": 17, "period": 5}, {"symbol": "At", "name": "astatine", "group": 17, "period": 6}];
+const down='₀₁₂₃₄₅₆₇₈₉';
+const get=id=>document.getElementById(id);
+const quiz=get('quiz'), answer=get('answer'), next=get('next'), check=get('check'), feedback=get('feedback'), keys=get('keys');
+let active=0,index,score,began,clock,checked,finishedAt,elapsedBefore;
+const map=get('map'), session=get('session'), mapBack=get('map-back');
+const retry=get('retry'), nextLevel=get('next-level'), nickname=get('nickname');
+const gameStatus=get('game-status');
+const identity=window.ChemBankSession;
+let profile={name:'',records:{},runs:{}};
+let records=profile.records, savedRuns=profile.runs, ranking=[], ownRank=null, pending=false;
+async function gameRequest(payload){
+ if(pending)return null;
+ pending=true;
+ gameStatus.textContent='';
+ try{
+  const cfg=window.SUPABASE_CONFIG;
+  const response=await fetch(cfg.url+'/functions/v1/formula-game',{
+   method:'POST',headers:{'content-type':'text/plain'},
+   body:JSON.stringify(identity.withStudent(payload))
+  });
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){
+   if(identity.student()?.track==='as')identity.saveStudent(null);
+   location.replace('as.html');
+   return null;
+  }
+  if(!response.ok||!data.profile)throw new Error(data.error||'The game is temporarily unavailable.');
+  profile=data.profile;
+  records=profile.records;
+  savedRuns=profile.runs;
+  ranking=data.entries||[];
+  ownRank=data.rank;
+  return data;
+ }catch(error){
+  gameStatus.textContent=error.message||'The game is temporarily unavailable.';
+  return null;
+ }finally{pending=false;}
+}
+get('profile').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const name=nickname.value.trim();
+ if(!name){nickname.focus();return;}
+ if(await gameRequest({action:'nickname',nickname:name})){
+  nickname.value=profile.name;
+  renderMap();
+ }
+});
+function canPlay(position){
+ return Boolean(profile.name&&levels[position])&&(position===0||Boolean(records[levels[position-1].id]));
+}
+const groups=Map.groupBy
+ ? Map.groupBy(reference,element=>element.group)
+ : reference.reduce((result,element)=>result.set(element.group,[...(result.get(element.group)||[]),element]),new Map());
+for(const [number,elements] of [...groups].sort((a,b)=>a[0]-b[0])){
+ const cell=document.createElement('li');
+ const heading=document.createElement('strong');
+ heading.textContent='Group '+number;
+ cell.append(heading);
+ for(const element of elements){
+  const label=document.createElement('span');
+  label.textContent=element.symbol+' · '+element.name;
+  cell.append(label);
+ }
+ get('reference-groups').append(cell);
+}
+function formatTime(seconds){
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function drawRoute(){
+ const line=get('route-line');
+ const bounds=line.getBoundingClientRect();
+ const ctx=line.getContext('2d');
+ if(!ctx||!bounds.width||!bounds.height) return;
+ const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+ line.width=Math.round(bounds.width*pixelRatio);
+ line.height=Math.round(bounds.height*pixelRatio);
+ ctx.scale(pixelRatio,pixelRatio);
+ const stops=Array.from(map.children,row=>{
+  const node=row.firstElementChild.getBoundingClientRect();
+  return {x:node.left+node.width/2-bounds.left,y:node.top+node.height/2-bounds.top};
+ });
+ let completed=0;
+ while(completed<levels.length&&records[levels[completed].id]) completed++;
+ for(let i=1;i<stops.length;i++){
+  const from=stops[i-1],to=stops[i];
+  const bend=(to.y-from.y)*.56;
+  ctx.beginPath();
+  ctx.moveTo(from.x,from.y);
+  ctx.bezierCurveTo(from.x,from.y+bend,to.x,to.y-bend,to.x,to.y);
+  ctx.lineCap='round';
+  ctx.strokeStyle='#e9dff4';
+  ctx.lineWidth=8;
+  ctx.setLineDash([]);
+  ctx.stroke();
+  ctx.strokeStyle=i<=completed?'#a384d1':'#c6b2e1';
+  ctx.lineWidth=i<=completed?3:2;
+  ctx.setLineDash(i<=completed?[]:[1,6]);
+  ctx.stroke();
+ }
+}
+if(typeof ResizeObserver==='function') new ResizeObserver(drawRoute).observe(get('route'));
+else window.addEventListener('resize',drawRoute);
+function renderMap(focus=false){
+ clearInterval(clock);
+ session.hidden=true;
+ get('overview').hidden=false;
+ get('profile-status').textContent=profile.name?'Playing as '+profile.name:'Choose a nickname to start.';
+ renderHomeBoard();
+ map.replaceChildren();
+ const completed=levels.filter(level=>records[level.id]).length;
+ get('unit-progress').textContent=completed+'/'+levels.length+' complete';
+ levels.forEach((level,position)=>{
+  const record=records[level.id];
+  const saved=savedRuns[level.id];
+  const unlocked=canPlay(position);
+  const row=document.createElement('div');
+  row.className='level';
+  if(unlocked&&record) row.dataset.cleared='';
+  else if(unlocked) row.dataset.ready='';
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=record?'✓':String(position+1);
+  button.disabled=!unlocked;
+  button.setAttribute('aria-label','Level '+(position+1)+': '+level.title);
+  button.addEventListener('click',()=>startLevel(position));
+  const copy=document.createElement('div');
+  copy.className='level-copy';
+  const title=document.createElement('h2');
+  title.textContent=level.title;
+  const status=document.createElement('p');
+  status.className='level-state';
+   const recordedTotal=record?.total??10;
+  const count=level.questions.length;
+  status.textContent=saved&&unlocked?'Resume · '+saved.index+'/'+count:record
+   ? record.score+'/'+recordedTotal+' · '+formatTime(record.seconds)
+   : count+' Q'+(profile.name&&!unlocked?' · Locked':'');
+  copy.append(title,status);
+  row.append(button,copy);
+  map.append(row);
+  if(focus&&position===active) button.focus();
+ });
+ drawRoute();
+}
+const sound=get('sound');
+let soundOn=true;
+let audio;
+const melodies={
+ correct:[523.25,659.25,783.99],
+ wrong:[329.63,246.94],
+ finish:[523.25,659.25,783.99,1046.5]
+};
+async function playSound(cue){
+ if(!soundOn) return;
+ const AudioEngine=window.AudioContext||window.webkitAudioContext;
+ if(!AudioEngine) return;
+ try{
+  audio??=new AudioEngine();
+  if(audio.state==='suspended') await audio.resume();
+  if(!soundOn||audio.state!=='running') return;
+  const startTime=audio.currentTime+.02;
+  melodies[cue].forEach((frequency,index)=>{
+   const oscillator=audio.createOscillator();
+   const volume=audio.createGain();
+   const time=startTime+index*.085;
+   oscillator.frequency.value=frequency;
+   volume.gain.setValueAtTime(.0001,time);
+   volume.gain.exponentialRampToValueAtTime(.09,time+.025);
+   volume.gain.exponentialRampToValueAtTime(.0001,time+.14);
+   oscillator.connect(volume).connect(audio.destination);
+   oscillator.start(time);
+   oscillator.stop(time+.15);
+  });
+ }catch{
+  // The visual result also works when browser audio is unavailable.
+ }
+}
+sound.addEventListener('click',()=>{
+ soundOn=!soundOn;
+ sound.textContent=soundOn?'Sound on':'Sound off';
+ sound.setAttribute('aria-pressed',String(soundOn));
+ if(soundOn) void playSound('correct');
+});
+function tick(){
+ const seconds=Math.floor((elapsedBefore+(finishedAt??performance.now())-began)/1000);
+ get('timer').textContent=formatTime(seconds);
+ return seconds;
+}
+const chargeKeys=['⁺','⁻','²⁺','²⁻','³⁺','³⁻','⁴⁺','⁴⁻'];
+for(const key of [...down,'(',')','·',...chargeKeys]){
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=key;
+ if(key==='·')button.setAttribute('aria-label','Hydrate dot');
+ const isCharge=chargeKeys.includes(key);
+ if(isCharge){
+  button.dataset.charge=key;
+  button.setAttribute('aria-label','Add charge '+key);
+ }
+ button.addEventListener('click',()=>{
+  if(isCharge){
+   const formula=answer.value.trimEnd().replace(/(?:\^\d*[+\-−]|[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻])$/u,'');
+   if(formula){
+    answer.value=formula+key;
+    answer.setSelectionRange(answer.value.length,answer.value.length);
+   }
+  }else{
+   answer.setRangeText(key,answer.selectionStart,answer.selectionEnd,'end');
+  }
+  answer.focus();
+ });
+ keys.append(button);
+}
+function show(){
+ const questions=levels[active].questions;
+ const q=questions[index];
+ checked=false;
+ get('step').textContent='Level '+(active+1)+' · '+(index+1)+'/'+questions.length;
+ next.textContent=index+1===questions.length?'Finish level':'Continue';
+ get('reference-panel').hidden=levels[active].id!=='formula-06';
+ get('reference-panel').open=false;
+ get('prompt').textContent=q.prompt;
+ get('hint').textContent=q.type==='coefficients'?'Enter the smallest coefficients, including 1.':
+ q.type==='formula'?(q.hydrate?'Use · before waters of crystallisation.':'Use the charge keys if needed.'):q.type==='oxidation'?'':'';
+ get('hint').hidden=!get('hint').textContent;
+ answer.value='';
+ answer.readOnly=false;
+ delete answer.dataset.result;
+ keys.hidden=q.type!=='formula';
+ check.hidden=false;
+ next.hidden=true;
+ feedback.textContent='';
+ answer.focus();
+}
+async function checkAnswer(){
+ if(checked||pending||!answer.value.trim()) return;
+ const level=levels[active],questions=level.questions,run=savedRuns[level.id];
+ if(!run)return;
+ check.disabled=true;
+ const data=await gameRequest({action:'answer',levelId:level.id,runId:run.id,index,answer:answer.value});
+ check.disabled=false;
+ if(!data?.feedback)return;
+ const {correct,answer:expected,note,score:serverScore,elapsed}=data.feedback;
+ checked=true;
+ score=serverScore;
+ elapsedBefore=elapsed;
+ began=performance.now();
+ if(index+1===questions.length){
+  finishedAt=performance.now();
+  tick();
+  clearInterval(clock);
+ }
+ get('progress').value=index+1;
+ feedback.dataset.correct=String(correct);
+ answer.dataset.result=correct?'correct':'wrong';
+ void playSound(answer.dataset.result);
+ feedback.textContent=(correct?'Correct! ':'Incorrect. Answer: '+expected+'. ')+note;
+ answer.readOnly=true;
+ keys.hidden=true;
+ check.hidden=true;
+ next.hidden=false;
+ next.focus();
+}
+function renderLeaderboard(list,message){
+ list.replaceChildren();
+ ranking.slice(0,5).forEach((entry,index)=>{
+  const row=document.createElement('li');
+  row.dataset.rank=String(index+1);
+  if(entry.own)row.setAttribute('aria-current','true');
+  const place=document.createElement('span');
+  place.className='place';
+  place.textContent=String(index+1);
+  const detail=document.createElement('div');
+  const name=document.createElement('span');
+  name.className='rank-name';
+  name.textContent=entry.name;
+  detail.append(name);
+  const result=document.createElement('span');
+  result.className='score';
+  result.textContent=Math.floor(entry.score*100/entry.total)+'% · '+formatTime(Math.floor(entry.elapsedMs/1000));
+  row.append(place,detail,result);
+  list.append(row);
+ });
+ message.textContent=ownRank!==null?'Your rank: #'+ownRank:
+  profile.name?'Complete a question to get a rank.':'No scores yet.';
+}
+function renderHomeBoard(){
+ renderLeaderboard(get('home-board'),get('home-rank'));
+}
+function showUnitResults(){
+ if(active!==levels.length-1||!levels.every(level=>records[level.id]))return;
+ renderLeaderboard(get('podium'),get('podium-personal'));
+ get('leaderboard-preview').hidden=false;
+}
+quiz.addEventListener('submit',event=>{event.preventDefault();checkAnswer();});
+next.addEventListener('click',()=>{
+ if(!checked) return;
+ const level=levels[active];
+ index++;
+ if(index<level.questions.length){
+  show();
+  return;
+ }
+ const seconds=tick();
+ clearInterval(clock);
+ quiz.hidden=true;
+ void playSound('finish');
+ get('step').textContent='Level complete';
+ get('result').textContent=score+' / '+level.questions.length+' correct · '+formatTime(seconds)+' total time · '+score*10+' points';
+ showUnitResults();
+ retry.hidden=false;
+ nextLevel.hidden=!canPlay(active+1);
+ (nextLevel.hidden?mapBack:nextLevel).focus();
+});
+async function startLevel(position,restart=false){
+ if(pending||!levels[position]||!canPlay(position))return;
+ const id=levels[position].id;
+ if(!await gameRequest({action:'start',levelId:id,restart}))return;
+ clearInterval(clock);
+ active=position;
+ const saved=savedRuns[id];
+ score=saved?.score??0;
+ elapsedBefore=saved?.elapsed??0;
+ index=saved?.index??0;
+ finishedAt=undefined;
+ get('overview').hidden=true;
+ session.hidden=false;
+ get('progress').max=levels[active].questions.length;
+ get('progress').value=index;
+ get('result').textContent='';
+ get('leaderboard-preview').hidden=true;
+ retry.hidden=nextLevel.hidden=true;
+ quiz.hidden=false;
+ began=performance.now();
+ tick();
+ clock=setInterval(tick,250);
+ show();
+}
+mapBack.addEventListener('click',()=>renderMap(true));
+retry.addEventListener('click',()=>startLevel(active,true));
+nextLevel.addEventListener('click',()=>startLevel(active+1));
+async function initialize(){
+ if(identity?.student()?.track!=='as'){
+  location.replace('as.html');
+  return;
+ }
+ const state=await gameRequest({action:'state'});
+ if(!state)return;
+ if(!Array.isArray(state.levels)||!state.levels.length){
+  gameStatus.textContent='The question bank is unavailable.';
+  return;
+ }
+ levels=state.levels;
+ nickname.value=profile.name;
+ renderMap();
+}
+void initialize();
+</script>
+</html>

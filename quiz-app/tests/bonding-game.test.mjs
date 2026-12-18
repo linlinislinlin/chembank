@@ -36,6 +36,26 @@ test("the compact bank is four missions of fifteen, with valid hidden keys", () 
   }
 });
 
+test("every practice set mixes bonding categories instead of starting with an all-ionic block", () => {
+  assert.deepEqual(levels.map(level => level.id), ["bonding-set-1", "bonding-set-2", "bonding-set-3", "bonding-set-4"]);
+  assert.deepEqual(levels.map(level => level.title), ["Practice 1", "Practice 2", "Practice 3", "Practice 4"]);
+  for (const level of levels) {
+    const count = predicate => level.questions.filter(predicate).length;
+    const ionic = count(question => question.type === "classify" && question.answers[0] === "ionic|giant-ionic");
+    const simpleMolecular = count(question => question.type === "classify" && question.answers[0] === "covalent|simple-molecular");
+    const giantCovalent = count(question => question.answers[0] === "covalent|giant-covalent");
+    const metallic = count(question => question.answers[0] === "metallic|giant-metallic");
+    const reasoning = count(question => question.type === "mcq");
+    assert.ok(ionic >= 3 && ionic <= 4, `${level.title}: ionic ${ionic}`);
+    assert.ok(simpleMolecular >= 3, `${level.title}: molecular ${simpleMolecular}`);
+    assert.equal(giantCovalent, 1, `${level.title}: giant covalent ${giantCovalent}`);
+    assert.ok(metallic >= 1, `${level.title}: metallic ${metallic}`);
+    assert.ok(reasoning >= 4, `${level.title}: reasoning ${reasoning}`);
+    assert.equal(ionic + simpleMolecular + giantCovalent + metallic + reasoning, 15);
+    assert.ok(new Set(level.questions.map(question => question.type === "classify" ? question.answers[0] : question.type)).size >= 4);
+  }
+});
+
 test("the retained substances follow the requested taxonomy", () => {
   const expected = {
     "NaCl": "ionic|giant-ionic",
@@ -61,10 +81,10 @@ test("the retained substances follow the requested taxonomy", () => {
 });
 
 test("the draft progress format is retired and profile state is restored safely", () => {
-  assert.equal(CONTENT_VERSION, 2);
-  const oldDraft = { name: "Old", records: { [levels[0].id]: { total: 20, score: 20, elapsedMs: 1 } }, runs: {}, history: [1, 2] };
+  assert.equal(CONTENT_VERSION, 3);
+  const oldDraft = { contentVersion: 2, name: "Old", records: { [levels[0].id]: { total: 20, score: 20, elapsedMs: 1 } }, runs: {}, history: [1, 2] };
   const restored = restoreProfile(oldDraft);
-  assert.equal(restored.contentVersion, 2);
+  assert.equal(restored.contentVersion, 3);
   assert.equal(restored.name, "");
   assert.deepEqual(restored.records, {});
   assert.deepEqual(restored.history, []);
@@ -109,24 +129,24 @@ test("answers are scored against the shuffled question at the current index and 
   updateGame(profile, { action: "nickname", nickname: "Tester" }, 0, "r", zeroRandom);
   assert.equal(updateGame(profile, { action: "start", levelId: level.id }, 1000, "run-1", zeroRandom).status, 200);
   const first = currentQuestion(profile, level);
-  let result = updateGame(profile, { action: "answer", levelId: level.id, runId: "run-1", index: 0, answer: "Ionic | Giant-ionic" }, 5000, "r", zeroRandom);
+  let result = updateGame(profile, { action: "answer", levelId: level.id, runId: "run-1", index: 0, answer: first.answers[0].toUpperCase() }, 5000, "r", zeroRandom);
   assert.equal(result.status, 200);
   assert.equal(result.feedback.correct, true);
   assert.equal(result.feedback.questionId, first.id);
   assert.equal(result.feedback.correctAnswer, first.answers[0]);
   assert.equal(result.feedback.answer, first.display);
 
-  const replay = updateGame(profile, { action: "answer", levelId: level.id, runId: "run-1", index: 0, answer: "Ionic | Giant-ionic" }, 5000, "r", zeroRandom);
+  const replay = updateGame(profile, { action: "answer", levelId: level.id, runId: "run-1", index: 0, answer: first.answers[0].toUpperCase() }, 5000, "r", zeroRandom);
   assert.equal(replay.unchanged, true);
   assert.equal(profile.runs[level.id].index, 1);
   assert.equal(profile.runs[level.id].score, 1);
   assert.equal(profile.history.length, 1);
 
   const second = currentQuestion(profile, level);
-  result = updateGame(profile, { action: "answer", levelId: level.id, runId: "run-1", index: 1, answer: "covalent|giant-ionic" }, 9000, "r", zeroRandom);
+  result = updateGame(profile, { action: "answer", levelId: level.id, runId: "run-1", index: 1, answer: "wrong|answer" }, 9000, "r", zeroRandom);
   assert.equal(result.feedback.correct, false);
   assert.equal(result.feedback.questionId, second.id);
-  assert.equal(result.feedback.correctAnswer, "ionic|giant-ionic");
+  assert.equal(result.feedback.correctAnswer, second.answers[0]);
   assert.equal(profile.runs[level.id].index, 2);
   assert.equal(profile.runs[level.id].score, 1);
 });
@@ -141,7 +161,7 @@ test("a mission unlocks only after the previous one is complete, then can be rep
   for (let index = 0; index < first.questions.length; index++) {
     const question = currentQuestion(profile, first);
     now += 2000;
-    const answer = index === 0 ? "covalent|giant-covalent" : question.answers[0];
+    const answer = index === 0 ? "wrong|answer" : question.answers[0];
     const result = updateGame(profile, { action: "answer", levelId: first.id, runId: "run-a", index, answer }, now, "r", zeroRandom);
     assert.equal(result.status, 200);
     assert.equal(result.feedback.correct, index !== 0);
@@ -171,12 +191,22 @@ test("MCQs are graded by option value after shuffling and report the right promp
   for (const earlier of levels.slice(0, 3)) {
     profile.records[earlier.id] = { total: 15, score: 15, elapsedMs: 15000, seconds: 15, achievedAt: 1 };
   }
-  const reasoning = levels[3];
-  assert.equal(updateGame(profile, { action: "start", levelId: reasoning.id }, 100, "mcq-run", zeroRandom).status, 200);
-  const q = currentQuestion(profile, reasoning);
+  const mixed = levels[3];
+  assert.equal(updateGame(profile, { action: "start", levelId: mixed.id }, 100, "mcq-run", zeroRandom).status, 200);
+  let now = 100;
+  for (let index = 0; index < 15; index++) {
+    now += 2000;
+    const question = currentQuestion(profile, mixed);
+    if (question.type === "mcq") break;
+    const answered = updateGame(profile, { action: "answer", levelId: mixed.id, runId: "mcq-run", index, answer: question.answers[0] }, now, "r", zeroRandom);
+    assert.equal(answered.feedback.correct, true);
+  }
+  const mcqIndex = profile.runs[mixed.id].index;
+  const q = currentQuestion(profile, mixed);
   assert.equal(q.type, "mcq");
-  assert.notEqual(q.id, reasoning.questions[0].id);
-  const result = updateGame(profile, { action: "answer", levelId: reasoning.id, runId: "mcq-run", index: 0, answer: q.answers[0].toUpperCase() }, 2000, "r", zeroRandom);
+  assert.ok(mcqIndex >= 0 && mcqIndex < 15);
+  now += 2000;
+  const result = updateGame(profile, { action: "answer", levelId: mixed.id, runId: "mcq-run", index: mcqIndex, answer: q.answers[0].toUpperCase() }, now, "r", zeroRandom);
   assert.equal(result.feedback.correct, true);
   assert.equal(result.feedback.questionId, q.id);
   assert.equal(result.feedback.answer, q.display);

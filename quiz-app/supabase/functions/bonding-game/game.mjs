@@ -3,7 +3,7 @@ import { levels } from "./questions.mjs";
 export { levels };
 
 // Increment when the bank changes shape. Older runs used a different question set.
-export const CONTENT_VERSION = 2;
+export const CONTENT_VERSION = 3;
 
 export function createProfile() {
   return { contentVersion: CONTENT_VERSION, name: "", records: {}, runs: {}, history: [] };

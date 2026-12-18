@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     const { data: stored, error: readError } = await db.from("bonding_game_profiles")
       .select("version,state").eq("student_id", student.id).maybeSingle();
     if (readError) throw readError;
-    // Version 2 is the compact 4 × 15 bank. Progress from the earlier draft is ignored.
+    // Version 3 interleaves every practice set. Progress from the earlier category-blocked order is ignored.
     const profile = restoreProfile(stored?.state);
     let feedback;
     if (input.action !== "state") {

@@ -207,14 +207,10 @@ window.ChemBankPortal = {
     const status = byId("courseLoginStatus");
     const button = byId("courseSignIn");
     const rememberKey = `pr-remember-username:${track}`;
-    const chemigoHome = byId("chemigoHome");
-    const chemigoEntry = byId("chemigoHomeEntry");
-    const chemigoHint = byId("chemigoHomeHint");
     let chemigoPending = false;
     const chemigoRequested = new URLSearchParams(location.search).get("chemigo") === "1";
     if (chemigoRequested) {
       chemigoPending = true;
-      if (chemigoHint) chemigoHint.hidden = false;
       status.textContent = "Sign in to play Chemingo.";
     }
 
@@ -226,7 +222,6 @@ window.ChemBankPortal = {
     const showWorkspace = (student, teacherPreview = false) => {
       form.hidden = true;
       workspace.hidden = false;
-      if (chemigoHome) chemigoHome.hidden = true;
       byId("courseStudent").textContent = student.name;
       let homeworkLoaded = false;
       const tiles = byId("courseTiles");
@@ -262,17 +257,6 @@ window.ChemBankPortal = {
         byId("courseStamps").hidden = false;
       }).catch(() => {});
     };
-
-    if (chemigoEntry) {
-      chemigoEntry.addEventListener("click", event => {
-        if (session.student()?.track === track) return;
-        event.preventDefault();
-        chemigoPending = true;
-        if (chemigoHint) chemigoHint.hidden = false;
-        status.textContent = "Sign in to play Chemingo.";
-        username.focus();
-      });
-    }
 
     const previewRequested = new URLSearchParams(location.search).get("preview") === "tester";
     let previewActive = false;

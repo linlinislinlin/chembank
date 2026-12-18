@@ -3,58 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f9f6fd">
-<title>Chemingo · Choose a question bank</title>
+<meta name="theme-color" content="#f8f5fc">
+<title>Chemingo</title>
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:radial-gradient(ellipse at 50% 0%,#ede3fa 0,transparent 55%),#f9f6fd;color:#29223e;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:920px;margin:0 auto;padding:clamp(24px,6vw,58px) 18px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(30px,7vw,64px)}
-a{color:#4e3894;text-underline-offset:3px;font-weight:650}
-.brand{color:#6246a7;font-weight:820;letter-spacing:.02em}.brand span{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#e8dcf8;margin-right:7px;font-size:1rem}
-.hero{text-align:center;margin-bottom:30px}.eyebrow{margin:0 0 6px;color:#7055a2;font-size:.8rem;font-weight:820;text-transform:uppercase;letter-spacing:.11em}
-h1{font-family:ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif;font-size:clamp(2.05rem,7vw,3.3rem);line-height:1.05;letter-spacing:-.045em;margin:0;color:#35215d}
-.hero p{margin:12px auto 0;max-width:590px;color:#65577f;font-size:1rem}
-.banks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.bank{position:relative;display:flex;flex-direction:column;min-height:300px;text-decoration:none;color:inherit;background:#fff;border:1px solid #e0d4ef;border-radius:26px;padding:clamp(20px,4vw,30px);box-shadow:0 7px 0 #ece2f6,0 16px 34px #4b2a7810;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;overflow:hidden}
-.bank::after{content:"";position:absolute;right:-45px;top:-55px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#ede3fb 0,transparent 70%);pointer-events:none}
-.bank:hover,.bank:focus-visible{transform:translateY(-3px);border-color:#bba4dd;box-shadow:0 9px 0 #e6d8f4,0 20px 40px #4b2a7818;outline:none}.bank:focus-visible{outline:3px solid #513c88;outline-offset:4px}
-.num{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;border-radius:999px;padding:4px 10px;background:#f0e8fb;color:#5a3b94;font-size:.76rem;font-weight:820;letter-spacing:.04em;text-transform:uppercase}
-.icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;margin:20px 0 14px;background:linear-gradient(150deg,#f2e9fd,#e1d0f6);color:#58399a;box-shadow:inset 0 0 0 1px #dcc8f0}
-.icon svg{width:31px;height:31px}
-.bank h2{font-family:ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif;font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.16;letter-spacing:-.03em;margin:0 0 8px;color:#35215d}.bank p{margin:0;color:#67577f;font-size:.92rem;line-height:1.55}.bank .meta{margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;gap:10px;align-items:center;color:#5d4388;font-size:.84rem;font-weight:780}.bank .go{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#6448a9;color:#fff;font-size:1.1rem;box-shadow:0 3px 0 #46317e}
-.foot{text-align:center;color:#857690;font-size:.8rem;margin-top:34px}
-@media(max-width:670px){.banks{grid-template-columns:1fr}.bank{min-height:0}.bank .meta{padding-top:18px}}
-@media(prefers-reduced-motion:reduce){.bank{transition:none}}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5fc;color:#2d2344;font:17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(100% - 32px,760px);margin:0 auto;padding:clamp(24px,6vw,52px) 0}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(36px,9vw,76px)}
+h1{display:flex;align-items:center;gap:10px;margin:0;color:#5d409f;font:800 clamp(1.25rem,4vw,1.55rem)/1 ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif;letter-spacing:-.025em}
+.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ebe0fa;color:#6042a6}
+.mark svg{width:22px;height:22px}
+header a{color:#5f4d7b;font-size:.9rem;font-weight:700;text-decoration:none;padding:9px 3px}
+header a:hover{color:#453080}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.topic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:220px;padding:28px 22px;text-align:center;text-decoration:none;color:#35265a;background:#fff;border:1px solid #e5dbf1;border-radius:26px;box-shadow:0 6px 0 #ebe2f4,0 16px 32px #4b2a7810;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.topic:hover,.topic:focus-visible{transform:translateY(-3px);border-color:#bca4de;box-shadow:0 8px 0 #e3d5f2,0 18px 36px #4b2a7818;outline:none}
+.topic:focus-visible{outline:3px solid #5c459f;outline-offset:4px}
+.glyph{display:grid;place-items:center;width:68px;height:68px;border-radius:22px;color:#6041a8;background:linear-gradient(145deg,#f2eafc,#e3d2f5);box-shadow:inset 0 0 0 1px #dac7ed}
+.glyph svg{width:36px;height:36px}
+.topic h2{font:760 clamp(1.2rem,3.8vw,1.48rem)/1.2 ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif;letter-spacing:-.025em;margin:0}
+@media(max-width:470px){main{padding-top:24px}header{margin-bottom:36px}.topics{grid-template-columns:1fr}.topic{min-height:174px;flex-direction:row;justify-content:flex-start;text-align:left;gap:20px;padding:24px}.glyph{width:60px;height:60px;border-radius:19px;flex:none}.glyph svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.topic{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><div class="brand"><span aria-hidden="true">⚗</span>Chemingo</div><a href="as.html">← AS Chemistry</a></div>
-  <header class="hero"><p class="eyebrow">Pick your challenge</p><h1>Two question banks.<br>One chemistry playground.</h1><p>Your progress and ranking are saved separately for each game, so you can switch banks whenever you like.</p></header>
-  <div class="banks">
-    <a class="bank" href="chemical-formula-map.html">
-      <span class="num">Question bank 1</span>
-      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6m-4.5 0V10l-4 7a1.6 1.6 0 0 0 1.4 2.5h9.2a1.6 1.6 0 0 0 1.4-2.5l-4-7V3.5m-5.5 11h7"/></svg></span>
-      <h2>Writing Chemical Formula</h2>
-      <p>Names, formulae, ions, oxidation numbers and balancing equations. Build the formula one symbol at a time.</p>
-      <span class="meta"><span>5 levels · 105 questions</span><span class="go" aria-hidden="true">→</span></span>
+  <header>
+    <h1><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6m-4.5 0V10l-4 7a1.6 1.6 0 0 0 1.4 2.5h9.2a1.6 1.6 0 0 0 1.4-2.5l-4-7V3.5m-5.5 11h7"/></svg></span>Chemingo</h1>
+    <a href="as.html">← AS Chemistry</a>
+  </header>
+  <nav class="topics" aria-label="Chemingo topics">
+    <a class="topic" href="chemical-formula-map.html">
+      <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6m-4.5 0V10l-4 7a1.6 1.6 0 0 0 1.4 2.5h9.2a1.6 1.6 0 0 0 1.4-2.5l-4-7V3.5"/><path d="M7.5 15h9"/></svg></span>
+      <h2>Writing Formulae</h2>
     </a>
-    <a class="bank" href="bonding-structure.html">
-      <span class="num">Question bank 2</span>
-      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><circle cx="12" cy="17" r="2.3"/><path d="m8.1 8.1 7.8-1.1M7.3 8.8l3.7 6.2m5.8-6.4-3.7 6.1M8.3 17h7.4"/></svg></span>
+    <a class="topic" href="bonding-structure.html">
+      <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><circle cx="12" cy="17" r="2.3"/><path d="m8.1 8.1 7.8-1.1M7.3 8.8l3.7 6.2m5.8-6.4-3.7 6.1M8.3 17h7.4"/></svg></span>
       <h2>Bonding &amp; Structure</h2>
-      <p>Ionic, covalent or metallic? Simple or giant? Sort AS substances into their bonding and structure patterns, then reason with them.</p>
-      <span class="meta"><span>4 missions · 60 questions · reshuffled each attempt</span><span class="go" aria-hidden="true">→</span></span>
     </a>
-  </div>
-  <p class="foot">ChemBank · Tsinglan Chemistry</p>
+  </nav>
 </main>
 <script src="supabase-client.js?v=student-number-login"></script>
 <script>
 (() => {
-  const student = window.ChemBankSession?.student();
-  if (student?.track !== "as") location.replace("as.html?chemigo=1");
+  if (window.ChemBankSession?.student()?.track !== "as") location.replace("as.html?chemigo=1");
 })();
 </script>
 </body>

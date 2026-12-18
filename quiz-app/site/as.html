@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=line-icons" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="theme.css?v=tester-course-preview" />
+  <link rel="stylesheet" href="theme.css?v=chemigo-home" />
 
 </head>
 <body class="student-workspace">
@@ -59,6 +59,16 @@
     <p id="courseLoginStatus" role="status"></p>
     <p class="course-teacher-preview"><a href="as.html?preview=tester">Teacher preview</a></p>
   </form>
+  <div class="chemigo-gate" id="chemigoHome">
+    <div class="course-tiles">
+      <a class="course-tile" href="chemical-formula-map.html" id="chemigoHomeEntry">
+        <span class="tile-icon" aria-hidden="true">⚗</span>
+        <strong>Chemingo</strong>
+        <span class="tile-detail">Writing Chemical Formula</span>
+      </a>
+    </div>
+    <p class="chemigo-hint" id="chemigoHomeHint" hidden>Sign in above to play Chemingo.</p>
+  </div>
   <div id="courseWorkspace" hidden>
     <section class="course-profile">
       <h3 id="courseStudent"></h3>
@@ -105,7 +115,7 @@
   <div class="foot">ChemBank · AS Chemistry 9701</div>
 </div>
 
-<script src="roster.js?v=tester-course-preview"></script>
+<script src="roster.js?v=chemigo-home"></script>
 <script src="config.js?v=course-release"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-client.js?v=student-number-login"></script>

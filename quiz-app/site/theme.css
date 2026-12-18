@@ -823,6 +823,12 @@ button.ghost2:hover { color: var(--accent-deep); }
   background: var(--card-accent);
 }
 .extra-card:hover .cta { background: var(--card-accent-deep); }
+.extra-card.chemigo {
+  --card-accent: #6246A7;
+  --card-accent-deep: #442D7C;
+  --card-soft: #F0EAF9;
+  --card-border: #C9B8E8;
+}
 
 @media (max-width: 640px) {
   .extra-card { flex-wrap: wrap; padding: 16px 18px; }
@@ -1116,3 +1122,6 @@ body.landing .hero .sub {
 .course-login .course-teacher-preview { margin:16px 0 0; text-align:center; }
 .course-teacher-preview a { color:var(--muted); font-size:13px; }
 #coursePreviewNote { margin:0; color:var(--muted); font-size:13px; }
+#chemigoHome { max-width:540px; margin:0 auto 44px; }
+#chemigoHome[hidden] { display:none; }
+.chemigo-hint { text-align:center; color:var(--muted); font-size:13px; margin:10px 0 0; }

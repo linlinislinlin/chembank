@@ -207,6 +207,16 @@ window.ChemBankPortal = {
     const status = byId("courseLoginStatus");
     const button = byId("courseSignIn");
     const rememberKey = `pr-remember-username:${track}`;
+    const chemigoHome = byId("chemigoHome");
+    const chemigoEntry = byId("chemigoHomeEntry");
+    const chemigoHint = byId("chemigoHomeHint");
+    let chemigoPending = false;
+    const chemigoRequested = new URLSearchParams(location.search).get("chemigo") === "1";
+    if (chemigoRequested) {
+      chemigoPending = true;
+      if (chemigoHint) chemigoHint.hidden = false;
+      status.textContent = "Sign in to play Chemingo.";
+    }
 
     try {
       username.value = localStorage.getItem(rememberKey) || localStorage.getItem("pr-remember-username") || "";
@@ -216,6 +226,7 @@ window.ChemBankPortal = {
     const showWorkspace = (student, teacherPreview = false) => {
       form.hidden = true;
       workspace.hidden = false;
+      if (chemigoHome) chemigoHome.hidden = true;
       byId("courseStudent").textContent = student.name;
       let homeworkLoaded = false;
       const tiles = byId("courseTiles");
@@ -252,6 +263,17 @@ window.ChemBankPortal = {
       }).catch(() => {});
     };
 
+    if (chemigoEntry) {
+      chemigoEntry.addEventListener("click", event => {
+        if (session.student()?.track === track) return;
+        event.preventDefault();
+        chemigoPending = true;
+        if (chemigoHint) chemigoHint.hidden = false;
+        status.textContent = "Sign in to play Chemingo.";
+        username.focus();
+      });
+    }
+
     const previewRequested = new URLSearchParams(location.search).get("preview") === "tester";
     let previewActive = false;
 
@@ -275,6 +297,10 @@ window.ChemBankPortal = {
     };
 
     const current = session.student();
+    if (chemigoRequested && current?.track === track) {
+      location.href = "chemical-formula-map.html";
+      return;
+    }
     const previewLink = form.querySelector(".course-teacher-preview a");
     previewLink.onclick = event => {
       event.preventDefault();
@@ -315,6 +341,11 @@ window.ChemBankPortal = {
         } catch (_) {}
         studentNumber.value = "";
         status.textContent = "";
+        if (chemigoPending) {
+          chemigoPending = false;
+          location.href = "chemical-formula-map.html";
+          return;
+        }
         showWorkspace({ name: account.name, student_no: account.no });
       } catch (e) {
         status.textContent = "Could not sign in. " + e.message;

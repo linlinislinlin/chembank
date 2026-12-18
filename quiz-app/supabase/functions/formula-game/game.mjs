@@ -74,8 +74,13 @@ export function updateGame(profile, input, now, newRunId){
  }
  if(!run||input.runId!==run.id||input.index!==run.index)return {status:409,error:'This attempt changed. Go back to the map and resume it.'};
  if(typeof input.answer!=='string'||!input.answer.trim()||input.answer.length>160)return {status:400,error:'Enter an answer.'};
- const q=level.questions[run.index];
+ const qIndex=run.index;
+ const q=level.questions[qIndex];
  const correct=q.answers.some(answer=>normalize(answer,q.type)===normalize(input.answer,q.type));
+ // 逐题作答记录（教师统计用）：关卡、题号、学生填的答案、对错、时间；最多保留最近 400 条
+ if(!Array.isArray(profile.history))profile.history=[];
+ profile.history.push({levelId,index:qIndex,answer:input.answer.trim(),correct,at:now});
+ if(profile.history.length>400)profile.history.splice(0,profile.history.length-400);
  run.index++;
  run.score+=Number(correct);
  run.elapsed+=Math.max(1000,now-run.startedAt);

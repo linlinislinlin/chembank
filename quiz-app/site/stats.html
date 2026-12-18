@@ -171,6 +171,15 @@
   .mod-del:disabled { opacity:.5; cursor:not-allowed; }
   .mod-q { color:var(--muted); font-size:12px; margin-bottom:2px; }
   .mod-q b { color:var(--accent-deep); font-weight:700; }
+  /* Chemingo 化学式游戏记录 */
+  .chemigo-h { font-size:13px; margin:0 0 8px; color:var(--text); }
+  .chemigo-rec { font-size:12px; margin-top:4px; }
+  .chemigo-rec th, .chemigo-rec td { padding:5px 8px; }
+  .chemigo-rec tr:last-child td { border-bottom:none; }
+  .chemigo-badge { display:inline-block; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:700; }
+  .chemigo-badge.ok { background:var(--green-soft); color:var(--green-deep); }
+  .chemigo-badge.bad { background:var(--red-soft); color:var(--red); }
+  .chemigo-ans { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 </style>
 </head>
 <body>
@@ -244,6 +253,42 @@
       <table><thead><tr><th>序号</th><th>题目</th><th>答对人数</th><th>答错人数</th><th>正确率</th><th>标准答案</th><th>考点</th></tr></thead>
       <tbody id="qRows"></tbody></table>
       <div class="empty" id="qEmpty" style="display:none">暂无数据</div>
+    </div>
+  </div>
+
+  <!-- Chemingo 化学式游戏：学生逐题作答记录 -->
+  <div class="card" id="chemigoCard">
+    <h2>Chemingo 化学式游戏记录 <a href="formula-game-admin.html" style="float:right;font-weight:400;font-size:12px">Chemingo 成绩页 →</a></h2>
+    <div class="small-note" style="margin:0 0 12px">
+      学生在 Chemingo（Writing Chemical Formula）里每一道题的作答记录：谁做了哪题、填了什么答案、对错和时间。点学生那一行可展开逐题明细。
+    </div>
+    <div class="err" id="chemigoErr" style="display:none"></div>
+    <div id="chemigoLoading" class="empty">正在加载 Chemingo 记录…</div>
+    <div id="chemigoBody" style="display:none">
+      <div class="sum-cards" id="chemigoSummary"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <div class="pick" id="chemigoFilter">
+          <span class="pill on" data-cf="all">全部</span>
+          <span class="pill" data-cf="wrong">有答错的</span>
+          <span class="pill" data-cf="done">已完成关卡</span>
+        </div>
+        <label class="small-note" style="margin:0;display:flex;gap:5px;align-items:center;cursor:pointer">
+          <input type="checkbox" id="chemigoHideTester"> 隐藏 Tester
+        </label>
+      </div>
+      <h3 class="chemigo-h">学生逐题记录</h3>
+      <table>
+        <thead><tr><th>学生</th><th>班级</th><th>昵称</th><th>已练题目</th><th>作答次数</th><th>答对</th><th>正确率</th><th>完成关卡</th><th>最近作答</th></tr></thead>
+        <tbody id="chemigoStuRows"></tbody>
+      </table>
+      <div class="empty" id="chemigoEmpty" style="display:none">还没有学生做过 Chemingo。</div>
+      <h3 class="chemigo-h" style="margin-top:22px">题目分析（按题目汇总）</h3>
+      <div class="small-note" style="margin:-4px 0 10px">按每位学生在该题的<b>最新一次</b>作答统计；点「查看名单」展开谁答对、谁答错以及填了什么。</div>
+      <table>
+        <thead><tr><th>关卡</th><th>题目</th><th>作答人数</th><th>答对</th><th>答错</th><th>正确率</th><th>作答名单</th></tr></thead>
+        <tbody id="chemigoQRows"></tbody>
+      </table>
+      <div class="empty" id="chemigoQEmpty" style="display:none">暂无题目记录。</div>
     </div>
   </div>
 
@@ -1082,6 +1127,212 @@ let __token = null;
 
 function getToken() { return __token; }
 
+// ============================================================
+// Chemingo 化学式游戏记录（教师）
+// ------------------------------------------------------------
+// 数据来自 formula-game 边缘函数 action=teacher（同一教师口令）。
+// 每位学生在游戏里每答一题都会追加一条 history：
+//   { levelId, index, answer, correct, at }
+// 这里把 history 映射回关卡/题目，展示逐题明细和按题目汇总。
+// ============================================================
+let chemigoState = { levels: [], students: [], filter: "all" };
+
+function chemigoLevelById(id) { return chemigoState.levels.find(l => l.id === id); }
+function chemigoQuestion(levelId, index) {
+  const lv = chemigoLevelById(levelId);
+  const q = lv && lv.questions ? lv.questions[index] : null;
+  return { levelTitle: lv ? lv.title : levelId, prompt: q ? q.prompt : ("第 " + (index + 1) + " 题"), expected: q ? q.display : "" };
+}
+function chemigoFmtTime(ms) {
+  if (!ms) return "—";
+  const d = new Date(ms), p = n => String(n).padStart(2, "0");
+  return p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+async function loadChemigoStats() {
+  const loading = document.getElementById("chemigoLoading");
+  const body = document.getElementById("chemigoBody");
+  const errEl = document.getElementById("chemigoErr");
+  errEl.style.display = "none";
+  try {
+    const res = await fetch(window.SUPABASE_CONFIG.url + "/functions/v1/formula-game", {
+      method: "POST", headers: { "content-type": "text/plain" },
+      body: JSON.stringify({ action: "teacher", teacher_token: getToken() })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "无法加载 Chemingo 记录");
+    chemigoState.levels = data.levels || [];
+    chemigoState.students = (data.students || []).map(player => {
+      const stRaw = Array.isArray(player.student) ? player.student[0] : player.student;
+      const student = stRaw || {};
+      const hist = Array.isArray(player.history) ? player.history.slice() : [];
+      hist.sort((a, b) => (b.at || 0) - (a.at || 0));
+      const correct = hist.filter(h => h.correct).length;
+      const unique = new Set(hist.map(h => h.levelId + "#" + h.index)).size;
+      const records = player.records || {};
+      const completed = Object.keys(records).filter(id => {
+        const lv = chemigoLevelById(id);
+        return lv && records[id] && records[id].total === lv.questions.length;
+      }).length;
+      return {
+        name: student.name || "", class_name: student.class_name || "", student_no: student.student_no || "",
+        nickname: player.nickname || "", records: records, hist: hist,
+        total: hist.length, correct: correct, unique: unique, completed: completed,
+        lastAt: hist[0] ? hist[0].at : 0
+      };
+    }).filter(s => s.nickname || s.total || Object.keys(s.records).length);
+    loading.style.display = "none";
+    body.style.display = "block";
+    renderChemigo();
+  } catch (e) {
+    loading.style.display = "none";
+    errEl.textContent = "Chemingo 记录加载失败：" + ((e && e.message) || e);
+    errEl.style.display = "block";
+  }
+}
+
+function chemigoVisibleStudents() {
+  const hideTester = document.getElementById("chemigoHideTester").checked;
+  return chemigoState.students.filter(s => {
+    if (hideTester && (s.student_no === "TESTER" || s.name === "Tester" || /test/i.test(s.class_name || ""))) return false;
+    if (chemigoState.filter === "wrong") return s.total > s.correct;
+    if (chemigoState.filter === "done") return s.completed > 0;
+    return true;
+  });
+}
+
+function renderChemigo() {
+  const listed = chemigoVisibleStudents();
+  // 顶部汇总
+  const attempts = listed.reduce((n, s) => n + s.total, 0);
+  const correct = listed.reduce((n, s) => n + s.correct, 0);
+  const participants = listed.filter(s => s.total > 0).length;
+  const qSet = new Set();
+  listed.forEach(s => s.hist.forEach(h => qSet.add(h.levelId + "#" + h.index)));
+  const cards = [
+    [participants, "参与学生（人）"],
+    [attempts, "作答次数"],
+    [attempts ? Math.round(correct / attempts * 100) + "%" : "—", "总体正确率"],
+    [qSet.size, "已练题目（题）"]
+  ];
+  document.getElementById("chemigoSummary").innerHTML = cards.map(([v, k]) =>
+    '<div class="sum"><div class="v">' + esc(v) + '</div><div class="k">' + esc(k) + '</div></div>').join("");
+
+  // 学生表（点击展开逐题明细）
+  const tbody = document.getElementById("chemigoStuRows");
+  tbody.innerHTML = "";
+  listed.sort((a, b) => b.lastAt - a.lastAt || String(a.name).localeCompare(String(b.name)));
+  for (const s of listed) {
+    const tr = document.createElement("tr");
+    tr.className = "stu-main";
+    tr.tabIndex = 0;
+    const acc = s.total ? Math.round(s.correct / s.total * 100) + "%" : "—";
+    tr.innerHTML =
+      '<td><span class="caret">▶</span> ' + esc(s.name || "—") +
+        (s.student_no ? '<span class="muted" style="font-size:11px"> · ' + esc(s.student_no) + '</span>' : '') + '</td>' +
+      '<td>' + esc(s.class_name || "—") + '</td>' +
+      '<td>' + esc(s.nickname || "—") + '</td>' +
+      '<td>' + s.unique + '</td>' +
+      '<td>' + s.total + '</td>' +
+      '<td class="green">' + s.correct + '</td>' +
+      '<td>' + acc + '</td>' +
+      '<td>' + s.completed + ' / ' + chemigoState.levels.length + '</td>' +
+      '<td>' + esc(chemigoFmtTime(s.lastAt)) + '</td>';
+
+    const detail = document.createElement("tr");
+    detail.className = "stu-detail";
+    const td = document.createElement("td");
+    td.colSpan = 9;
+    if (!s.hist.length) {
+      td.innerHTML = '<div class="muted">暂无逐题记录' +
+        (Object.keys(s.records).length ? '（这些关卡成绩是在逐题记录功能上线前完成的）' : '') + '。</div>';
+    } else {
+      let html = '<table class="chemigo-rec"><thead><tr><th>时间</th><th>关卡</th><th>题目</th><th>学生填的答案</th><th>结果</th><th>正确答案</th></tr></thead><tbody>';
+      for (const h of s.hist) {
+        const meta = chemigoQuestion(h.levelId, h.index);
+        html += '<tr><td>' + esc(chemigoFmtTime(h.at)) + '</td>' +
+          '<td>' + esc(meta.levelTitle) + '</td>' +
+          '<td>' + esc(meta.prompt) + '</td>' +
+          '<td class="chemigo-ans">' + esc(h.answer) + '</td>' +
+          '<td><span class="chemigo-badge ' + (h.correct ? 'ok' : 'bad') + '">' + (h.correct ? '✓ 正确' : '✗ 错误') + '</span></td>' +
+          '<td class="chemigo-ans">' + esc(meta.expected || "—") + '</td></tr>';
+      }
+      html += '</tbody></table>';
+      td.innerHTML = html;
+    }
+    detail.appendChild(td);
+    const toggle = () => { tr.classList.toggle("open"); detail.classList.toggle("open"); };
+    tr.addEventListener("click", toggle);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    tbody.appendChild(tr);
+    tbody.appendChild(detail);
+  }
+  document.getElementById("chemigoEmpty").style.display = listed.length ? "none" : "block";
+
+  // 题目分析（按每位学生最新一次作答）
+  const byQ = new Map();
+  const order = new Map(chemigoState.levels.map((l, i) => [l.id, i]));
+  listed.forEach(s => {
+    const seen = new Set();
+    s.hist.forEach(h => {
+      const key = h.levelId + "#" + h.index;
+      if (seen.has(key)) return;
+      seen.add(key);
+      let e = byQ.get(key);
+      if (!e) { e = { levelId: h.levelId, index: h.index, attempts: 0, correct: 0, who: [] }; byQ.set(key, e); }
+      e.attempts++;
+      if (h.correct) e.correct++;
+      e.who.push({ name: s.name, answer: h.answer, correct: h.correct, at: h.at });
+    });
+  });
+  const arr = Array.from(byQ.values()).sort((a, b) =>
+    ((order.get(a.levelId) ?? 99) - (order.get(b.levelId) ?? 99)) || (a.index - b.index));
+  const qb = document.getElementById("chemigoQRows");
+  qb.innerHTML = "";
+  for (const q of arr) {
+    const meta = chemigoQuestion(q.levelId, q.index);
+    const wrong = q.attempts - q.correct;
+    const acc = Math.round(q.correct / q.attempts * 100);
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td>' + esc(meta.levelTitle) + '</td>' +
+      '<td>' + esc(meta.prompt) + '</td>' +
+      '<td>' + q.attempts + '</td>' +
+      '<td class="green">' + q.correct + '</td>' +
+      '<td class="' + (wrong ? 'red' : '') + '">' + wrong + '</td>' +
+      '<td>' + acc + '%</td><td></td>';
+    const cell = tr.lastElementChild;
+    const det = document.createElement("details");
+    const sum = document.createElement("summary");
+    sum.style.cursor = "pointer";
+    sum.textContent = "查看名单 (" + q.attempts + ")";
+    det.appendChild(sum);
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "margin-top:6px;font-size:12px;line-height:1.95";
+    q.who.sort((a, b) => Number(a.correct) - Number(b.correct) || String(a.name).localeCompare(String(b.name)));
+    q.who.forEach(w => {
+      const line = document.createElement("div");
+      line.innerHTML = '<span class="nm ' + (w.correct ? 'ok' : 'bad') + '">' + esc(w.name) + '</span> 填了 ' +
+        '<span class="chemigo-ans">' + esc(w.answer) + '</span>  ' +
+        (w.correct ? '✓' : '✗ 正确答案：<span class="chemigo-ans">' + esc(meta.expected || "—") + '</span>');
+      wrap.appendChild(line);
+    });
+    det.appendChild(wrap);
+    cell.appendChild(det);
+    qb.appendChild(tr);
+  }
+  document.getElementById("chemigoQEmpty").style.display = arr.length ? "none" : "block";
+}
+
+document.getElementById("chemigoFilter").addEventListener("click", e => {
+  const pill = e.target.closest("[data-cf]");
+  if (!pill) return;
+  document.querySelectorAll("#chemigoFilter .pill").forEach(p => p.classList.toggle("on", p === pill));
+  chemigoState.filter = pill.dataset.cf;
+  renderChemigo();
+});
+document.getElementById("chemigoHideTester").addEventListener("change", renderChemigo);
+
 function setupGate() {
   const input = document.getElementById("tokenInput");
   const err = document.getElementById("gateErr");
@@ -1111,6 +1362,7 @@ function setupGate() {
     document.getElementById("loginGate").style.display = "none";
     document.getElementById("mainWrap").style.display = "block";
     loadAssignments();
+    loadChemigoStats();
   };
   btn.onclick = () => unlock();
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); unlock(); } });

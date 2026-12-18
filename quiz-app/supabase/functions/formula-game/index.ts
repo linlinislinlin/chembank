@@ -1,6 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { attachStudent } from "../_shared/student-session.ts";
-import { publicLevels, rankUnit, updateGame } from "./game.mjs";
+import { levels, publicLevels, rankUnit, updateGame } from "./game.mjs";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { autoRefreshToken: false, persistSession: false } });
@@ -31,17 +31,24 @@ Deno.serve(async (req) => {
     for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
     if (!expected || difference !== 0) return reply(401, { error: "Teacher sign-in required." });
     const { data, error } = await db.from("formula_game_profiles")
-      .select("state,students!inner(name, class_name)");
+      .select("state,students!inner(name, class_name, student_no)");
     if (error) return reply(503, { error: "Could not load game results." });
-    return reply(200, { students: (data ?? []).map(row => ({
-      student: row.students,
-      nickname: row.state.name,
-      records: row.state.records,
-      runs: Object.fromEntries(Object.entries(row.state.runs ?? {}).map(([id, value]) => {
-        const run = value as { index: number; score: number; elapsed: number };
-        return [id, { index: run.index, score: run.score, elapsed: run.elapsed }];
+    return reply(200, {
+      levels: levels.map(level => ({
+        id: level.id, title: level.title,
+        questions: level.questions.map(q => ({ type: q.type, prompt: q.prompt, display: q.display })),
       })),
-    })) });
+      students: (data ?? []).map(row => ({
+        student: row.students,
+        nickname: row.state.name,
+        records: row.state.records,
+        runs: Object.fromEntries(Object.entries(row.state.runs ?? {}).map(([id, value]) => {
+          const run = value as { index: number; score: number; elapsed: number };
+          return [id, { index: run.index, score: run.score, elapsed: run.elapsed }];
+        })),
+        history: Array.isArray(row.state.history) ? row.state.history : [],
+      })),
+    });
   }
   if (!["state", "nickname", "start", "answer"].includes(String(input.action))) {
     return reply(400, { error: "Unknown action." });

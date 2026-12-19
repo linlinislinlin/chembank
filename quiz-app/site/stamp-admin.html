@@ -50,6 +50,7 @@
   .prize.p3 { color: var(--red); }
   .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
   .badge.redeemed { background: var(--green-soft); color: var(--green-deep); }
+  .badge.debited { background: #fdecec; color: var(--red); }
   .badge.pending { background: var(--amber-soft); color: var(--amber); }
   .badge.voided { background: #fdecec; color: var(--red); }
   .btn.warn { background: var(--red); color: #fff; }
@@ -100,7 +101,7 @@
       <p class="muted" style="font-size:12px;margin:12px 0 0">四档概率加起来应为 100%（不是 100% 时系统按比例自动缩放）。学生永远看不到这些数字。</p>
     </div>
 
-    <div class="card"><h2>Chemingo 打卡奖励</h2><p>学生达标后会自动提交到这里。点击「加章」才写入印章账本；无效记录可作废。</p><div id="challenge-report" role="status"></div></div>
+    <div class="card"><h2>Chemingo 打卡审核</h2><p>学生答题即视为参加，未点 Join 也会进入这里。参加扣章、完成赚回和两关奖励都只是待审核项；点击「扣章」或「加章」后才写入真实印章账本，无效记录可作废。</p><div id="challenge-report" role="status"></div></div>
 
     <div class="card">
       <h2>中奖记录</h2>
@@ -129,7 +130,7 @@
 
 <script src="config.js?v=course-release"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
-<script src="stamp-challenge.js?v=2"></script>
+<script src="stamp-challenge.js?v=3"></script>
 <script>
   let __token = null;
   const $ = (id) => document.getElementById(id);

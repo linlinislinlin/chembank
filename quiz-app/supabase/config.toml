@@ -62,3 +62,6 @@ verify_jwt = false
 [functions.periodicity-game]
 enabled = true
 verify_jwt = false
+
+[functions.chemistry-challenge]
+verify_jwt = false

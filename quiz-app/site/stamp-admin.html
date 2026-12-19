@@ -92,6 +92,8 @@
       <p class="muted" style="font-size:12px;margin:12px 0 0">四档概率加起来应为 100%（不是 100% 时系统按比例自动缩放）。学生永远看不到这些数字。</p>
     </div>
 
+    <div class="card"><h2>Chemingo 打卡结算</h2><p>请根据名单手动加扣印章。</p><div id="challenge-report" role="status"></div></div>
+
     <div class="card">
       <h2>中奖记录</h2>
       <div style="display:flex; gap:8px; margin-bottom:12px">
@@ -113,6 +115,7 @@
 
 <script src="config.js?v=course-release"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
+<script src="stamp-challenge.js?v=1"></script>
 <script>
   let __token = null;
   const $ = (id) => document.getElementById(id);
@@ -130,7 +133,7 @@
   function enterMain() {
     $("gate").style.display = "none";
     $("main").style.display = "block";
-    loadConfig(); loadDraws();
+    loadConfig(); loadDraws(); window.loadChemistryChallengeReport?.(__token);
   }
 
   // 进入

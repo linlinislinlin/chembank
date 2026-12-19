@@ -141,6 +141,7 @@
     let busy = false;
     let reportRows = [];
     const selected = new Set();
+    const openProcessed = new Set();
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const rewardLabel = { 'entry-fee': '参加挑战 · 扣除入场章', 'entry-back': '完成 1 关 · 赚回报名章', 'daily-bonus': '两关达标 · 每日奖励' };
     const kindOrder = { 'entry-fee': 0, 'entry-back': 1, 'daily-bonus': 2 };
@@ -152,13 +153,16 @@
     function groupedRewards() {
       const map = new Map();
       for (const reward of reportRows) {
-        const key = reward.day + '\u0000' + (reward.student_no || reward.name);
-        if (!map.has(key)) map.set(key, { day: reward.day, name: reward.name, studentNo: reward.student_no, className: reward.class_name, items: [] });
+        const key = reward.day + '|' + (reward.student_no || reward.name);
+        if (!map.has(key)) map.set(key, { key, day: reward.day, name: reward.name, studentNo: reward.student_no, className: reward.class_name, items: [] });
         map.get(key).items.push(reward);
       }
       const groups = [...map.values()].map(group => {
         group.items.sort((a, b) => (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9) || b.id - a.id);
         group.pending = group.items.filter(isPending);
+        group.processed = group.items.filter(item => !isPending(item));
+        group.approved = group.processed.filter(item => item.status === 'approved');
+        group.appliedNet = group.approved.reduce((total, item) => total + item.delta, 0);
         group.credits = group.pending.filter(item => item.delta > 0);
         group.debits = group.pending.filter(item => item.delta < 0);
         group.net = group.pending.reduce((total, item) => total + item.delta, 0);
@@ -258,10 +262,7 @@
         const chosenInGroup = groupIds.filter(id => selected.has(id)).length;
         const groupChecked = groupIds.length > 0 && chosenInGroup === groupIds.length;
         const netClass = group.net > 0 ? 'plus' : group.net < 0 ? 'minus' : 'zero';
-        const groupSummary = group.pending.length
-          ? `<span class="badge pending">待审核 ${group.pending.length} 项</span><span class="ch-net ${netClass}">净变化 ${signed(group.net)} 枚</span>`
-          : '<span class="badge redeemed">已处理</span>';
-        const items = group.items.map(reward => {
+        const renderItem = reward => {
           const delta = Number(reward.delta);
           const debit = delta < 0;
           const amount = Math.abs(delta);
@@ -279,17 +280,51 @@
             <div class="ch-item-status"><span class="badge ${badge}">${statusText}</span></div>
             <div class="ch-item-actions">${action}</div>
           </div>`;
-        }).join('');
-        return `<section class="ch-group${group.pending.length ? '' : ' is-done'}" data-group="${group.index}">
+        };
+        const pendingMarkup = group.pending.length ? `<div class="ch-items">${group.pending.map(renderItem).join('')}</div>` : '';
+        const processedMarkup = group.processed.length ? group.processed.map(renderItem).join('') : '';
+
+        if (!group.pending.length) {
+          const openKey = 'group:' + group.key;
+          const appliedClass = group.appliedNet > 0 ? 'plus' : group.appliedNet < 0 ? 'minus' : 'zero';
+          const appliedSummary = group.approved.length
+            ? `<span class="ch-net ${appliedClass}">入账净变化 ${signed(group.appliedNet)} 枚</span>`
+            : '<span class="muted">未改动账本</span>';
+          return `<details class="ch-group is-done" data-group="${group.index}" data-open-key="${esc(openKey)}" ${openProcessed.has(openKey) ? 'open' : ''}>
+            <summary class="ch-group-head ch-done-summary">
+              <span class="check-cell"></span>
+              <div class="ch-group-who"><strong>${esc(group.name)}</strong><span class="muted">${esc(group.studentNo || '')}${group.className ? ' · ' + esc(group.className) : ''}</span></div>
+              <div class="ch-group-meta"><span class="ch-date">${esc(group.day)}</span><span class="badge redeemed">已处理 ${group.processed.length} 项</span>${appliedSummary}</div>
+            </summary>
+            <div class="ch-items">${processedMarkup}</div>
+          </details>`;
+        }
+
+        const processedKey = 'processed:' + group.key;
+        const processedDetails = group.processed.length
+          ? `<details class="ch-processed" data-open-key="${esc(processedKey)}" ${openProcessed.has(processedKey) ? 'open' : ''}>
+              <summary>已处理 ${group.processed.length} 项 · 点击查看明细</summary>
+              <div class="ch-items ch-processed-items">${processedMarkup}</div>
+            </details>`
+          : '';
+        return `<section class="ch-group" data-group="${group.index}">
           <div class="ch-group-head">
-            ${groupIds.length ? `<input type="checkbox" data-group-check="${group.index}" aria-label="选择 ${esc(group.name)} 在 ${esc(group.day)} 的全部待审核项目" ${groupChecked ? 'checked' : ''} ${busy ? 'disabled' : ''}>` : '<span class="check-cell"></span>'}
+            <input type="checkbox" data-group-check="${group.index}" aria-label="选择 ${esc(group.name)} 在 ${esc(group.day)} 的全部待审核项目" ${groupChecked ? 'checked' : ''} ${busy ? 'disabled' : ''}>
             <div class="ch-group-who"><strong>${esc(group.name)}</strong><span class="muted">${esc(group.studentNo || '')}${group.className ? ' · ' + esc(group.className) : ''}</span></div>
-            <div class="ch-group-meta"><span class="ch-date">${esc(group.day)}</span>${groupSummary}</div>
+            <div class="ch-group-meta"><span class="ch-date">${esc(group.day)}</span><span class="badge pending">待审核 ${group.pending.length} 项</span><span class="ch-net ${netClass}">净变化 ${signed(group.net)} 枚</span></div>
           </div>
-          <div class="ch-items">${items}</div>
+          ${pendingMarkup}
+          ${processedDetails}
         </section>`;
       }).join('');
       list.innerHTML = toolbar + `<div class="ch-groups">${cards}</div>`;
+
+      list.querySelectorAll('details[data-open-key]').forEach(details => {
+        details.addEventListener('toggle', () => {
+          const key = details.dataset.openKey;
+          if (details.open) openProcessed.add(key); else openProcessed.delete(key);
+        });
+      });
 
       const selectAllButton = list.querySelector('#chSelectAll');
       if (selectAllButton) selectAllButton.onclick = () => {

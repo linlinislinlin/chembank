@@ -25,6 +25,7 @@ test("teacher review groups each child's day, selects all, and approves the sign
     querySelectorAll() { return []; },
   };
   const rewards = [
+    { id: 10, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "entry-back", delta: 1, status: "approved", approved_at: "2026-12-19T05:50:00Z" },
     { id: 11, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "entry-fee", delta: -1, status: "pending" },
     { id: 12, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "entry-back", delta: 1, status: "pending" },
     { id: 13, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "daily-bonus", delta: 1, status: "pending" },
@@ -79,6 +80,10 @@ test("teacher review groups each child's day, selects all, and approves the sign
   assert.match(lucy, /两关达标 · 每日奖励/);
   assert.match(lucy, /净变化 \+1 枚/);
   assert.match(yohann, /净变化 0 枚/);
+  const processedFold = lucy.match(/<details class="ch-processed"[^>]*>/)?.[0];
+  assert.ok(processedFold, "processed items in a partially completed group are placed in a fold");
+  assert.doesNotMatch(processedFold, /\sopen(?:\s|=|>)/, "processed items start folded");
+  assert.match(lucy, /已处理 1 项 · 点击查看明细/);
   assert.match(html, />全选待审核 \(5\)</);
   assert.match(html, />通过所选 \(0\)</);
 
@@ -95,5 +100,8 @@ test("teacher review groups each child's day, selects all, and approves the sign
   assert.match(alerts[0], /已通过 5 条：加章 3 枚，扣章 2 枚，净变化 \+1 枚/);
   assert.equal(calls[2].body.action, "report");
   assert.doesNotMatch(html, /data-reward-check/);
+  const finishedGroups = html.match(/<details class="ch-group is-done"[^>]*>/g) || [];
+  assert.equal(finishedGroups.length, 2, "fully processed groups become folds");
+  for (const fold of finishedGroups) assert.doesNotMatch(fold, /\sopen(?:\s|=|>)/, "newly completed groups start folded");
   assert.equal((html.match(/已处理/g) || []).length, 2);
 });

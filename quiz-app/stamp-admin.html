@@ -73,7 +73,8 @@
   .ch-review-bar { margin-bottom: 0; }
   .ch-groups { display: grid; gap: 12px; margin-top: 12px; }
   .ch-group { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-  .ch-group.is-done { opacity: .8; }
+  .ch-group.is-done { opacity: .82; }
+  .ch-group.is-done[open] { opacity: 1; }
   .ch-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 11px 14px; background: var(--bg-soft); border-bottom: 1px solid var(--line-soft); }
   .ch-group-who { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; min-width: 160px; }
   .ch-group-who strong { font-size: 15px; }
@@ -96,6 +97,17 @@
   .ch-item-status { width: 58px; }
   .ch-item-actions { min-width: 150px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
   .ch-item-actions .btn { padding: 7px 11px; font-size: 13px; }
+  .ch-done-summary, .ch-processed > summary { list-style: none; cursor: pointer; user-select: none; }
+  .ch-done-summary::-webkit-details-marker, .ch-processed > summary::-webkit-details-marker { display: none; }
+  .ch-done-summary { border-bottom: none; }
+  .ch-group[open] > .ch-done-summary { border-bottom: 1px solid var(--line-soft); }
+  .ch-done-summary::before, .ch-processed > summary::before { content: '▸'; color: var(--muted); font-size: 13px; }
+  .ch-group[open] > .ch-done-summary::before, .ch-processed[open] > summary::before { content: '▾'; }
+  .ch-done-summary:hover { background: var(--bg-soft); }
+  .ch-processed { border-top: 1px solid var(--line-soft); }
+  .ch-processed > summary { display: flex; align-items: center; gap: 6px; padding: 9px 14px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .ch-processed > summary:hover { color: var(--text); background: var(--bg-soft); }
+  .ch-processed[open] > summary { border-bottom: 1px solid var(--line-soft); }
   @media (max-width: 620px) {
     .ch-group-meta { margin-left: 28px; }
     .ch-item-main { min-width: 140px; }
@@ -165,7 +177,7 @@
 
 <script src="config.js?v=course-release"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
-<script src="stamp-challenge.js?v=4"></script>
+<script src="stamp-challenge.js?v=5"></script>
 <script>
   let __token = null;
   const $ = (id) => document.getElementById(id);

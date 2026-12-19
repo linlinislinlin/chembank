@@ -81,6 +81,7 @@
   .log-item .tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
   .log-item .tag.award { background: var(--green-soft); color: var(--green-deep); }
   .log-item .tag.redeem { background: var(--amber-soft); color: var(--amber); }
+  .log-item .tag.challenge { background: #ece5fb; color: #573d9e; }
   .log-item .t { color: var(--muted); font-size: 11px; }
   .undo { background: transparent; color: var(--red); border: 1px solid var(--red); border-radius: 7px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
   .undo:disabled { opacity: .5; }
@@ -511,7 +512,7 @@ async function exportStamps() {
       ledger.map((h) => [
         h.id, h.created_at ? new Date(h.created_at).toLocaleString("zh-CN", { hour12: false }) : "",
         h.class_name || "", h.name || "", h.student_no || "",
-        h.type === "redeem" ? "兑换" : "发章",
+        h.type === "redeem" ? "兑换" : h.type === "challenge" ? "Chemingo 挑战" : "发章",
         h.delta ?? 0, h.reason || "", h.note || "",
       ])
     ), "stamp-ledger.csv");
@@ -811,9 +812,9 @@ async function loadLog() {
       html = '<div class="empty">No stamps yet.</div>';
     } else {
       html = list.map((h) => {
-        const isRedeem = h.type === "redeem";
+        const tag = h.type === "redeem" ? "REDEEM" : h.type === "challenge" ? "CHALLENGE" : "AWARD";
         return `<div class="log-item">
-          <span class="tag ${isRedeem ? "redeem" : "award"}">${isRedeem ? "REDEEM" : "AWARD"}</span>
+          <span class="tag ${esc(h.type === "redeem" || h.type === "challenge" ? h.type : "award")}">${tag}</span>
           <span class="who">${esc(h.name)}</span>
           <span class="why">${esc(h.reason)}${h.note ? " · " + esc(h.note) : ""}</span>
           <span class="delta ${h.delta < 0 ? "neg" : ""}">${h.delta > 0 ? "+" + h.delta : h.delta}</span>

@@ -19,10 +19,10 @@ function normalize(value,type) {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,part=>'^'+Array.from(part,c=>'0123456789+-'[up.indexOf(c)]).join(''))
     .replace(/\^1([+-])$/,'^$1');
 }
-function unitResult(key,profile){
+function unitResult(key,profile,unitLevels){
  if(!profile)return null;
  const result={key,name:profile.name,total:0,score:0,elapsedMs:0,achievedAt:0,completed:0};
- for(const level of levels){
+ for(const level of unitLevels){
   const best=profile.records?.[level.id];
   const run=profile.runs?.[level.id];
   if(best?.total===level.questions.length&&Number.isFinite(best.score)&&Number.isFinite(best.elapsedMs)){
@@ -41,13 +41,13 @@ function unitResult(key,profile){
  }
  return result.total?result:null;
 }
-export function rankUnit(profiles){
- return Array.from(profiles,([key,profile])=>unitResult(key,profile))
+export function rankUnit(profiles, unitLevels = levels){
+ return Array.from(profiles,([key,profile])=>unitResult(key,profile,unitLevels))
   .filter(Boolean)
   .sort((a,b)=>b.total-a.total||b.score-a.score||a.elapsedMs-b.elapsedMs||a.achievedAt-b.achievedAt||a.key.localeCompare(b.key));
 }
 
-export function updateGame(profile, input, now, newRunId){
+export function updateGame(profile, input, now, newRunId, unitLevels = levels, grade = null){
  const {action, levelId}=input;
  if(action==='nickname'){
   const name=typeof input.nickname==='string'?input.nickname.trim().replace(/\s+/g,' '):'';
@@ -56,8 +56,8 @@ export function updateGame(profile, input, now, newRunId){
   return {status:200};
  }
  if(!profile.name)return {status:400,error:'Choose a nickname first.'};
- const position=levels.findIndex(level=>level.id===levelId),level=levels[position];
- if(!level||(position>0&&!profile.records[levels[position-1].id]))return {status:403,error:'This level is locked.'};
+ const position=unitLevels.findIndex(level=>level.id===levelId),level=unitLevels[position];
+ if(!level||(position>0&&!profile.records[unitLevels[position-1].id]))return {status:403,error:'This level is locked.'};
  let run=profile.runs[levelId];
  if(action==='start'){
   if(!run||input.restart===true){
@@ -76,7 +76,8 @@ export function updateGame(profile, input, now, newRunId){
  if(typeof input.answer!=='string'||!input.answer.trim()||input.answer.length>160)return {status:400,error:'Enter an answer.'};
  const qIndex=run.index;
  const q=level.questions[qIndex];
- const correct=q.answers.some(answer=>normalize(answer,q.type)===normalize(input.answer,q.type));
+ const correct=grade ? grade(q,input.answer) : q.answers.some(answer=>normalize(answer,q.type)===normalize(input.answer,q.type));
+ if (grade && !correct) (run.missed ??= []).push(qIndex);
  // 逐题作答记录（教师统计用）：关卡、题号、学生填的答案、对错、时间；最多保留最近 400 条
  if(!Array.isArray(profile.history))profile.history=[];
  profile.history.push({levelId,index:qIndex,answer:input.answer.trim(),correct,at:now});

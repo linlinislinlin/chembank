@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en" data-unit-theme="periodicity">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eff9f7">
+<title>Periodicity · Chemingo</title>
+<link rel="stylesheet" href="chemingo-level-map.css">
+<style>
+:root{--route-active:#14766b;--route-highlight:#398f84;--route-deep:#104c46;--route-soft:#e0f3ee;--route-border:#9ccfc3;--route-muted:#365f59}
+
+*{box-sizing:border-box}body{background:#f5fcfb;color:#25423f;font:1rem/1.5 system-ui;margin:0}
+main{max-width:940px;margin:auto;padding:24px 16px}a{color:#469991}h1{line-height:1.15}
+section,details{background:white;border:1px solid #cae8e5;border-radius:16px;padding:20px;margin:16px 0}
+summary{cursor:pointer;font-weight:700}label{display:block;font-weight:700}
+button,select,input{font:inherit;border:1px solid #95c8c3;border-radius:8px;padding:8px;background:white;color:inherit}
+button{min-height:44px;cursor:pointer}input{width:100%;margin:6px 0;font-size:1.2rem}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.primary{background:var(--route-active);color:white}
+.table-scroll{overflow-x:auto;margin-top:14px;padding:3px}
+.elements{display:grid;grid-template-columns:repeat(18,minmax(42px,1fr));grid-auto-rows:44px;gap:3px}
+.elements.compact{grid-template-columns:repeat(8,minmax(32px,1fr))}
+.elements.compact > *{grid-column:var(--compact-column)!important}
+.elements.hide-transition > [data-transition],.elements:not(.show-series) > [data-series]{display:none}
+.table-options{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media(max-width:450px){main{padding-inline:10px}section{padding:10px}}
+.elements button{padding:2px;font-weight:700}
+.elements small{display:block;font-size:.65rem;line-height:1;color:#537572}
+.group-label{font-size:.75rem}
+#reaction{font-size:clamp(1.25rem,4vw,1.75rem);font-weight:700;overflow-wrap:anywhere}#feedback{min-height:1.5em}
+.map-heading,.session-bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.map-heading h1{margin:0}.map-heading p{margin:4px 0}
+.board{border:1px solid #cae8e5;border-radius:16px;padding:16px;background:#f5fcfb}
+.board h2{margin:0;font-size:1.1rem}.board ol{padding-inline-start:22px}
+.board li{margin:7px 0}
+.board li[aria-current="true"]{font-weight:700;color:#327770}
+.session-bar{margin-bottom:14px}.session-bar time{font-variant-numeric:tabular-nums}
+#level-title{margin:0 0 8px;font-size:1.1rem}
+#progress{color:#469991;font-weight:700;margin-bottom:10px}
+progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
+.choices{display:grid;gap:8px;margin:12px 0}.choices button{text-align:left}
+.choices .correct,#feedback[data-result="correct"]{background:#e5f7ec;border-color:#438658;color:#17522e}
+.choices .incorrect,#feedback[data-result="incorrect"]{background:#fce7e9;border-color:#b56a73;color:#842b39}
+#feedback[data-result]{border:1px solid;border-radius:8px;padding:9px 12px;font-weight:650}
+#next:not(:disabled),#continue{background:var(--route-active);border-color:var(--route-active);color:white;font-weight:700}
+#next:disabled{background:#ebf2f2;border-color:#d1e4e2;color:#586c6a}
+.answer-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+[hidden]{display:none!important}
+
+</style>
+<main>
+<a href="chemigo.html">← Chemingo</a>
+<section id="overview">
+<header class="map-heading">
+<div><p>Chemingo</p><h1>Periodicity</h1><p>Predicting Products</p></div>
+<p id="unit-progress" role="status"></p>
+</header>
+<details>
+<summary>Reaction patterns to learn</summary>
+<ul>
+<li>Acid + hydroxide or basic oxide → salt + water. Acid + carbonate → salt + water + carbon dioxide. Reactive metal + dilute acid → salt + hydrogen.</li>
+<li>Period 3 elements with oxygen form characteristic oxides. Learn Na₂O, MgO, Al₂O₃, SiO₂, P₄O₁₀ (excess oxygen) and SO₂. Al₂O₃ is amphoteric.</li>
+<li>Group 2 metal + cold water → hydroxide + hydrogen (very slow for magnesium). Magnesium + steam → magnesium oxide + hydrogen. Group 2 oxide + water → hydroxide. Heating a Group 2 carbonate gives the oxide and CO₂.</li>
+<li>A more reactive halogen displaces a less reactive halide. The order is Cl₂ &gt; Br₂ &gt; I₂. Silver ions form AgCl, AgBr or AgI precipitates.</li>
+<li>Chlorine in cold dilute NaOH forms NaCl and NaClO. Hot concentrated NaOH gives NaCl and NaClO₃. Both reactions also form water.</li>
+<li>Group 2 metals with dilute H₂SO₄ form sulfates and hydrogen. Group 2 oxides and hydroxides with H₂SO₄ form sulfates and water.</li>
+<li>Solid potassium halides with concentrated H₂SO₄ first form KHSO₄ and a hydrogen halide. HBr and HI can then react further by redox.</li>
+</ul>
+</details>
+<div class="map-layout">
+<div id="route" class="route">
+<canvas id="route-line" aria-hidden="true"></canvas>
+<div id="map" aria-label="Periodicity levels"></div>
+</div>
+<aside class="board" aria-labelledby="board-title">
+<h2 id="board-title">Periodicity Masters</h2>
+<p id="board-status" role="status"></p>
+<form id="ranking-profile" hidden>
+<label for="ranking-name">Nickname</label>
+<input id="ranking-name" maxlength="24" required autocomplete="off">
+<button type="submit">Use nickname</button>
+</form>
+<ol id="rankings"></ol>
+<p id="own-rank" role="status"></p>
+<details>
+<summary>Ranking rules</summary>
+<p>Questions answered first, then accuracy, then time. Each completed level uses your best attempt.</p>
+</details>
+</aside>
+</div>
+</section>
+<section id="session" hidden>
+<div class="session-bar">
+<button id="map-back" type="button">← Back to map</button>
+<time id="timer" aria-label="Time spent">0:00</time>
+</div>
+<h2 id="level-title" tabindex="-1"></h2>
+<div id="progress"></div>
+<progress id="meter" aria-label="Round progress"></progress>
+<div id="reaction"></div>
+<p id="condition"></p>
+<p id="ranked-error" role="status"></p>
+<form id="quiz">
+<div id="choices" class="choices" hidden></div>
+<div id="spelling-input" hidden>
+<label for="product-names">Product names</label>
+<input id="product-names" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="spelling-help">
+<div id="spelling-help">Type the names in English. Separate multiple names with a comma or “and”.</div>
+</div>
+<div id="formula-input" hidden>
+<label for="answer">Product formulae</label>
+<input id="answer" autocomplete="off" spellcheck="false" aria-describedby="instructions">
+<div id="instructions">Use Add product between products. Leave out coefficients and state symbols. Use the charge keys for ions.</div>
+</div>
+<div class="answer-actions">
+<button id="check" class="primary" type="submit" hidden>Check</button>
+<button id="next" type="button" disabled>Next question →</button>
+</div>
+<p id="feedback" role="status"></p>
+<div id="formula-keyboard" hidden>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Periodic table keyboard. Scroll sideways on narrow screens.">
+<div id="elements" class="elements"></div>
+</div>
+<div class="table-options">
+<button id="silver" type="button">Ag</button>
+<button id="transition" type="button" aria-expanded="false" aria-controls="elements">Show transition metals</button>
+<button id="series" type="button" aria-expanded="false" aria-controls="elements">Show lanthanoids &amp; actinoids</button>
+</div>
+<div id="keys" class="keys" aria-label="Numbers and symbols"></div>
+</div>
+</form>
+<div id="level-result" hidden>
+<p id="result-detail" role="status"></p>
+<div class="answer-actions">
+<button id="continue" type="button" hidden></button>
+<button id="replay" type="button">Play again</button>
+<button id="retry-missed" type="button" hidden>Retry missed questions</button>
+</div>
+</div>
+</section>
+</main>
+<script src="predict-products-data.js"></script>
+<script src="chemingo-level-map.js"></script>
+<script src="config.js?v=periodicity-game"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
+<script>
+const { levels, grade } = window.ChemingoPeriodicity;
+const overview = document.querySelector('#overview');
+const session = document.querySelector('#session');
+const resultPanel = document.querySelector('#level-result');
+const timer = document.querySelector('#timer');
+const mapBack = document.querySelector('#map-back');
+const levelTitle = document.querySelector('#level-title');
+let level = 0;
+const progressKey = 'chemigo-periodicity-local-v1';
+let saved = {records: {}, runs: {}};
+try {
+  const stored = JSON.parse(localStorage.getItem(progressKey));
+  if (stored?.records && stored?.runs) saved = stored;
+} catch {}
+let reviewing = false;
+let ranked = false;
+let ranking = [];
+let ownRank = null;
+let requestPending = false;
+let elapsed = 0;
+let began = 0;
+let clock;
+function persist() {
+  if (ranked) return;
+  try { localStorage.setItem(progressKey, JSON.stringify(saved)); } catch {}
+}
+const boardStatus = document.querySelector('#board-status');
+const rankedError = document.querySelector('#ranked-error');
+const profileForm = document.querySelector('#ranking-profile');
+const nickname = document.querySelector('#ranking-name');
+async function rankRequest(payload) {
+  if (requestPending) return null;
+  requestPending = true;
+  rankedError.textContent = '';
+  try {
+    const response = await fetch(window.SUPABASE_CONFIG.url + '/functions/v1/periodicity-game', {
+      method: 'POST', headers: {'content-type': 'text/plain'},
+      body: JSON.stringify(window.ChemBankSession.withStudent(payload))
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.profile) throw new Error(result.error || 'Class rankings are temporarily unavailable.');
+    return result;
+  } catch (error) {
+    (session.hidden ? boardStatus : rankedError).textContent = error.message;
+    return null;
+  } finally {
+    requestPending = false;
+  }
+}
+function useRankedState(result) {
+  saved = result.profile;
+  ranking = result.entries || [];
+  ownRank = result.rank;
+  nickname.value = saved.name;
+  boardStatus.textContent = '';
+}
+async function openRankings() {
+  if (location.protocol === 'file:') {
+    boardStatus.textContent = 'Local practice. Class rankings are available in the signed-in school game.';
+    return;
+  }
+  if (window.ChemBankSession?.student()?.track !== 'as') {
+    boardStatus.textContent = 'Sign in to AS Chemistry to join the class rankings.';
+    return;
+  }
+  boardStatus.textContent = 'Loading class rankings…';
+  const result = await rankRequest({action: 'state'});
+  if (!result || !session.hidden) return;
+  ranked = true;
+  useRankedState(result);
+  renderMap();
+}
+profileForm.onsubmit = async event => {
+  event.preventDefault();
+  const result = await rankRequest({action: 'nickname', nickname: nickname.value});
+  if (result) { useRankedState(result); renderMap(); }
+};
+function formatTime(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+function secondsSpent() {
+  return elapsed + (began ? Math.floor((performance.now() - began) / 1000) : 0);
+}
+function stopClock() {
+  elapsed = secondsSpent();
+  began = 0;
+  clearInterval(clock);
+}
+function canPlay(position) {
+  return Boolean(levels[position]) && (!ranked || Boolean(saved.name))
+    && (position === 0 || Boolean(saved.records[levels[position - 1].id]));
+}
+function renderMap(focus = false) {
+  session.hidden = true;
+  overview.hidden = false;
+  profileForm.hidden = !ranked;
+  const rankList = document.querySelector('#rankings');
+  rankList.replaceChildren();
+  for (const entry of ranking.slice(0, 5)) {
+    const item = document.createElement('li');
+    item.textContent = entry.name + ' · ' + Math.floor(entry.score * 100 / entry.total)
+      + '% · ' + formatTime(Math.floor(entry.elapsedMs / 1000));
+    if (entry.own) item.setAttribute('aria-current', 'true');
+    rankList.append(item);
+  }
+  document.querySelector('#own-rank').textContent = ownRank != null ? 'Your rank · #' + ownRank
+    : ranked && saved.name ? 'Answer a question to get ranked.' : '';
+  window.ChemingoLevelMap.render({
+    map: document.querySelector('#map'), route: document.querySelector('#route'), line: document.querySelector('#route-line'),
+    levels, records: saved.records, savedRuns: saved.runs, canPlay, onSelect: startLevel,
+    progress: document.querySelector('#unit-progress'), focusPosition: focus ? level : null,
+    statusFor: ({record, saved: run, unlocked, count}) => run && unlocked ? 'Resume · ' + run.index + '/' + count
+      : record ? record.score + '/' + count + ' · ' + formatTime(record.seconds)
+      : count + ' Q' + (unlocked ? '' : ' · Locked')
+  });
+}
+const choicePanel = document.querySelector('#choices');
+const formulaPanel = document.querySelector('#formula-input');
+const formulaKeyboard = document.querySelector('#formula-keyboard');
+const check = document.querySelector('#check');
+const form = document.querySelector('#quiz');
+const spellingPanel = document.querySelector('#spelling-input');
+const names = document.querySelector('#product-names');
+const continueButton = document.querySelector('#continue');
+const answer = document.querySelector('#answer');
+const feedback = document.querySelector('#feedback');
+const next = document.querySelector('#next');
+const keyboard = document.querySelector('#keys');
+const elements = document.querySelector('#elements');
+const transition = document.querySelector('#transition');
+const seriesToggle = document.querySelector('#series');
+const silver = document.querySelector('#silver');
+const periods = [
+  [1, '. . . . . . . H . . . . . . . . . He'],
+  [3, 'Li Be . . . . . . . . . . B C N O F Ne'],
+  [11, 'Na Mg . . . . . . . . . . Al Si P S Cl Ar'],
+  [19, 'K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr'],
+  [37, 'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe'],
+  [55, 'Cs Ba 57–71 Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn'],
+  [87, 'Fr Ra 89–103 Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'],
+  [57, '. . La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu'],
+  [89, '. . Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr']
+];
+let index = 0;
+let score = 0;
+let retry = [];
+let questions = [];
+let finished = false;
+
+function report(correct, question, selected) {
+  if (!next.disabled) return;
+  if (correct) score++;
+  else retry.push(question);
+  feedback.textContent = correct ? '✓ Correct!' : '✕ Incorrect. The correct answer is ' + question.correct + '.';
+  if (question.explanation) feedback.append(' ' + question.explanation);
+  feedback.dataset.result = correct ? 'correct' : 'incorrect';
+  for (const button of choicePanel.children) {
+    button.disabled = true;
+    button.classList.toggle('correct', button.textContent === question.correct);
+    button.classList.toggle('incorrect', button === selected && !correct);
+  }
+  next.disabled = false;
+  check.disabled = true;
+  saveRun(index + 1);
+  next.focus({ preventScroll: true });
+}
+async function submitAnswer(value, selected) {
+  if (finished || !next.disabled || requestPending) return;
+  const question = questions[index];
+  if (ranked && !reviewing) {
+    const levelId = levels[level].id;
+    const run = saved.runs[levelId];
+    if (!run) return;
+    const result = await rankRequest({action: 'answer', levelId, runId: run.id, index, answer: value});
+    if (!result?.feedback) return;
+    useRankedState(result);
+    elapsed = Math.floor(result.feedback.elapsed / 1000);
+    began = performance.now();
+    report(result.feedback.correct, question, selected);
+    if (index + 1 === questions.length) stopClock();
+    return;
+  }
+  report(grade(question, value), question, selected);
+}
+function show() {
+  finished = index === questions.length;
+  answer.value = '';
+  names.value = '';
+  const question = questions[index];
+  const options = question?.choices || (question?.bank ? [question.correct, 'NO + O₃', 'HNO₃ + SO₂'] : []);
+  choicePanel.replaceChildren();
+  choicePanel.hidden = !options.length;
+  spellingPanel.hidden = !question?.spelling;
+  formulaPanel.hidden = finished || options.length > 0 || Boolean(question.spelling);
+  formulaKeyboard.hidden = formulaPanel.hidden;
+  check.hidden = formulaPanel.hidden && spellingPanel.hidden;
+  check.disabled = false;
+  const shuffled = options.slice();
+  for (let position = shuffled.length - 1; position > 0; position--) {
+    const swap = Math.floor(Math.random() * (position + 1));
+    [shuffled[position], shuffled[swap]] = [shuffled[swap], shuffled[position]];
+  }
+  for (const option of shuffled) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = option;
+    button.onclick = () => submitAnswer(option, button);
+    choicePanel.append(button);
+  }
+  next.hidden = finished;
+  next.disabled = !finished;
+  next.textContent = finished ? 'Retry missed questions'
+    : index + 1 === questions.length ? 'See results →' : 'Next question →';
+  const meter = document.querySelector('#meter');
+  meter.max = questions.length;
+  meter.value = index;
+  document.querySelector('#progress').textContent = finished
+    ? level === levels.length - 1 ? 'Path complete' : 'Level complete'
+    : `Question ${index + 1} of ${questions.length}`;
+  document.querySelector('#reaction').textContent = finished ? `${score} / ${questions.length} correct` : question.prompt;
+  document.querySelector('#condition').textContent = finished ? ''
+    : level === 0 ? (question.spelling ? 'Part 2 · Type the answer in English.' : 'Part 1 · Choose the best answer.')
+    : options.length ? 'Choose the best answer.' : question.spelling ? 'Type the answer in English.' : 'Predict the products.';
+  feedback.textContent = '';
+  delete feedback.dataset.result;
+}
+function saveRun(nextIndex = index) {
+  if (ranked || reviewing || session.hidden || finished) return;
+  const entry = levels[level];
+  saved.runs[entry.id] = {
+    index: nextIndex, score, seconds: secondsSpent(),
+    missed: retry.map(question => entry.questions.indexOf(question))
+  };
+  persist();
+}
+function start(list, run) {
+  clearInterval(clock);
+  questions = list;
+  index = run?.index ?? 0;
+  score = run?.score ?? 0;
+  retry = (run?.missed ?? []).map(position => list[position]).filter(Boolean);
+  elapsed = run?.seconds ?? 0;
+  began = performance.now();
+  timer.textContent = formatTime(elapsed);
+  resultPanel.hidden = true;
+  form.hidden = false;
+  clock = setInterval(() => { timer.textContent = formatTime(secondsSpent()); }, 250);
+  show();
+  if (finished) finishLevel();
+}
+async function startLevel(position, replay = false) {
+  if (!canPlay(position) || requestPending) return;
+  const entry = levels[position];
+  if (ranked) {
+    const result = await rankRequest({action: 'start', levelId: entry.id, restart: replay});
+    if (!result) return;
+    useRankedState(result);
+  }
+  level = position;
+  reviewing = false;
+  if (replay && !ranked) {
+    delete saved.runs[entry.id];
+    persist();
+  }
+  overview.hidden = true;
+  session.hidden = false;
+  levelTitle.textContent = `Level ${level + 1} of ${levels.length} · ${levels[level].title}`;
+  const run = saved.runs[entry.id];
+  start(entry.questions, ranked && run ? {...run, seconds: Math.floor(run.elapsed / 1000)} : run);
+  levelTitle.focus();
+}
+function finishLevel() {
+  stopClock();
+  timer.textContent = formatTime(elapsed);
+  const entry = levels[level];
+  const best = saved.records[entry.id];
+  if (!ranked && !reviewing) {
+    if (!best || score > best.score || (score === best.score && elapsed < best.seconds)) {
+      saved.records[entry.id] = {score, seconds: elapsed};
+    }
+    delete saved.runs[entry.id];
+    persist();
+  }
+  form.hidden = true;
+  resultPanel.hidden = false;
+  continueButton.hidden = !canPlay(level + 1);
+  continueButton.textContent = levels[level + 1] ? 'Next level · ' + levels[level + 1].title : '';
+  document.querySelector('#retry-missed').hidden = !retry.length;
+  document.querySelector('#result-detail').textContent =
+    Math.round(score / questions.length * 100) + '% accuracy · ' + formatTime(elapsed) + ' · ' + score * 10 + ' points';
+  (continueButton.hidden ? mapBack : continueButton).focus({preventScroll: true});
+}
+function insert(value) {
+  const start = answer.selectionStart;
+  const end = answer.selectionEnd;
+  if (value === '⌫') answer.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end');
+  else if (value === 'Clear') answer.value = '';
+  else answer.setRangeText(value, start, end, 'end');
+}
+for (const [period, [firstNumber, symbols]] of periods.entries()) {
+  let number = firstNumber;
+  for (const [column, symbol] of symbols.split(' ').entries()) {
+    if (symbol === '.') continue;
+    const series = symbol.includes('–');
+    const cell = document.createElement(series ? 'span' : 'button');
+    cell.style.gridColumn = column + 1;
+    cell.style.gridRow = period + 1;
+    cell.style.setProperty('--compact-column', symbol === 'H' ? 1 : column >= 12 ? column - 9 : column + 1);
+    if (period >= 7) cell.dataset.series = '';
+    else if (period >= 3 && column >= 2 && column <= 11) cell.dataset.transition = '';
+    if (series) {
+      cell.className = 'group-label';
+      cell.textContent = symbol;
+      number += 15;
+    } else {
+      cell.type = 'button';
+      cell.setAttribute('aria-label', symbol);
+      const atomicNumber = document.createElement('small');
+      atomicNumber.textContent = number++;
+      cell.append(atomicNumber, symbol);
+      cell.addEventListener('pointerdown', event => event.preventDefault());
+      cell.onclick = () => insert(symbol);
+    }
+    elements.append(cell);
+  }
+}
+function updateTable() {
+  const showTransition = transition.getAttribute('aria-expanded') === 'true';
+  const showSeries = seriesToggle.getAttribute('aria-expanded') === 'true';
+  elements.classList.toggle('compact', !showTransition && !showSeries);
+  elements.classList.toggle('show-series', showSeries);
+  elements.classList.toggle('hide-transition', !showTransition);
+  silver.hidden = showTransition;
+  transition.textContent = (showTransition ? 'Hide' : 'Show') + ' transition metals';
+  seriesToggle.textContent = (showSeries ? 'Hide' : 'Show') + ' lanthanoids & actinoids';
+}
+for (const toggle of [transition, seriesToggle]) {
+  toggle.onclick = () => {
+    toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
+    updateTable();
+  };
+}
+updateTable();
+silver.addEventListener('pointerdown', event => event.preventDefault());
+silver.onclick = () => insert('Ag');
+for (const key of ['0','1','2','3','4','5','6','7','8','9','(',')','[',']','M','⁺','⁻','Add product','No reaction','⌫','Clear']) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = key;
+  button.addEventListener('pointerdown', event => event.preventDefault());
+  button.onclick = () => {
+    if (key === 'No reaction') answer.value = 'No reaction';
+    else insert(key === 'Add product' ? ' + ' : key);
+  };
+  keyboard.append(button);
+}
+continueButton.onclick = () => startLevel(level + 1);
+document.querySelector('#replay').onclick = () => startLevel(level, true);
+document.querySelector('#retry-missed').onclick = () => {
+  reviewing = true;
+  start(retry);
+};
+mapBack.onclick = async () => {
+  if (requestPending) return;
+  saveRun(next.disabled ? index : index + 1);
+  stopClock();
+  renderMap(true);
+  if (ranked) {
+    const result = await rankRequest({action: 'state'});
+    if (result) { useRankedState(result); renderMap(true); }
+  }
+};
+window.addEventListener('pagehide', () => saveRun(next.disabled ? index : index + 1));
+next.onclick = (event) => {
+  if (finished || next.disabled) return;
+  index++;
+  show();
+  if (finished) {
+    finishLevel();
+    return;
+  }
+  if (event?.detail === 0) {
+    if (!formulaPanel.hidden) answer.focus({ preventScroll: true });
+    else if (!spellingPanel.hidden) names.focus({ preventScroll: true });
+    else if (!choicePanel.hidden) choicePanel.firstElementChild?.focus({ preventScroll: true });
+    else if (!next.hidden) next.focus({ preventScroll: true });
+    else if (!continueButton.hidden) continueButton.focus({ preventScroll: true });
+  }
+};
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.repeat && (form.contains(event.target) || event.target === document.body)) {
+    event.preventDefault();
+    return;
+  }
+  const onInput = event.target === answer || event.target === names;
+  const onPage = event.target === document.body && !check.hidden;
+  if (!onInput && !onPage) return;
+  event.preventDefault();
+  if (!next.disabled && !next.hidden) next.click();
+  else if (!check.hidden && !check.disabled) form.requestSubmit(check);
+});
+form.onsubmit = event => {
+  event.preventDefault();
+  if (finished || !next.disabled) return;
+  const question = questions[index];
+  const value = question.spelling ? names.value : answer.value;
+  if (value.trim()) void submitAnswer(value);
+};
+renderMap();
+void openRankings();
+</script>
+</html>

@@ -435,13 +435,13 @@ export const levels = [
       },
       {
         "type": "formula",
-        "prompt": "Formula: sodium oxide.",
+        "prompt": "Guided formula practice · Sodium forms Na⁺ and oxide is O²⁻. Balance the total charge to zero, then enter the simplest formula for sodium oxide.",
         "answers": [
           "Na2O",
           "Na₂O"
         ],
         "display": "Na₂O",
-        "note": "Two Na⁺ ions balance one O²⁻ ion."
+        "note": "Two Na⁺ ions give +2 and one O²⁻ gives −2. The charges cancel in a 2:1 ratio, so the formula is Na₂O. Keep the smallest whole-number ratio."
       },
       {
         "type": "formula",
@@ -454,23 +454,23 @@ export const levels = [
       },
       {
         "type": "formula",
-        "prompt": "Formula: magnesium nitride.",
+        "prompt": "Apply the charge-balance method · Magnesium forms Mg²⁺ and nitride forms N³⁻. What is the simplest neutral formula for magnesium nitride?",
         "answers": [
           "Mg3N2",
           "Mg₃N₂"
         ],
         "display": "Mg₃N₂",
-        "note": "Mg²⁺ and N³⁻ balance in a 3:2 ratio."
+        "note": "Three Mg²⁺ ions give +6 and two N³⁻ ions give −6. The smallest neutral ratio is 3:2, so the formula is Mg₃N₂."
       },
       {
         "type": "formula",
-        "prompt": "Formula: aluminium oxide.",
+        "prompt": "Now apply it to aluminium oxide · Aluminium forms Al³⁺ and oxide forms O²⁻. Choose the smallest ion ratio that makes the total charge zero, then enter the formula.",
         "answers": [
           "Al2O3",
           "Al₂O₃"
         ],
         "display": "Al₂O₃",
-        "note": "Two Al³⁺ ions balance three O²⁻ ions."
+        "note": "Two Al³⁺ ions give +6 and three O²⁻ ions give −6. Their 2:3 ratio is already the smallest whole-number ratio, so aluminium oxide is Al₂O₃."
       },
       {
         "type": "formula",

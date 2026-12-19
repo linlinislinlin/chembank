@@ -22,6 +22,12 @@ header a:hover{color:#453080}
 .glyph{display:grid;place-items:center;width:68px;height:68px;border-radius:22px;color:#6041a8;background:linear-gradient(145deg,#f2eafc,#e3d2f5);box-shadow:inset 0 0 0 1px #dac7ed}
 .glyph svg{width:36px;height:36px}
 .topic h2{font:760 clamp(1.2rem,3.8vw,1.48rem)/1.2 ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif;letter-spacing:-.025em;margin:0}
+.topic[href="bonding-structure.html"]{color:#733016;border-color:#e0b99a;background:#fff9f3}
+.topic[href="bonding-structure.html"] .glyph{color:#a54b23;background:#fae9da;box-shadow:inset 0 0 0 1px #e0b99a}
+.topic[href="predict-products.html"]{color:#104c46;border-color:#9ccfc3;background:#f3fbf8}
+.topic[href="predict-products.html"] .glyph{color:#14766b;background:#e0f3ee;box-shadow:inset 0 0 0 1px #9ccfc3}
+.topic[href="bonding-structure.html"]:hover{box-shadow:0 8px #fae9da}
+.topic[href="predict-products.html"]:hover{box-shadow:0 8px #e0f3ee}
 @media(max-width:470px){main{padding-top:24px}header{margin-bottom:36px}.topics{grid-template-columns:1fr}.topic{min-height:174px;flex-direction:row;justify-content:flex-start;text-align:left;gap:20px;padding:24px}.glyph{width:60px;height:60px;border-radius:19px;flex:none}.glyph svg{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.topic{transition:none}}
 </style>
@@ -40,6 +46,10 @@ header a:hover{color:#453080}
     <a class="topic" href="bonding-structure.html">
       <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><circle cx="12" cy="17" r="2.3"/><path d="m8.1 8.1 7.8-1.1M7.3 8.8l3.7 6.2m5.8-6.4-3.7 6.1M8.3 17h7.4"/></svg></span>
       <h2>Bonding &amp; Structure</h2>
+    </a>
+    <a class="topic" href="predict-products.html">
+      <span class="glyph" aria-hidden="true">→</span>
+      <h2>Periodicity</h2>
     </a>
   </nav>
 </main>

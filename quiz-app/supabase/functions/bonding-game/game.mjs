@@ -3,7 +3,14 @@ import { levels } from "./questions.mjs";
 export { levels };
 
 // Increment when the bank changes shape. Older runs used a different question set.
-export const CONTENT_VERSION = 3;
+export const CONTENT_VERSION = 4;
+
+const V4_QUESTION_IDS = new Set([
+  "sigma-overlap", "pi-overlap", "h2-sigma", "ethane-sigma-count", "ethene-sigma-pi-count", "nitrogen-triple-bond", "hcn-bond-count",
+  "nacl-dot-cross", "ionic-formula-ratio", "cl2-dot-cross", "dative-definition", "ammonium-dative", "ammonium-equal-bonds", "pcl5-expanded-octet", "sf6-expanded-octet",
+  "ionic-lattice-arrangement", "simple-molecular-melting", "diamond-four-bonds", "graphite-one-delocalised", "silica-network", "ionic-conductivity-why", "metallic-electrons",
+  "electronegativity-polar-bond", "polar-bond-polar-molecule", "hydrogen-bond-condition", "water-boiling-hydrogen", "ice-less-dense", "london-force-origin", "dipole-dipole-origin", "boiling-water-imf",
+]);
 
 export function createProfile() {
   return { contentVersion: CONTENT_VERSION, name: "", records: {}, runs: {}, history: [] };
@@ -11,12 +18,35 @@ export function createProfile() {
 
 export function restoreProfile(raw) {
   const profile = createProfile();
-  if (!raw || typeof raw !== "object" || raw.contentVersion !== CONTENT_VERSION) return profile;
+  if (!raw || typeof raw !== "object") return profile;
+  if (raw.contentVersion !== CONTENT_VERSION && raw.contentVersion !== 3) return profile;
   profile.name = typeof raw.name === "string" ? raw.name : "";
   profile.records = raw.records && typeof raw.records === "object" ? { ...raw.records } : {};
   profile.runs = raw.runs && typeof raw.runs === "object" ? { ...raw.runs } : {};
   profile.history = Array.isArray(raw.history) ? raw.history.slice() : [];
   if (raw.last && typeof raw.last === "object") profile.last = { ...raw.last };
+  if (raw.contentVersion === 3) {
+    for (const level of levels) {
+      const order = questionOrder(level);
+      const run = profile.runs[level.id];
+      if (run && Array.isArray(run.order)) {
+        run.order = [...run.order, ...order.filter(id => !run.order.includes(id))];
+      } else {
+        const record = profile.records[level.id];
+        const previousOrder = order.filter(id => !V4_QUESTION_IDS.has(id));
+        const addedOrder = order.filter(id => V4_QUESTION_IDS.has(id));
+        if (record && Number.isInteger(record.total) && record.total > 0 && record.total <= previousOrder.length) {
+          profile.runs[level.id] = {
+            id: `continue-v4-${level.id}`,
+            index: record.total,
+            score: Number.isFinite(record.score) ? record.score : 0,
+            elapsed: Number.isFinite(record.elapsedMs) ? record.elapsedMs : 0,
+            order: [...previousOrder, ...addedOrder],
+          };
+        }
+      }
+    }
+  }
   return profile;
 }
 
@@ -30,7 +60,7 @@ export const publicLevels = levels.map(level => ({
 
 function normalize(value, type) {
   const trimmed = value.trim();
-  if (type === "classify" || type === "mcq") {
+  if (type === "classify" || type === "mcq" || type === "text") {
     return trimmed.toLowerCase().replace(/\s*\|\s*/g, "|").replace(/\s+/g, " ");
   }
   return trimmed;
@@ -52,18 +82,11 @@ export function shuffleCopy(items, randomInt = secureRandomInt) {
   return result;
 }
 
-function shuffledOrder(level, randomInt, previousOrder) {
-  const canonical = level.questions.map(question => question.id);
-  const same = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((value, index) => value === b[index]);
-  const unwanted = order => same(order, canonical) || same(order, previousOrder);
-  let order;
-  for (let attempt = 0; attempt < 8; attempt++) {
-    order = shuffleCopy(canonical, randomInt);
-    if (!unwanted(order)) return order;
-  }
-  // Guarantee a visible reshuffle even if the random source happens to repeat itself.
-  while (unwanted(order)) order = [...order.slice(1), order[0]];
-  return order;
+function questionOrder(level) {
+  const guided = level.questions.filter(question => Number.isInteger(question.teachingStep))
+    .sort((a, b) => a.teachingStep - b.teachingStep).map(question => question.id);
+  const practice = level.questions.filter(question => !Number.isInteger(question.teachingStep)).map(question => question.id);
+  return [...guided, ...practice];
 }
 
 function unitResult(key, profile) {
@@ -97,7 +120,7 @@ export function rankUnit(profiles) {
       a.achievedAt - b.achievedAt || a.key.localeCompare(b.key));
 }
 
-export function updateGame(profile, input, now, newRunId, randomInt = secureRandomInt) {
+export function updateGame(profile, input, now, newRunId) {
   const { action, levelId } = input;
   if (action === "nickname") {
     const name = typeof input.nickname === "string" ? input.nickname.trim().replace(/\s+/g, " ") : "";
@@ -116,8 +139,7 @@ export function updateGame(profile, input, now, newRunId, randomInt = secureRand
   let run = profile.runs[levelId];
   if (action === "start") {
     if (!run || input.restart === true || !Array.isArray(run.order)) {
-      const previousOrder = Array.isArray(run?.order) ? run.order : null;
-      run = { id: newRunId, index: 0, score: 0, elapsed: 0, order: shuffledOrder(level, randomInt, previousOrder) };
+      run = { id: newRunId, index: 0, score: 0, elapsed: 0, order: questionOrder(level) };
       profile.runs[levelId] = run;
     }
     run.startedAt = now;
@@ -154,7 +176,8 @@ export function updateGame(profile, input, now, newRunId, randomInt = secureRand
   profile.last = { levelId, runId: run.id, index: input.index, feedback };
   if (run.index === level.questions.length) {
     const best = profile.records[levelId];
-    if (!best || run.score > best.score || (run.score === best.score && run.elapsed < best.elapsedMs)) {
+    if (!best || best.total !== level.questions.length || run.score > best.score ||
+      (run.score === best.score && run.elapsed < best.elapsedMs)) {
       profile.records[levelId] = { total: run.index, score: run.score, elapsedMs: run.elapsed, seconds: Math.floor(run.elapsed / 1000), achievedAt: now };
     }
     delete profile.runs[levelId];

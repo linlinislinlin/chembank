@@ -58,3 +58,7 @@ verify_jwt = false
 [functions.bonding-game]
 enabled = true
 verify_jwt = false
+
+[functions.periodicity-game]
+enabled = true
+verify_jwt = false

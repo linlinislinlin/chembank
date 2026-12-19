@@ -51,21 +51,57 @@ Deno.serve(async req => {
       return reply(200,{rewards});
     }
 
-    // ---- 教师：确认加章 / 作废。真正入账由数据库函数原子完成。 ----
-    if (input.action === "approve" || input.action === "void") {
+    // ---- 教师：逐条或批量确认加减章 / 作废。每条入账由数据库函数原子完成。 ----
+    const teacherAction = String(input.action || "");
+    if (["approve", "void", "approve_batch", "void_batch"].includes(teacherAction)) {
       if (!teacher(input.teacher_token)) return reply(401,{error:"Teacher sign-in required."});
-      const rewardId = Number(input.reward_id);
-      if (!Number.isSafeInteger(rewardId) || rewardId <= 0) return reply(400,{error:"Invalid reward."});
-      const rpc = input.action === "approve" ? "approve_chemistry_challenge_reward" : "void_chemistry_challenge_reward";
-      const {data, error} = await db.rpc(rpc,{p_reward_id:rewardId});
-      if (error) throw error;
-      const result = data as {ok?:boolean;status?:string;already?:boolean;delta?:number;ledger_id?:number};
-      if (result.status === "missing") return reply(404,{error:"Reward not found."});
-      if (!result.ok && result.status === "voided") return reply(409,{error:"This reward was voided."});
-      if (!result.ok && result.status === "approved") {
-        return reply(409,{error:"Already awarded — undo it from the stamp ledger first."});
+      const batch = teacherAction.endsWith("_batch");
+      const approving = teacherAction.startsWith("approve");
+      let rewardIds: number[];
+      if (batch) {
+        if (!Array.isArray(input.reward_ids) || input.reward_ids.length === 0 || input.reward_ids.length > 500) {
+          return reply(400,{error:"Choose between 1 and 500 records."});
+        }
+        rewardIds = input.reward_ids.map(Number);
+        if (rewardIds.some(id => !Number.isSafeInteger(id) || id <= 0)) return reply(400,{error:"Invalid reward list."});
+        rewardIds = [...new Set(rewardIds)];
+      } else {
+        const rewardId = Number(input.reward_id);
+        if (!Number.isSafeInteger(rewardId) || rewardId <= 0) return reply(400,{error:"Invalid reward."});
+        rewardIds = [rewardId];
       }
-      return reply(200,result);
+      const rpc = approving ? "approve_chemistry_challenge_reward" : "void_chemistry_challenge_reward";
+      if (!batch) {
+        const {data, error} = await db.rpc(rpc,{p_reward_id:rewardIds[0]});
+        if (error) throw error;
+        const result = data as {ok?:boolean;status?:string;already?:boolean;delta?:number;ledger_id?:number};
+        if (result.status === "missing") return reply(404,{error:"Reward not found."});
+        if (!result.ok && result.status === "voided") return reply(409,{error:"This reward was voided."});
+        if (!result.ok && result.status === "approved") {
+          return reply(409,{error:"Already processed — change it from the stamp ledger if needed."});
+        }
+        return reply(200,result);
+      }
+
+      let processed = 0;
+      let already = 0;
+      let skipped = 0;
+      let added = 0;
+      let deducted = 0;
+      for (const rewardId of rewardIds) {
+        const {data, error} = await db.rpc(rpc,{p_reward_id:rewardId});
+        if (error) throw error;
+        const result = data as {ok?:boolean;status?:string;already?:boolean;delta?:number};
+        if (!result.ok) { skipped++; continue; }
+        if (result.already) { already++; continue; }
+        processed++;
+        if (approving) {
+          const delta = Number(result.delta ?? 0);
+          if (delta > 0) added += delta;
+          else if (delta < 0) deducted += Math.abs(delta);
+        }
+      }
+      return reply(200,{ok:true,processed,already,skipped,added,deducted,net:added-deducted});
     }
 
     if (input.action !== "status" && input.action !== "join") return reply(400,{error:"Unknown action."});

@@ -139,9 +139,36 @@
     if (!list) return;
     clearInterval(teacherTimer);
     let busy = false;
+    let reportRows = [];
+    const selected = new Set();
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const rewardLabel = { 'entry-fee': '参加挑战 · 扣除入场章', 'entry-back': '完成 1 关 · 赚回报名章', 'daily-bonus': '两关达标 · 每日奖励' };
+    const kindOrder = { 'entry-fee': 0, 'entry-back': 1, 'daily-bonus': 2 };
     const when = value => value ? new Date(value).toLocaleString('zh-CN', {hour12:false, month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+    const signed = value => value > 0 ? '+' + value : value < 0 ? '−' + Math.abs(value) : '0';
+    const isPending = reward => reward.status === 'pending';
+    const pendingRows = () => reportRows.filter(isPending);
+
+    function groupedRewards() {
+      const map = new Map();
+      for (const reward of reportRows) {
+        const key = reward.day + '\u0000' + (reward.student_no || reward.name);
+        if (!map.has(key)) map.set(key, { day: reward.day, name: reward.name, studentNo: reward.student_no, className: reward.class_name, items: [] });
+        map.get(key).items.push(reward);
+      }
+      const groups = [...map.values()].map(group => {
+        group.items.sort((a, b) => (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9) || b.id - a.id);
+        group.pending = group.items.filter(isPending);
+        group.credits = group.pending.filter(item => item.delta > 0);
+        group.debits = group.pending.filter(item => item.delta < 0);
+        group.net = group.pending.reduce((total, item) => total + item.delta, 0);
+        return group;
+      });
+      groups.sort((a, b) => b.day.localeCompare(a.day) || Number(b.pending.length > 0) - Number(a.pending.length > 0) || a.name.localeCompare(b.name));
+      groups.forEach((group, index) => { group.index = index; });
+      return groups;
+    }
+
     async function decide(reward, action) {
       if (busy) return;
       const approving = action === 'approve';
@@ -162,44 +189,148 @@
       } catch (error) {
         alert(error.message || '操作失败，请重试。');
         await refresh();
-      } finally { busy = false; }
+      } finally { busy = false; renderReport(); }
     }
-    async function refresh() {
+
+    async function runBatch(action) {
+      if (busy) return;
+      const valid = new Map(pendingRows().map(reward => [reward.id, reward]));
+      const ids = [...selected].filter(id => valid.has(id));
+      if (!ids.length) { alert('请先勾选待审核的项目。'); return; }
+      const rows = ids.map(id => valid.get(id));
+      const approving = action === 'approve';
+      const credits = rows.filter(row => row.delta > 0);
+      const debits = rows.filter(row => row.delta < 0);
+      const added = credits.reduce((total, row) => total + row.delta, 0);
+      const deducted = Math.abs(debits.reduce((total, row) => total + row.delta, 0));
+      const prompt = approving
+        ? `确定通过所选的 ${ids.length} 条记录并写入真实印章账本吗？\n加章 ${credits.length} 条（+${added} 枚）· 扣章 ${debits.length} 条（−${deducted} 枚）· 净变化 ${signed(added - deducted)} 枚。`
+        : `确定作废所选的 ${ids.length} 条记录吗？\n作废后不会改动任何学生的印章账本。`;
+      if (!confirm(prompt)) return;
+      busy = true;
+      renderReport();
       try {
-        const {rewards = []} = await request({action:'report',teacher_token:token});
-        rewards.sort((a,b) => Number(b.status === 'pending') - Number(a.status === 'pending') || b.id - a.id);
-        const pending = rewards.filter(reward => reward.status === 'pending').length;
-        const pendingDebits = rewards.filter(reward => reward.status === 'pending' && reward.delta < 0).length;
-        const pendingCredits = pending - pendingDebits;
-        if (!rewards.length) {
-          list.innerHTML = '<div class="empty">还没有打卡审核记录。学生答题后会自动出现在这里，在你审核前不会改动账本。</div>';
-          return;
+        const result = await request({action: approving ? 'approve_batch' : 'void_batch', teacher_token: token, reward_ids: ids});
+        const processed = Number(result.processed) || 0;
+        const passed = (Number(result.already) || 0) + (Number(result.skipped) || 0);
+        if (approving) {
+          alert(`已通过 ${processed} 条：加章 ${Number(result.added) || 0} 枚，扣章 ${Number(result.deducted) || 0} 枚，净变化 ${signed(Number(result.net) || 0)} 枚。` + (passed ? `有 ${passed} 条已处理或不可用，已跳过。` : ''));
+        } else {
+          alert(`已作废 ${processed} 条记录。` + (passed ? `有 ${passed} 条已处理或不可用，已跳过。` : ''));
         }
-        const rows = rewards.map(reward => {
+      } catch (error) {
+        alert(error.message || '批量操作失败，请重试。');
+      } finally {
+        busy = false;
+        selected.clear();
+        await refresh();
+      }
+    }
+
+    function renderReport() {
+      const pending = pendingRows();
+      const validIds = new Set(pending.map(reward => reward.id));
+      for (const id of [...selected]) if (!validIds.has(id)) selected.delete(id);
+      if (!reportRows.length) {
+        list.innerHTML = '<div class="empty">还没有打卡审核记录。学生答题后会自动出现在这里，在你审核前不会改动账本。</div>';
+        return;
+      }
+
+      const chosen = pending.filter(reward => selected.has(reward.id));
+      const chosenCredits = chosen.filter(reward => reward.delta > 0);
+      const chosenDebits = chosen.filter(reward => reward.delta < 0);
+      const creditTotal = chosenCredits.reduce((total, reward) => total + reward.delta, 0);
+      const debitTotal = Math.abs(chosenDebits.reduce((total, reward) => total + reward.delta, 0));
+      const allSelected = pending.length > 0 && chosen.length === pending.length;
+      const selectionSummary = chosen.length
+        ? `已选 ${chosen.length} 条 · 加章 ${chosenCredits.length} 项 +${creditTotal} · 扣章 ${chosenDebits.length} 项 −${debitTotal} · 净变化 ${signed(creditTotal - debitTotal)} 枚`
+        : '已选 0 条';
+      const toolbar = `<div class="review-bar ch-review-bar">
+        <button class="btn ghost" id="chSelectAll" type="button" ${busy || !pending.length ? 'disabled' : ''}>${allSelected ? '取消全选' : '全选待审核'} (${pending.length})</button>
+        <span class="selection" id="chSelectionSummary">${selectionSummary}</span>
+        <button class="btn warn" id="chVoidSelected" type="button" ${busy || !chosen.length ? 'disabled' : ''}>作废所选 (${chosen.length})</button>
+        <button class="btn blue" id="chApproveSelected" type="button" ${busy || !chosen.length ? 'disabled' : ''}>通过所选 (${chosen.length})</button>
+      </div>`;
+
+      const groups = groupedRewards();
+      const cards = groups.map(group => {
+        const groupIds = group.pending.map(item => item.id);
+        const chosenInGroup = groupIds.filter(id => selected.has(id)).length;
+        const groupChecked = groupIds.length > 0 && chosenInGroup === groupIds.length;
+        const netClass = group.net > 0 ? 'plus' : group.net < 0 ? 'minus' : 'zero';
+        const groupSummary = group.pending.length
+          ? `<span class="badge pending">待审核 ${group.pending.length} 项</span><span class="ch-net ${netClass}">净变化 ${signed(group.net)} 枚</span>`
+          : '<span class="badge redeemed">已处理</span>';
+        const items = group.items.map(reward => {
           const delta = Number(reward.delta);
           const debit = delta < 0;
           const amount = Math.abs(delta);
-          const badge = reward.status === 'voided' ? 'voided' : reward.status === 'pending' ? 'pending' : debit ? 'debited' : 'redeemed';
-          const statusText = reward.status === 'voided' ? '已作废' : reward.status === 'pending' ? '待审核' : debit ? '已扣章' : '已加章';
-          const action = reward.status === 'pending'
-            ? `<button class="btn ${debit ? 'warn' : 'ok'}" type="button" data-approve="${reward.id}">${debit ? '扣章 −' : '加章 +'}${amount}</button> <button class="btn ghost" type="button" data-void="${reward.id}">作废</button>`
+          const pendingItem = isPending(reward);
+          const checked = selected.has(reward.id) ? 'checked' : '';
+          const badge = reward.status === 'voided' ? 'voided' : pendingItem ? 'pending' : debit ? 'debited' : 'redeemed';
+          const statusText = reward.status === 'voided' ? '已作废' : pendingItem ? '待审核' : debit ? '已扣章' : '已加章';
+          const action = pendingItem
+            ? `<button class="btn ${debit ? 'warn' : 'ok'}" type="button" data-approve="${reward.id}" ${busy ? 'disabled' : ''}>${debit ? '扣章 −' : '加章 +'}${amount}</button> <button class="btn ghost" type="button" data-void="${reward.id}" ${busy ? 'disabled' : ''}>作废</button>`
             : `<span class="muted">${when(reward.approved_at || reward.voided_at)}</span>`;
-          return `<tr>
-            <td><strong>${esc(reward.name)}</strong><div class="muted">${esc(reward.student_no)}${reward.class_name ? ' · ' + esc(reward.class_name) : ''}</div></td>
-            <td>${esc(reward.day)}</td>
-            <td>${esc(rewardLabel[reward.kind] || reward.kind)}<div class="muted">${debit ? '−' : '+'}${amount} 枚</div></td>
-            <td><span class="badge ${badge}">${statusText}</span></td>
-            <td>${action}</td>
-          </tr>`;
+          return `<div class="ch-item${pendingItem ? '' : ' is-processed'}">
+            <div class="ch-item-check">${pendingItem ? `<input type="checkbox" data-reward-check="${reward.id}" aria-label="选择 ${esc(reward.name)} 的${esc(rewardLabel[reward.kind] || reward.kind)}" ${checked}>` : ''}</div>
+            <div class="ch-item-main"><strong>${esc(rewardLabel[reward.kind] || reward.kind)}</strong><div class="muted">${debit ? '答题即参加 · 每个挑战日一次' : '达到挑战规则后排队 · 等待老师确认'}</div></div>
+            <div class="ch-change ${debit ? 'minus' : 'plus'}">${debit ? '−' : '+'}${amount} 章</div>
+            <div class="ch-item-status"><span class="badge ${badge}">${statusText}</span></div>
+            <div class="ch-item-actions">${action}</div>
+          </div>`;
         }).join('');
-        list.innerHTML = `<p class="muted" style="margin:0 0 10px">${pending} 项待审核（加章 ${pendingCredits} · 扣章 ${pendingDebits}）· 只有点击对应按钮后才会写入学生的 Stamp Card；学生答题即视为参加，未点 Join 也会进入此列表。</p>
-          <div style="overflow-x:auto"><table><thead><tr><th>学生</th><th>日期</th><th>项目</th><th>状态</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-        list.querySelectorAll('button[data-approve]').forEach(button => {
-          button.onclick = () => decide(rewards.find(reward => reward.id === Number(button.dataset.approve)), 'approve');
-        });
-        list.querySelectorAll('button[data-void]').forEach(button => {
-          button.onclick = () => decide(rewards.find(reward => reward.id === Number(button.dataset.void)), 'void');
-        });
+        return `<section class="ch-group${group.pending.length ? '' : ' is-done'}" data-group="${group.index}">
+          <div class="ch-group-head">
+            ${groupIds.length ? `<input type="checkbox" data-group-check="${group.index}" aria-label="选择 ${esc(group.name)} 在 ${esc(group.day)} 的全部待审核项目" ${groupChecked ? 'checked' : ''} ${busy ? 'disabled' : ''}>` : '<span class="check-cell"></span>'}
+            <div class="ch-group-who"><strong>${esc(group.name)}</strong><span class="muted">${esc(group.studentNo || '')}${group.className ? ' · ' + esc(group.className) : ''}</span></div>
+            <div class="ch-group-meta"><span class="ch-date">${esc(group.day)}</span>${groupSummary}</div>
+          </div>
+          <div class="ch-items">${items}</div>
+        </section>`;
+      }).join('');
+      list.innerHTML = toolbar + `<div class="ch-groups">${cards}</div>`;
+
+      const selectAllButton = list.querySelector('#chSelectAll');
+      if (selectAllButton) selectAllButton.onclick = () => {
+        if (busy) return;
+        if (allSelected) selected.clear(); else pending.forEach(reward => selected.add(reward.id));
+        renderReport();
+      };
+      const approveSelected = list.querySelector('#chApproveSelected');
+      if (approveSelected) approveSelected.onclick = () => runBatch('approve');
+      const voidSelected = list.querySelector('#chVoidSelected');
+      if (voidSelected) voidSelected.onclick = () => runBatch('void');
+      list.querySelectorAll('input[data-reward-check]').forEach(checkbox => {
+        checkbox.onchange = () => {
+          const id = Number(checkbox.dataset.rewardCheck);
+          if (checkbox.checked) selected.add(id); else selected.delete(id);
+          renderReport();
+        };
+      });
+      list.querySelectorAll('input[data-group-check]').forEach(checkbox => {
+        const group = groups[Number(checkbox.dataset.groupCheck)];
+        checkbox.indeterminate = group.pending.some(item => selected.has(item.id)) && !group.pending.every(item => selected.has(item.id));
+        checkbox.onchange = () => {
+          for (const item of group.pending) {
+            if (checkbox.checked) selected.add(item.id); else selected.delete(item.id);
+          }
+          renderReport();
+        };
+      });
+      list.querySelectorAll('button[data-approve]').forEach(button => {
+        button.onclick = () => decide(reportRows.find(reward => reward.id === Number(button.dataset.approve)), 'approve');
+      });
+      list.querySelectorAll('button[data-void]').forEach(button => {
+        button.onclick = () => decide(reportRows.find(reward => reward.id === Number(button.dataset.void)), 'void');
+      });
+    }
+
+    async function refresh() {
+      try {
+        const {rewards = []} = await request({action:'report',teacher_token:token});
+        reportRows = rewards.map(reward => ({...reward, delta:Number(reward.delta), id:Number(reward.id)}));
+        renderReport();
       } catch (error) { list.textContent = '无法加载打卡审核：' + error.message; }
     }
     refresh();

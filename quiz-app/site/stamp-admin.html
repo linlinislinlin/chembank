@@ -56,6 +56,9 @@
   .btn.warn { background: var(--red); color: #fff; }
   .btn.warn:hover { background: #c53030; }
   .btn.warn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.blue { background: #2563eb; color: #fff; }
+  .btn.blue:hover { background: #1d4ed8; }
+  .btn.blue:disabled { opacity: .4; cursor: not-allowed; }
   .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 1px; }
   .empty { color: var(--muted); padding: 20px; text-align: center; }
   .muted { color: var(--muted); }
@@ -67,6 +70,38 @@
   .table-scroll table { min-width: 760px; }
   .check-cell { width: 34px; }
   input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+  .ch-review-bar { margin-bottom: 0; }
+  .ch-groups { display: grid; gap: 12px; margin-top: 12px; }
+  .ch-group { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .ch-group.is-done { opacity: .8; }
+  .ch-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 11px 14px; background: var(--bg-soft); border-bottom: 1px solid var(--line-soft); }
+  .ch-group-who { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; min-width: 160px; }
+  .ch-group-who strong { font-size: 15px; }
+  .ch-group-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .ch-date, .ch-net, .ch-change { font-variant-numeric: tabular-nums; }
+  .ch-date { font-weight: 700; }
+  .ch-net { font-weight: 800; }
+  .ch-net.plus, .ch-change.plus { color: var(--green-deep); }
+  .ch-net.minus, .ch-change.minus { color: var(--red); }
+  .ch-net.zero { color: var(--muted); }
+  .ch-items { display: grid; }
+  .ch-item { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); }
+  .ch-item:last-child { border-bottom: none; }
+  .ch-item.is-processed { background: var(--bg-soft); }
+  .ch-item-check { display: grid; place-items: center; width: 18px; }
+  .ch-item-main { flex: 1; min-width: 180px; }
+  .ch-item-main strong { display: block; font-size: 13.5px; }
+  .ch-item-main .muted { font-size: 12px; margin-top: 2px; }
+  .ch-change { width: 62px; text-align: right; font-weight: 800; white-space: nowrap; }
+  .ch-item-status { width: 58px; }
+  .ch-item-actions { min-width: 150px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+  .ch-item-actions .btn { padding: 7px 11px; font-size: 13px; }
+  @media (max-width: 620px) {
+    .ch-group-meta { margin-left: 28px; }
+    .ch-item-main { min-width: 140px; }
+    .ch-change { width: auto; }
+    .ch-item-actions { width: 100%; min-width: 0; justify-content: flex-end; }
+  }
 </style>
 </head>
 <body>
@@ -130,7 +165,7 @@
 
 <script src="config.js?v=course-release"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
-<script src="stamp-challenge.js?v=3"></script>
+<script src="stamp-challenge.js?v=4"></script>
 <script>
   let __token = null;
   const $ = (id) => document.getElementById(id);

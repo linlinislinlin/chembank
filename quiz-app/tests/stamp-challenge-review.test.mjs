@@ -5,12 +5,47 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../stamp-challenge.js", import.meta.url), "utf8");
 
-test("teacher review shows pending debits and credits without changing the ledger", async () => {
+test("teacher review groups each child's day, selects all, and approves the signed batch", async () => {
   let html = "";
+  let controls = new Map();
   const list = {
     get innerHTML() { return html; },
-    set innerHTML(value) { html = value; },
+    set innerHTML(value) {
+      html = value;
+      controls = new Map();
+      for (const id of ["chSelectAll", "chApproveSelected", "chVoidSelected"]) {
+        if (!value.includes(`id="${id}"`)) continue;
+        controls.set(`#${id}`, {
+          onclick: null,
+          disabled: new RegExp(`id="${id}"[^>]*\\bdisabled\\b`).test(value),
+        });
+      }
+    },
+    querySelector(selector) { return controls.get(selector) || null; },
     querySelectorAll() { return []; },
+  };
+  const rewards = [
+    { id: 11, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "entry-fee", delta: -1, status: "pending" },
+    { id: 12, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "entry-back", delta: 1, status: "pending" },
+    { id: 13, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "daily-bonus", delta: 1, status: "pending" },
+    { id: 14, name: "Yohann Zhou", student_no: "T20281022", class_name: "AS-F", day: "2026-12-19", kind: "entry-fee", delta: -1, status: "pending" },
+    { id: 15, name: "Yohann Zhou", student_no: "T20281022", class_name: "AS-F", day: "2026-12-19", kind: "entry-back", delta: 1, status: "pending" },
+  ];
+  const calls = [];
+  const prompts = [];
+  const alerts = [];
+  const fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    calls.push({ url, options, body });
+    if (body.action === "approve_batch") {
+      for (const id of body.reward_ids) {
+        const row = rewards.find(reward => reward.id === id);
+        row.status = "approved";
+        row.approved_at = "2026-12-19T06:00:00Z";
+      }
+      return { ok: true, json: async () => ({ ok: true, processed: 5, already: 0, skipped: 0, added: 3, deducted: 2, net: 1 }) };
+    }
+    return { ok: true, json: async () => ({ rewards: rewards.map(reward => ({ ...reward })) }) };
   };
   const document = {
     createElement() {
@@ -21,31 +56,44 @@ test("teacher review shows pending debits and credits without changing the ledge
     querySelector() { return null; },
     getElementById(id) { return id === "challenge-report" ? list : null; },
   };
-  const calls = [];
-  const rewards = [
-    { id: 11, name: "Lucy Lei", student_no: "T20280209", class_name: "AS-C", day: "2026-12-19", kind: "entry-fee", delta: -1, status: "pending" },
-    { id: 12, name: "Yohann Zhou", student_no: "T20281022", class_name: "AS-F", day: "2026-12-19", kind: "entry-back", delta: 1, status: "pending" },
-  ];
-  const fetch = async (url, options) => {
-    calls.push({ url, options, body: JSON.parse(options.body) });
-    return { ok: true, json: async () => ({ rewards }) };
-  };
   const window = {
     SUPABASE_CONFIG: { url: "https://example.test" },
     ChemBankSession: { student: () => ({ track: "teacher" }), withStudent: value => value },
   };
-  vm.runInNewContext(source, { window, document, fetch, console, setInterval: () => 1, clearInterval() {} });
+  const confirm = message => { prompts.push(message); return true; };
+  const alert = message => { alerts.push(message); };
+  vm.runInNewContext(source, { window, document, fetch, confirm, alert, console, setInterval: () => 1, clearInterval() {} });
 
   window.loadChemistryChallengeReport("teacher-token");
   await new Promise(resolve => setImmediate(resolve));
 
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, "https://example.test/functions/v1/chemistry-challenge");
   assert.deepEqual(calls[0].body, { action: "report", teacher_token: "teacher-token" });
-  assert.match(html, /2 项待审核（加章 1 · 扣章 1）/);
-  assert.match(html, /参加挑战 · 扣除入场章/);
-  assert.match(html, /扣章 −1/);
-  assert.match(html, /加章 \+1/);
-  assert.match(html, /待审核/);
-  assert.match(html, /未点 Join 也会进入此列表/);
+  assert.equal((html.match(/<section class="ch-group/g) || []).length, 2, "one card per child per day");
+  const cards = html.split("<section class=\"ch-group").slice(1);
+  const lucy = cards.find(card => card.includes("Lucy Lei"));
+  const yohann = cards.find(card => card.includes("Yohann Zhou"));
+  assert.ok(lucy && yohann);
+  assert.match(lucy, /参加挑战 · 扣除入场章/);
+  assert.match(lucy, /完成 1 关 · 赚回报名章/);
+  assert.match(lucy, /两关达标 · 每日奖励/);
+  assert.match(lucy, /净变化 \+1 枚/);
+  assert.match(yohann, /净变化 0 枚/);
+  assert.match(html, />全选待审核 \(5\)</);
+  assert.match(html, />通过所选 \(0\)</);
+
+  const selectAll = list.querySelector("#chSelectAll");
+  assert.equal(selectAll.disabled, false);
+  selectAll.onclick();
+  assert.match(html, />取消全选 \(5\)</);
+  assert.match(html, /已选 5 条 · 加章 3 项 \+3 · 扣章 2 项 −2 · 净变化 \+1 枚/);
+  assert.match(html, />通过所选 \(5\)</);
+
+  await list.querySelector("#chApproveSelected").onclick();
+  assert.deepEqual(calls[1].body, { action: "approve_batch", teacher_token: "teacher-token", reward_ids: [11, 12, 13, 14, 15] });
+  assert.match(prompts[0], /加章 3 条（\+3 枚）· 扣章 2 条（−2 枚）· 净变化 \+1 枚/);
+  assert.match(alerts[0], /已通过 5 条：加章 3 枚，扣章 2 枚，净变化 \+1 枚/);
+  assert.equal(calls[2].body.action, "report");
+  assert.doesNotMatch(html, /data-reward-check/);
+  assert.equal((html.match(/已处理/g) || []).length, 2);
 });

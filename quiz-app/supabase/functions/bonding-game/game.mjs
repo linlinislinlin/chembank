@@ -65,6 +65,9 @@ function normalize(value, type) {
   }
   return trimmed;
 }
+export function isAnswerCorrect(question, value) {
+  return question.answers.some(answer => normalize(answer, question.type) === normalize(value, question.type));
+}
 
 function secureRandomInt(max) {
   const buffer = new Uint32Array(1);
@@ -164,7 +167,7 @@ export function updateGame(profile, input, now, newRunId) {
   }
   const q = level.questions.find(question => question.id === run.order[qIndex]);
   if (!q) return { status: 409, error: "This attempt has no valid question order. Restart the level." };
-  const correct = q.answers.some(answer => normalize(answer, q.type) === normalize(input.answer, q.type));
+  const correct = isAnswerCorrect(q, input.answer);
   if (!Array.isArray(profile.history)) profile.history = [];
   profile.history.push({ levelId, index: qIndex, questionId: q.id, answer: input.answer.trim(), correct, at: now });
   if (profile.history.length > 400) profile.history.splice(0, profile.history.length - 400);

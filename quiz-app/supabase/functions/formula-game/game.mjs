@@ -19,6 +19,9 @@ function normalize(value,type) {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,part=>'^'+Array.from(part,c=>'0123456789+-'[up.indexOf(c)]).join(''))
     .replace(/\^1([+-])$/,'^$1');
 }
+export function isAnswerCorrect(question,value){
+ return question.answers.some(answer=>normalize(answer,question.type)===normalize(value,question.type));
+}
 function unitResult(key,profile,unitLevels){
  if(!profile)return null;
  const result={key,name:profile.name,total:0,score:0,elapsedMs:0,achievedAt:0,completed:0};
@@ -76,7 +79,7 @@ export function updateGame(profile, input, now, newRunId, unitLevels = levels, g
  if(typeof input.answer!=='string'||!input.answer.trim()||input.answer.length>160)return {status:400,error:'Enter an answer.'};
  const qIndex=run.index;
  const q=level.questions[qIndex];
- const correct=grade ? grade(q,input.answer) : q.answers.some(answer=>normalize(answer,q.type)===normalize(input.answer,q.type));
+ const correct=grade ? grade(q,input.answer) : isAnswerCorrect(q,input.answer);
  if (grade && !correct) (run.missed ??= []).push(qIndex);
  // 逐题作答记录（教师统计用）：关卡、题号、学生填的答案、对错、时间；最多保留最近 400 条
  if(!Array.isArray(profile.history))profile.history=[];

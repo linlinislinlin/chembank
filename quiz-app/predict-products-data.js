@@ -129,7 +129,8 @@ globalThis.ChemingoProducts = {
       },
       {
         "prompt": "P₄ + excess O₂",
-        "correct": "P₄O₁₀"
+        "correct": "P₄O₁₀",
+        "accepts": ["P2O5"]
       },
       {
         "prompt": "S + O₂ (burning)",
@@ -253,7 +254,8 @@ globalThis.ChemingoProducts = {
       },
       {
         "prompt": "Al₂O₃ + NaOH + H₂O",
-        "correct": "NaAl(OH)₄"
+        "correct": "NaAl(OH)₄",
+        "accepts": ["Na[Al(OH)4]"]
       },
       {
         "prompt": "SiO₂ + hot concentrated NaOH",

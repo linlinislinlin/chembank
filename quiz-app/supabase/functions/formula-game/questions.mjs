@@ -8,7 +8,8 @@ export const levels = [
         "prompt": "Name the acid H₃PO₄.",
         "answers": [
           "phosphoric acid",
-          "orthophosphoric acid"
+          "orthophosphoric acid",
+          "phosphoric(v) acid"
         ],
         "display": "phosphoric acid",
         "note": "H₃PO₄ is phosphoric acid. Its fully deprotonated ion is phosphate, PO₄³⁻."
@@ -28,7 +29,9 @@ export const levels = [
         "prompt": "Name the ion NH₄⁺.",
         "answers": [
           "ammonium",
-          "ammonium ion"
+          "ammonium ion",
+          "azanium",
+          "azanium ion"
         ],
         "display": "ammonium",
         "note": "Ammonium is NH₄⁺. Ammonia is NH₃."
@@ -185,7 +188,8 @@ export const levels = [
         "prompt": "Molecular formula: sulfur trioxide.",
         "answers": [
           "SO3",
-          "SO₃"
+          "SO₃",
+          "O=S(=O)=O"
         ],
         "display": "SO₃",
         "note": "Tri- indicates three oxygen atoms."
@@ -245,7 +249,9 @@ export const levels = [
         "prompt": "Molecular formula: ethene.",
         "answers": [
           "C2H4",
-          "C₂H₄"
+          "C₂H₄",
+          "CH2=CH2",
+          "H2C=CH2"
         ],
         "display": "C₂H₄",
         "note": "Ethene has two carbon atoms and a C=C bond, with two H atoms on each carbon."
@@ -255,7 +261,10 @@ export const levels = [
         "prompt": "Molecular formula: ethanoic acid.",
         "answers": [
           "C2H4O2",
-          "C₂H₄O₂"
+          "C₂H₄O₂",
+          "CH3COOH",
+          "CH3CO2H",
+          "HC2H3O2"
         ],
         "display": "C₂H₄O₂",
         "note": "The structure CH₃COOH contains two C, four H and two O atoms."
@@ -264,7 +273,8 @@ export const levels = [
         "type": "formula",
         "prompt": "Molecular formula: carbon monoxide.",
         "answers": [
-          "CO"
+          "CO",
+          "C≡O"
         ],
         "display": "CO",
         "note": "A molecule contains one carbon atom and one oxygen atom."
@@ -274,7 +284,8 @@ export const levels = [
         "prompt": "Molecular formula: carbon dioxide.",
         "answers": [
           "CO2",
-          "CO₂"
+          "CO₂",
+          "O=C=O"
         ],
         "display": "CO₂",
         "note": "Dioxide indicates two oxygen atoms."
@@ -283,7 +294,9 @@ export const levels = [
         "type": "formula",
         "prompt": "Molecular formula: hydrogen chloride.",
         "answers": [
-          "HCl"
+          "HCl",
+          "H-Cl",
+          "H–Cl"
         ],
         "display": "HCl",
         "note": "Each molecule contains one hydrogen atom and one chlorine atom."
@@ -313,7 +326,9 @@ export const levels = [
         "prompt": "Molecular formula: ethane.",
         "answers": [
           "C2H6",
-          "C₂H₆"
+          "C₂H₆",
+          "CH3CH3",
+          "H3CCH3"
         ],
         "display": "C₂H₆",
         "note": "Ethane is the two-carbon alkane."
@@ -323,7 +338,10 @@ export const levels = [
         "prompt": "Molecular formula: ethanol.",
         "answers": [
           "C2H6O",
-          "C₂H₆O"
+          "C₂H₆O",
+          "C2H5OH",
+          "CH3CH2OH",
+          "H3CCH2OH"
         ],
         "display": "C₂H₆O",
         "note": "Count the atoms in CH₃CH₂OH."
@@ -333,7 +351,9 @@ export const levels = [
         "prompt": "Molecular formula: chlorine.",
         "answers": [
           "Cl2",
-          "Cl₂"
+          "Cl₂",
+          "Cl-Cl",
+          "Cl–Cl"
         ],
         "display": "Cl₂",
         "note": "Elemental chlorine forms diatomic molecules."
@@ -343,7 +363,8 @@ export const levels = [
         "prompt": "Molecular formula: oxygen.",
         "answers": [
           "O2",
-          "O₂"
+          "O₂",
+          "O=O"
         ],
         "display": "O₂",
         "note": "Elemental oxygen forms diatomic molecules."
@@ -353,7 +374,8 @@ export const levels = [
         "prompt": "Molecular formula: nitrogen.",
         "answers": [
           "N2",
-          "N₂"
+          "N₂",
+          "N≡N"
         ],
         "display": "N₂",
         "note": "Elemental nitrogen forms diatomic molecules."
@@ -567,7 +589,8 @@ export const levels = [
         "prompt": "Molecular formula: sulfur dioxide.",
         "answers": [
           "SO2",
-          "SO₂"
+          "SO₂",
+          "O=S=O"
         ],
         "display": "SO₂",
         "note": "Dioxide indicates two oxygen atoms."
@@ -592,7 +615,9 @@ export const levels = [
         "prompt": "Formula: sulfuric acid.",
         "answers": [
           "H2SO4",
-          "H₂SO₄"
+          "H₂SO₄",
+          "HOSO2OH",
+          "(HO)2SO2"
         ],
         "display": "H₂SO₄",
         "note": "The sulfate ion has a 2− charge, corresponding to two acidic hydrogens in H₂SO₄."
@@ -602,7 +627,9 @@ export const levels = [
         "prompt": "Formula: phosphoric acid.",
         "answers": [
           "H3PO4",
-          "H₃PO₄"
+          "H₃PO₄",
+          "OP(OH)3",
+          "O=P(OH)3"
         ],
         "display": "H₃PO₄",
         "note": "Three hydrogen atoms accompany the phosphate group in H₃PO₄."
@@ -891,7 +918,8 @@ export const levels = [
         "prompt": "Name the substance CuO.",
         "answers": [
           "copper(II) oxide",
-          "copper (II) oxide"
+          "copper (II) oxide",
+          "cupric oxide"
         ],
         "display": "copper(II) oxide",
         "note": "Oxide is O²⁻, so copper has oxidation number +2."
@@ -910,7 +938,8 @@ export const levels = [
         "prompt": "Formula: nitric acid.",
         "answers": [
           "HNO3",
-          "HNO₃"
+          "HNO₃",
+          "HONO2"
         ],
         "display": "HNO₃",
         "note": "Nitric acid contains one acidic hydrogen atom per molecule."
@@ -1070,7 +1099,17 @@ export const levels = [
           "hydrated copper(ii) sulfate",
           "hydrated copper(ii) sulphate",
           "copper(ii) sulfate pentahydrate",
-          "copper(ii) sulphate pentahydrate"
+          "copper(ii) sulphate pentahydrate",
+          "hydrated copper sulfate",
+          "hydrated copper sulphate",
+          "copper sulfate pentahydrate",
+          "copper sulphate pentahydrate",
+          "hydrated cupric sulfate",
+          "hydrated cupric sulphate",
+          "cupric sulfate pentahydrate",
+          "cupric sulphate pentahydrate",
+          "blue vitriol",
+          "bluestone"
         ],
         "display": "hydrated copper(ii) sulfate",
         "note": "The ·5H₂O shows five waters of crystallisation per formula unit."

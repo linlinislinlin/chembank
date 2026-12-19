@@ -343,9 +343,19 @@ window.StampDB = (() => {
     return callEdge({ action: "redeem", draw_id: drawId, teacher_token: teacherToken });
   }
 
+  // 教师：批量对奖（一次提交多条，后端逐条跳过已处理记录）
+  async function redeemBatch(drawIds, teacherToken) {
+    return callEdge({ action: "redeemBatch", draw_ids: drawIds, teacher_token: teacherToken });
+  }
+
   // 教师：失效（违规/迟交，作废此条，不给章）
   async function voidDraw(drawId, teacherToken) {
     return callEdge({ action: "void", draw_id: drawId, teacher_token: teacherToken });
+  }
+
+  // 教师：批量失效（已对奖的记录会被跳过）
+  async function voidBatch(drawIds, teacherToken) {
+    return callEdge({ action: "voidBatch", draw_ids: drawIds, teacher_token: teacherToken });
   }
 
   // 教师：读配置
@@ -358,7 +368,7 @@ window.StampDB = (() => {
     return callEdge(Object.assign({ action: "configSet", teacher_token: teacherToken }, cfg));
   }
 
-  return { status, draw, teacherList, redeem, voidDraw, configGet, configSet };
+  return { status, draw, teacherList, redeem, redeemBatch, voidDraw, voidBatch, configGet, configSet };
 })();
 
 // ---- 上课表现印章账本（stamp-ledger）封装 ----

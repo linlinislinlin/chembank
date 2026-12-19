@@ -58,6 +58,14 @@
   .code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 1px; }
   .empty { color: var(--muted); padding: 20px; text-align: center; }
   .muted { color: var(--muted); }
+  .review-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft); }
+  .review-bar .select-all { display: flex; align-items: center; gap: 7px; font-weight: 700; cursor: pointer; }
+  .review-bar .selection { flex: 1; min-width: 120px; color: var(--muted); font-size: 13px; }
+  .review-bar .btn { padding: 8px 12px; }
+  .table-scroll { overflow-x: auto; }
+  .table-scroll table { min-width: 760px; }
+  .check-cell { width: 34px; }
+  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -99,6 +107,12 @@
       <div style="display:flex; gap:8px; margin-bottom:12px">
         <button class="btn ghost" id="reload">刷新</button>
         <button class="btn ghost" id="exportCsv">导出 CSV</button>
+      </div>
+      <div class="review-bar" id="reviewBar">
+        <label class="select-all"><input type="checkbox" id="selectAll" /><span>全选待处理 <span id="selectableCount"></span></span></label>
+        <span class="selection" id="selectionSummary">已选 0 条</span>
+        <button class="btn warn" id="voidSelected" type="button" disabled>作废所选</button>
+        <button class="btn ok" id="redeemSelected" type="button" disabled>批量加章</button>
       </div>
       <div id="list"></div>
     </div>
@@ -188,69 +202,158 @@
   // 记录
   const PRIZE_LABEL = { miss: "谢谢参与", "1": "1 章", "2": "2 章", "3": "3 章" };
   const PRIZE_CLASS = { miss: "miss", "1": "p1", "2": "p2", "3": "p3" };
+  let drawRows = [];
+  let selectedDraws = new Set();
+  let drawActionBusy = false;
+  const isPendingDraw = (draw) => !draw.redeemed && !draw.voided;
+
+  function formatDrawTime(value) {
+    if (!value) return "";
+    return new Date(value).toLocaleString("zh-CN", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function updateReviewControls() {
+    const pending = drawRows.filter(isPendingDraw);
+    const validIds = new Set(pending.map((draw) => draw.id));
+    for (const id of [...selectedDraws]) if (!validIds.has(id)) selectedDraws.delete(id);
+    const chosen = selectedDraws.size;
+    const selectAll = $("selectAll");
+    selectAll.disabled = drawActionBusy || pending.length === 0;
+    selectAll.checked = pending.length > 0 && chosen === pending.length;
+    selectAll.indeterminate = chosen > 0 && chosen < pending.length;
+    $("selectableCount").textContent = "(" + pending.length + ")";
+    $("selectionSummary").textContent = "已选 " + chosen + " 条";
+    $("voidSelected").disabled = drawActionBusy || chosen === 0;
+    $("redeemSelected").disabled = drawActionBusy || chosen === 0;
+    $("voidSelected").textContent = chosen ? "作废所选 (" + chosen + ")" : "作废所选";
+    $("redeemSelected").textContent = chosen ? "批量加章 (" + chosen + ")" : "批量加章";
+  }
+
+  function renderDraws() {
+    const box = $("list");
+    if (!drawRows.length) {
+      box.innerHTML = '<div class="empty">还没有人中奖。</div>';
+      updateReviewControls();
+      return;
+    }
+    const rows = drawRows.map((d) => {
+      const pending = isPendingDraw(d);
+      const checked = selectedDraws.has(d.id) ? "checked" : "";
+      let statusCell, actionCell;
+      if (d.voided) {
+        statusCell = '<span class="badge voided">已失效</span>';
+        actionCell = '<button class="btn ghost" disabled>失效</button>';
+      } else if (d.redeemed) {
+        statusCell = '<span class="badge redeemed">已盖章</span>';
+        actionCell = '<button class="btn ghost" disabled>已对</button>';
+      } else {
+        statusCell = '<span class="badge pending">待复核</span>';
+        actionCell = `<button class="btn ok" data-redeem="${d.id}">对奖</button> <button class="btn warn" data-void="${d.id}">失效</button>`;
+      }
+      return `<tr>
+        <td class="check-cell">${pending ? `<input class="draw-check" type="checkbox" data-check="${d.id}" aria-label="选择 ${esc(d.name || d.id)} 的抽奖记录" ${checked}>` : ""}</td>
+        <td>${esc(d.name || "—")}</td>
+        <td class="muted">${esc(d.student_no || "")}</td>
+        <td class="muted">${esc(d.class_name || "")}</td>
+        <td>#${d.assignment_id}</td>
+        <td>${esc(formatDrawTime(d.drawn_at))}</td>
+        <td class="prize ${PRIZE_CLASS[d.prize] || ""}">${PRIZE_LABEL[d.prize] || esc(d.prize)}</td>
+        <td class="code">${esc(d.redeem_code)}</td>
+        <td>${statusCell}</td>
+        <td>${actionCell}</td>
+      </tr>`;
+    }).join("");
+    box.innerHTML = `<div class="table-scroll"><table>
+      <thead><tr><th></th><th>学生</th><th>学号</th><th>班级</th><th>作业</th><th>抽奖时间</th><th>奖品</th><th>对奖码</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+    box.querySelectorAll("input[data-check]").forEach((checkbox) => {
+      checkbox.onchange = () => {
+        const id = Number(checkbox.dataset.check);
+        if (checkbox.checked) selectedDraws.add(id); else selectedDraws.delete(id);
+        updateReviewControls();
+      };
+    });
+    box.querySelectorAll("button[data-redeem]").forEach((button) => {
+      button.onclick = async () => {
+        if (drawActionBusy) return;
+        if (!confirm("对奖后会自动把中奖的章数加进该学生的印章账本，确定吗？")) return;
+        button.disabled = true; button.textContent = "对奖中…";
+        try {
+          const res = await window.StampDB.redeem(Number(button.dataset.redeem), getToken());
+          const n = (res && res.awarded) || 0;
+          alert(n > 0 ? `已盖章，并自动加了 ${n} 个章。` : "已盖章。");
+          await loadDraws();
+        } catch (e) { button.disabled = false; button.textContent = "重试"; alert(e.message || "对奖失败"); }
+      };
+    });
+    box.querySelectorAll("button[data-void]").forEach((button) => {
+      button.onclick = async () => {
+        if (drawActionBusy) return;
+        if (!confirm("确定把这条抽奖作废吗？（不给章，之后不能再对奖）")) return;
+        button.disabled = true; button.textContent = "失效中…";
+        try {
+          await window.StampDB.voidDraw(Number(button.dataset.void), getToken());
+          await loadDraws();
+        } catch (e) { button.disabled = false; button.textContent = "重试"; alert(e.message || "失效失败"); }
+      };
+    });
+    updateReviewControls();
+  }
+
+  async function runBatch(action) {
+    if (drawActionBusy) return;
+    const ids = [...selectedDraws].filter((id) => drawRows.some((draw) => draw.id === id && isPendingDraw(draw)));
+    if (!ids.length) { alert("请先勾选待处理的记录。"); return; }
+    const approving = action === "redeem";
+    const prompt = approving
+      ? `确定给所选的 ${ids.length} 条记录对奖并加章吗？\n已对奖或已失效的记录会自动跳过；重复点击不会重复加章。`
+      : `确定把所选的 ${ids.length} 条记录作废吗？\n作废后不再给章，也不能恢复。`;
+    if (!confirm(prompt)) return;
+    drawActionBusy = true;
+    updateReviewControls();
+    try {
+      const res = approving
+        ? await window.StampDB.redeemBatch(ids, getToken())
+        : await window.StampDB.voidBatch(ids, getToken());
+      const processed = Number(res.processed) || 0;
+      const passed = (Number(res.already) || 0) + (Number(res.skipped) || 0);
+      if (approving) {
+        alert(`已处理 ${processed} 条记录，共加 ${Number(res.awarded) || 0} 枚章。` + (passed ? `有 ${passed} 条已对奖或已失效，已跳过。` : ""));
+      } else {
+        alert(`已作废 ${processed} 条记录。` + (passed ? `有 ${passed} 条已对奖或已失效，已跳过。` : ""));
+      }
+      selectedDraws.clear();
+    } catch (e) {
+      if (/口令|token|access|unauthorized/i.test(e.message || "")) { showGate("口令错误或已失效"); return; }
+      alert(e.message || "批量操作失败");
+    } finally {
+      drawActionBusy = false;
+      if ($("main").style.display !== "none") await loadDraws();
+      else updateReviewControls();
+    }
+  }
 
   async function loadDraws() {
     const box = $("list");
     box.innerHTML = '<div class="empty">加载中…</div>';
     try {
       const r = await window.StampDB.teacherList(getToken(), 500);
-      if (!r.draws || !r.draws.length) { box.innerHTML = '<div class="empty">还没有人中奖。</div>'; return; }
-      const rows = r.draws.map((d) => {
-        const redeemed = d.redeemed;
-        const voided = d.voided;
-        let statusCell, actionCell;
-        if (voided) {
-          statusCell = '<span class="badge voided">已失效</span>';
-          actionCell = `<button class="btn ghost" disabled>失效</button>`;
-        } else if (redeemed) {
-          statusCell = '<span class="badge redeemed">已盖章</span>';
-          actionCell = `<button class="btn ghost" disabled>已对</button>`;
-        } else {
-          statusCell = '<span class="badge pending">待对奖</span>';
-          actionCell = `<button class="btn ok" data-id="${d.id}">对奖</button> <button class="btn warn" data-void="${d.id}">失效</button>`;
-        }
-        return `<tr>
-          <td>${esc(d.name || "—")}</td>
-          <td class="muted">${esc(d.student_no || "")}</td>
-          <td class="muted">${esc(d.class_name || "")}</td>
-          <td>#${d.assignment_id}</td>
-          <td class="prize ${PRIZE_CLASS[d.prize] || ""}">${PRIZE_LABEL[d.prize] || d.prize}</td>
-          <td class="code">${esc(d.redeem_code)}</td>
-          <td>${statusCell}</td>
-          <td>${actionCell}</td>
-        </tr>`;
-      }).join("");
-      box.innerHTML = `<table>
-        <thead><tr><th>学生</th><th>学号</th><th>班级</th><th>作业</th><th>奖品</th><th>对奖码</th><th>状态</th><th></th></tr></thead>
-        <tbody>${rows}</tbody></table>`;
-      box.querySelectorAll("button[data-id]").forEach((b) => {
-        b.onclick = async () => {
-          if (!confirm("对奖后会自动把中奖的章数加进该学生的印章账本，确定吗？")) return;
-          b.disabled = true; b.textContent = "对奖中…";
-          try {
-            const res = await window.StampDB.redeem(Number(b.dataset.id), getToken());
-            const n = (res && res.awarded) || 0;
-            alert(n > 0 ? `已盖章，并自动加了 ${n} 个章。` : "已盖章。");
-            loadDraws();
-          } catch (e) { b.disabled = false; b.textContent = "重试"; alert(e.message || "对奖失败"); }
-        };
-      });
-      box.querySelectorAll("button[data-void]").forEach((b) => {
-        b.onclick = async () => {
-          if (!confirm("确定把这条抽奖作废吗？（不给章，之后不能再对奖）")) return;
-          b.disabled = true; b.textContent = "失效中…";
-          try {
-            await window.StampDB.voidDraw(Number(b.dataset.void), getToken());
-            loadDraws();
-          } catch (e) { b.disabled = false; b.textContent = "重试"; alert(e.message || "失效失败"); }
-        };
-      });
+      drawRows = Array.isArray(r.draws) ? r.draws : [];
+      renderDraws();
     } catch (e) {
       if (/口令|token|access|unauthorized/i.test(e.message || "")) { showGate("口令错误或已失效"); return; }
       box.innerHTML = `<div class="empty" style="color:var(--red)">${esc(e.message || e)}</div>`;
     }
   }
-  $("reload").onclick = loadDraws;
+  $("selectAll").onchange = () => {
+    if (drawActionBusy) return;
+    if ($("selectAll").checked) drawRows.filter(isPendingDraw).forEach((draw) => selectedDraws.add(draw.id));
+    else selectedDraws.clear();
+    renderDraws();
+  };
+  $("voidSelected").onclick = () => runBatch("void");
+  $("redeemSelected").onclick = () => runBatch("redeem");
+  $("reload").onclick = () => loadDraws();
 
   $("exportCsv").onclick = async () => {
     try {
@@ -270,7 +373,7 @@
     } catch (e) { alert(e.message || "导出失败"); }
   };
 
-  function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 
   // 恢复会话
   (function init() {

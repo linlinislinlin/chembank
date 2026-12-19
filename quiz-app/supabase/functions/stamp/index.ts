@@ -6,6 +6,8 @@ import { attachStudent } from "../_shared/student-session.ts";
 //   draw        — 学生抽奖（服务端加密随机；必须已达标且未抽过）
 //   teacherList — 教师拉全部抽奖记录（含姓名/学号/对奖码/是否已兑）
 //   redeem      — 教师对奖（标记已盖章）
+//   redeemBatch — 教师批量对奖（单事务、重复请求幂等）
+//   voidBatch   — 教师批量失效（跳过已对奖记录）
 //   configGet   — 教师读概率配置
 //   configSet   — 教师改概率配置
 //
@@ -266,6 +268,22 @@ Deno.serve(async (req: Request) => {
         }
       }
       return json(200, { ok: true, draw: d, awarded: Number.isFinite(delta) && delta > 0 ? delta : 0 });
+    }
+
+    // ---- 教师：批量对奖 / 批量失效（逐条跳过已处理项，全部在数据库事务内完成）----
+    if (action === "redeemBatch" || action === "voidBatch") {
+      if (!teacherOk(body.teacher_token)) return json(401, { error: "unauthorized" });
+      if (!Array.isArray(body.draw_ids) || !body.draw_ids.length) return json(400, { error: "missing draw_ids" });
+      if (body.draw_ids.length > 500) return json(400, { error: "too many draw_ids" });
+      const drawIds = body.draw_ids.map(Number);
+      if (!drawIds.every((id) => Number.isSafeInteger(id) && id > 0)) return json(400, { error: "invalid draw_ids" });
+      const uniqueIds = [...new Set(drawIds)];
+      const rpc = action === "redeemBatch" ? "redeem_stamp_draws" : "void_stamp_draws";
+      const { data, error } = await supabase.rpc(rpc, { p_draw_ids: uniqueIds });
+      if (error) return json(500, { error: error.message });
+      const result = data as { ok?: boolean; error?: string } | null;
+      if (!result?.ok) return json(400, { error: result?.error || "batch action failed" });
+      return json(200, result);
     }
 
     // ---- 教师：失效（违规/迟交，作废此条，不给章）----

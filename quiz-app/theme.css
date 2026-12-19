@@ -824,16 +824,34 @@ button.ghost2:hover { color: var(--accent-deep); }
 }
 .extra-card:hover .cta { background: var(--card-accent-deep); }
 .extra-card.chemigo {
-  --card-accent: #6246A7;
-  --card-accent-deep: #442D7C;
-  --card-soft: #F0EAF9;
-  --card-border: #C9B8E8;
+  --card-accent: #5B3B9F;
+  --card-accent-deep: #412872;
+  --card-soft: #E9DDFB;
+  --card-border: #C9B5E9;
+  margin-top: 28px;
+  padding: 24px;
+  gap: 18px;
+  border-color: var(--card-border);
+  background: linear-gradient(115deg, #F3EAFF, #FAF7FF);
 }
+.extra-card.chemigo .icon {
+  flex-basis: 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+}
+.extra-card.chemigo .icon svg { width: 26px; height: 26px; }
+.extra-card.chemigo h3 { font-size: clamp(18px, 2.4vw, 23px); color: #2C1B54; }
+.extra-card.chemigo p { color: #503E70; font-size: 15px; line-height: 1.5; }
+.extra-card.chemigo .cta { padding: 12px 20px; }
 
 @media (max-width: 640px) {
   .extra-card { flex-wrap: wrap; padding: 16px 18px; }
   .extra-card .body { flex: 1 1 100%; order: 2; }
   .extra-card .cta { order: 3; margin-left: auto; }
+  .extra-card.chemigo { padding: 18px; gap: 12px; }
+  .extra-card.chemigo .body { flex: 1 1 155px; }
+  .extra-card.chemigo .cta { flex: 1 0 100%; text-align: center; }
 }
 
 /* --------------------------------------------------------------------------

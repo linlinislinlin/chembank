@@ -89,13 +89,13 @@
     student.innerHTML = `<div class="stamp-header"><span class="stamp-emblem" aria-hidden="true">★</span><div><h2>Stamp Challenge</h2><p>Practise chemistry. Earn a stamp.</p></div></div>
       <button hidden>Join Challenge <span aria-hidden="true">→</span></button>
       <p class="stamp-status" role="status">Loading challenge…</p>
-      <p class="stamp-rules">One level earns back your entry stamp. Score at least 50% on two different levels for one bonus stamp per day. Keep practising as much as you like.</p>`;
+      <p class="stamp-rules">Earn up to two stamps each day: finish one level to earn back your entry stamp, then score at least 50% on a second level for a daily bonus. Your teacher adds earned stamps to your Stamp Card. Keep practising as much as you like.</p>`;
     const button = student.querySelector('button');
     const message = student.querySelector('.stamp-status');
     const render = result => {
       button.hidden = !result.active || result.joined;
       message.textContent = !result.active ? 'The challenge is closed.' : !result.joined ? 'Join to take part today.' :
-        result.change === 1 ? 'Daily stamp earned. Keep practising if you like!' : result.count + ' levels completed today';
+        result.change === 1 ? 'Daily stamps earned — your teacher will add them.' : result.count + ' levels completed today';
     };
     status('status').then(render).catch(error => {message.textContent = error.message;});
     button.onclick = async () => {
@@ -138,24 +138,60 @@
     const list = document.getElementById('challenge-report');
     if (!list) return;
     clearInterval(teacherTimer);
+    let busy = false;
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const rewardLabel = { 'entry-back': '完成 1 关 · 赚回报名章', 'daily-bonus': '两关达标 · 每日奖励' };
+    const statusLabel = { pending: '待加章', approved: '已加章', voided: '已作废' };
+    const when = value => value ? new Date(value).toLocaleString('zh-CN', {hour12:false, month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+    async function decide(reward, action) {
+      if (busy) return;
+      const approving = action === 'approve';
+      const prompt = approving
+        ? `给 ${reward.name} 加 ${reward.delta} 枚印章？\n${rewardLabel[reward.kind] || reward.kind} · ${reward.day}`
+        : `作废 ${reward.name} 的这条奖励？作废后不会加章。`;
+      if (!confirm(prompt)) return;
+      busy = true;
+      try {
+        const result = await request({action, teacher_token: token, reward_id: reward.id});
+        if (approving) alert(result.already ? '这条奖励已经加过章了。' : `已给 ${reward.name} 加了 ${result.delta || reward.delta} 枚章。`);
+        else alert(result.already ? '这条奖励已经作废。' : `已作废 ${reward.name} 的这条奖励。`);
+        await refresh();
+      } catch (error) {
+        alert(error.message || '操作失败，请重试。');
+        await refresh();
+      } finally { busy = false; }
+    }
     async function refresh() {
       try {
-        const {reports} = await request({action:'report',teacher_token:token});
-        const fragment = document.createDocumentFragment();
-        for (const day of new Set(reports.map(row => row.day))) {
-          const heading = document.createElement('h3');
-          heading.textContent = day;
-          fragment.append(heading);
-          for (const [change,label] of [[1,'加 1 枚'],[-1,'扣 1 枚'],[0,'不变']]) {
-            const row = document.createElement('p');
-            const students = reports.filter(r => r.day === day && r.change === change);
-            row.textContent = label + '：' + (students.map(r => r.name + '（' + r.count + ' 关，达标 ' + r.qualified + ' 关）').join('、') || '无');
-            fragment.append(row);
-          }
+        const {rewards = []} = await request({action:'report',teacher_token:token});
+        rewards.sort((a,b) => Number(b.status === 'pending') - Number(a.status === 'pending') || b.id - a.id);
+        const pending = rewards.filter(reward => reward.status === 'pending').length;
+        if (!rewards.length) {
+          list.innerHTML = '<div class="empty">还没有打卡奖励。学生完成挑战后会自动出现在这里。</div>';
+          return;
         }
-        list.replaceChildren(fragment);
-        if (!reports.length) list.textContent = '暂无已结算的打卡记录。';
-      } catch (error) { list.textContent = '无法加载打卡结果：' + error.message; }
+        const rows = rewards.map(reward => {
+          const badge = reward.status === 'approved' ? 'redeemed' : reward.status === 'voided' ? 'voided' : 'pending';
+          const action = reward.status === 'pending'
+            ? `<button class="btn ok" type="button" data-approve="${reward.id}">加章 +${reward.delta}</button> <button class="btn warn" type="button" data-void="${reward.id}">作废</button>`
+            : `<span class="muted">${when(reward.approved_at || reward.voided_at)}</span>`;
+          return `<tr>
+            <td><strong>${esc(reward.name)}</strong><div class="muted">${esc(reward.student_no)}${reward.class_name ? ' · ' + esc(reward.class_name) : ''}</div></td>
+            <td>${esc(reward.day)}</td>
+            <td>${esc(rewardLabel[reward.kind] || reward.kind)}<div class="muted">+${reward.delta} 枚</div></td>
+            <td><span class="badge ${badge}">${esc(statusLabel[reward.status] || reward.status)}</span></td>
+            <td>${action}</td>
+          </tr>`;
+        }).join('');
+        list.innerHTML = `<p class="muted" style="margin:0 0 10px">${pending} 项待加章 · 点击「加章」后才会写入学生的 Stamp Card。</p>
+          <div style="overflow-x:auto"><table><thead><tr><th>学生</th><th>日期</th><th>奖励</th><th>状态</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        list.querySelectorAll('button[data-approve]').forEach(button => {
+          button.onclick = () => decide(rewards.find(reward => reward.id === Number(button.dataset.approve)), 'approve');
+        });
+        list.querySelectorAll('button[data-void]').forEach(button => {
+          button.onclick = () => decide(rewards.find(reward => reward.id === Number(button.dataset.void)), 'void');
+        });
+      } catch (error) { list.textContent = '无法加载打卡奖励：' + error.message; }
     }
     refresh();
     teacherTimer = setInterval(refresh, 30000);

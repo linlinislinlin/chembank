@@ -35,16 +35,39 @@ Deno.serve(async req => {
   const now = Date.now();
   const day = localDay(now);
   try {
+    // ---- 教师：待发放与已处理的打卡奖励 ----
     if (input.action === "report") {
       if (!teacher(input.teacher_token)) return reply(401,{error:"Teacher sign-in required."});
-      const {data, error} = await db.from("chemistry_challenge_days")
-        .select("day,students!inner(name),chemistry_challenge_levels(qualified)").order("day",{ascending:false})
-        .lte("day",localDay(end)).limit(1000);
+      const {data, error} = await db.from("chemistry_challenge_rewards")
+        .select("id,day,kind,delta,status,created_at,approved_at,voided_at,students!inner(name,student_no,class_name)")
+        .order("id",{ascending:false}).limit(500);
       if (error) throw error;
-      const reports = (data || []).filter(row => row.day < day || (row.day === localDay(end) && now >= end))
-        .map(row => ({day:row.day,name:(row.students as unknown as {name:string}).name,...tally(row.chemistry_challenge_levels)}));
-      return reply(200,{reports});
+      const rewards = (data || []).map(row => {
+        const student = row.students as unknown as {name:string;student_no:string;class_name:string|null};
+        return {id:Number(row.id),day:row.day,kind:row.kind,delta:Number(row.delta),status:row.status,
+          created_at:row.created_at,approved_at:row.approved_at,voided_at:row.voided_at,
+          name:student.name,student_no:student.student_no,class_name:student.class_name || ""};
+      });
+      return reply(200,{rewards});
     }
+
+    // ---- 教师：确认加章 / 作废。真正入账由数据库函数原子完成。 ----
+    if (input.action === "approve" || input.action === "void") {
+      if (!teacher(input.teacher_token)) return reply(401,{error:"Teacher sign-in required."});
+      const rewardId = Number(input.reward_id);
+      if (!Number.isSafeInteger(rewardId) || rewardId <= 0) return reply(400,{error:"Invalid reward."});
+      const rpc = input.action === "approve" ? "approve_chemistry_challenge_reward" : "void_chemistry_challenge_reward";
+      const {data, error} = await db.rpc(rpc,{p_reward_id:rewardId});
+      if (error) throw error;
+      const result = data as {ok?:boolean;status?:string;already?:boolean;delta?:number;ledger_id?:number};
+      if (result.status === "missing") return reply(404,{error:"Reward not found."});
+      if (!result.ok && result.status === "voided") return reply(409,{error:"This reward was voided."});
+      if (!result.ok && result.status === "approved") {
+        return reply(409,{error:"Already awarded — undo it from the stamp ledger first."});
+      }
+      return reply(200,result);
+    }
+
     if (input.action !== "status" && input.action !== "join") return reply(400,{error:"Unknown action."});
     const student = await attachStudent(db,input);
     if (student?.course !== "as") return reply(401,{error:"Sign in to AS Chemistry first."});

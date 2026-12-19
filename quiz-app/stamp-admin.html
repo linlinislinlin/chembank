@@ -92,7 +92,7 @@
       <p class="muted" style="font-size:12px;margin:12px 0 0">四档概率加起来应为 100%（不是 100% 时系统按比例自动缩放）。学生永远看不到这些数字。</p>
     </div>
 
-    <div class="card"><h2>Chemingo 打卡结算</h2><p>请根据名单手动加扣印章。</p><div id="challenge-report" role="status"></div></div>
+    <div class="card"><h2>Chemingo 打卡奖励</h2><p>学生达标后会自动提交到这里。点击「加章」才写入印章账本；无效记录可作废。</p><div id="challenge-report" role="status"></div></div>
 
     <div class="card">
       <h2>中奖记录</h2>
@@ -115,7 +115,7 @@
 
 <script src="config.js?v=course-release"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
-<script src="stamp-challenge.js?v=1"></script>
+<script src="stamp-challenge.js?v=2"></script>
 <script>
   let __token = null;
   const $ = (id) => document.getElementById(id);

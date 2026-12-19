@@ -756,9 +756,35 @@ function normalise(value) {
     .split(/(?<!\^)\+(?=\s*[A-Z[(])/)
     .map(product => product.replace(/[\s^]/g, '')).sort().join(' + ');
 }
+const gasNames = new Set([
+  'hydrogen', 'oxygen', 'chlorine', 'ammonia', 'hydrogen chloride',
+  'carbon dioxide', 'nitrogen monoxide', 'nitrogen dioxide',
+  'sulfur dioxide', 'sulfur trioxide'
+]);
+const nameAliases = new Map([
+  ['ammonium', 'ammonium ion'],
+  ['nitric oxide', 'nitrogen monoxide'],
+  ['nitrogen(ii) oxide', 'nitrogen monoxide'],
+  ['nitrogen(iv) oxide', 'nitrogen dioxide'],
+  ['sulfur(iv) oxide', 'sulfur dioxide'],
+  ['sulfur(vi) oxide', 'sulfur trioxide'],
+  ['liquid water', 'water'],
+  ['water(l)', 'water'],
+  ['aqueous calcium hydroxide', 'calcium hydroxide'],
+  ['calcium hydroxide solution', 'calcium hydroxide'],
+  ['aqueous sodium hydroxide', 'sodium hydroxide'],
+  ['sodium hydroxide solution', 'sodium hydroxide']
+]);
 function normaliseNames(value) {
   return value.trim().toLowerCase().replace(/[.!?]+$/g, '').split(/\s*(?:,|\+|\band\b)\s*/)
-    .map(name => name.trim().replace(/^(?:an?|the)\s+/, '').replace(/\s+/g, ' '))
+    .map(part => {
+      const name = part.trim().replace(/^(?:an?|the)\s+/, '').replace(/\s+/g, ' ')
+        .replace(/\bsulphur/g, 'sulfur').replace(/\baluminum\b/g, 'aluminium')
+        .replace(/\s*\(\s*(g|l|ii|iv|vi)\s*\)/g, '($1)');
+      const withoutGasLabel = name.replace(/(?: gas|\(g\))$/, '');
+      const standard = nameAliases.get(withoutGasLabel) ?? withoutGasLabel;
+      return gasNames.has(standard) ? standard : nameAliases.get(name) ?? name;
+    })
     .filter(Boolean).sort().join(' | ');
 }
 function grade(question, input) {

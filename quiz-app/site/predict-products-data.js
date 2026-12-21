@@ -765,7 +765,7 @@ function normalise(value) {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, charge =>
       '^' + [...charge].map(symbol => '0123456789+-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(symbol)]).join(''))
     .replace(/−/g, '-').replace(/\(aq\)/g, '')
-    .split(/[,;]|(?<!\^)\+(?=\s*\d*\s*[A-Z[(])/)
+    .split(/[,;]|\b[aA][nN][dD]\b|(?<!\^)\+(?=\s*\d*\s*[A-Z[(])/)
     .map(product => product.replace(/\s/g, '')
       .replace(/^((?:\d*[A-Z][a-z]?)|.*\])(\d+)\^?([+-])$/, '$1^$2$3')
       .replace(/\^1?([+-])$/, '$1')

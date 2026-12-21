@@ -106,7 +106,7 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 <div id="spelling-help">Type the names in English. Separate multiple names with a comma or “and”.</div>
 </div>
 <div id="formula-input" hidden>
-<label for="answer">Product formulae</label>
+<label id="formula-label" for="answer">Product formulae</label>
 <input id="answer" autocomplete="off" spellcheck="false" aria-describedby="instructions">
 <div id="instructions">Use Add product between products. Leave out coefficients and state symbols. Use the charge keys for ions.</div>
 </div>
@@ -137,7 +137,7 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 </div>
 </section>
 </main>
-<script src="predict-products-data.js?v=insoluble-answers"></script>
+<script src="predict-products-data.js?v=ion-charges"></script>
 <script src="chemingo-level-map.js"></script>
 <script src="config.js?v=periodicity-game"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
@@ -337,6 +337,10 @@ function show() {
   choicePanel.hidden = !options.length;
   spellingPanel.hidden = !question?.spelling;
   formulaPanel.hidden = finished || options.length > 0 || Boolean(question.spelling);
+  document.querySelector('#formula-label').textContent = question?.ionAnswer ? 'Ions and charges' : 'Product formulae';
+  document.querySelector('#instructions').textContent = question?.ionAnswer
+    ? 'Type charges with ordinary digits and signs, or use the charge keys. Separate ions with a comma or Add product.'
+    : 'Use Add product between products. Leave out coefficients and state symbols. Use the charge keys for ions.';
   formulaKeyboard.hidden = formulaPanel.hidden;
   check.hidden = formulaPanel.hidden && spellingPanel.hidden;
   check.disabled = false;
@@ -365,7 +369,8 @@ function show() {
   document.querySelector('#reaction').textContent = finished ? `${score} / ${questions.length} correct` : question.prompt;
   document.querySelector('#condition').textContent = finished ? ''
     : level === 0 ? (question.spelling ? 'Part 2 · Type the answer in English.' : 'Part 1 · Choose the best answer.')
-    : options.length ? 'Choose the best answer.' : question.spelling ? 'Type the answer in English.' : 'Predict the products.';
+    : options.length ? 'Choose the best answer.' : question.spelling ? 'Type the answer in English.'
+    : question.ionAnswer ? 'Write each ion with its charge.' : 'Predict the products.';
   feedback.textContent = '';
   delete feedback.dataset.result;
 }
@@ -488,7 +493,7 @@ for (const toggle of [transition, seriesToggle]) {
 updateTable();
 silver.addEventListener('pointerdown', event => event.preventDefault());
 silver.onclick = () => insert('Ag');
-for (const key of ['0','1','2','3','4','5','6','7','8','9','(',')','[',']','M','⁺','⁻','Add product','No reaction','⌫','Clear']) {
+for (const key of ['0','1','2','3','4','5','6','7','8','9','(',')','[',']','M','⁺','⁻','²⁺','²⁻','³⁺','Add product','No reaction','⌫','Clear']) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = key;

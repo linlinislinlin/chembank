@@ -203,20 +203,26 @@ globalThis.ChemingoProducts = {
         "correct": "H₂SO₄"
       },
       {
-        "prompt": "NaCl dissolves in water. Give the initial aqueous ions, including the hydrated aluminium ion where relevant.",
-        "correct": "Na⁺ + Cl⁻"
+        "prompt": "Which two ions are present when sodium chloride (NaCl) dissolves in water? Include both charges.",
+        "correct": "Na⁺ + Cl⁻",
+        "ionAnswer": true
       },
       {
-        "prompt": "MgCl₂ dissolves in water. Give the initial aqueous ions, including the hydrated aluminium ion where relevant.",
-        "correct": "Mg²⁺ + Cl⁻"
+        "prompt": "Which two ions are present when magnesium chloride (MgCl₂) dissolves in water? Include both charges.",
+        "correct": "Mg²⁺ + Cl⁻",
+        "accepts": ["Mg²⁺ + 2Cl⁻"],
+        "ionAnswer": true
       },
       {
-        "prompt": "AlCl₃ dissolves in water. Give the initial aqueous ions, including the hydrated aluminium ion where relevant.",
-        "correct": "[Al(H₂O)₆]³⁺ + Cl⁻"
+        "prompt": "Aluminium chloride (AlCl₃) dissolves in water. Write the hydrated aluminium ion and the chloride ion, before any hydrolysis.",
+        "correct": "[Al(H₂O)₆]³⁺ + Cl⁻",
+        "accepts": ["[Al(H₂O)₆]³⁺ + 3Cl⁻"],
+        "ionAnswer": true
       },
       {
-        "prompt": "[Al(H₂O)₆]³⁺ (first hydrolysis step, using H⁺ convention)",
-        "correct": "[Al(H₂O)₅(OH)]²⁺ + H⁺"
+        "prompt": "The hydrated aluminium ion [Al(H₂O)₆]³⁺ loses one proton. Write the new complex ion and the proton.",
+        "correct": "[Al(H₂O)₅(OH)]²⁺ + H⁺",
+        "ionAnswer": true
       },
       {
         "prompt": "SiCl₄ + H₂O (complete hydrolysis)",
@@ -756,11 +762,15 @@ levels.forEach((entry, position) => Object.assign(entry, {id: levelIds[position]
 function normalise(value) {
   if (/^(?:none|no reaction|no visible change)$/i.test(value.trim())) return 'none';
   return value.trim()
-    .replace(/[₀-₉]/g, digit => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(digit)))
-    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, digit => String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(digit)))
-    .replace(/[−⁻]/g, '-').replace(/⁺/g, '^+')
-    .split(/(?<!\^)\+(?=\s*[A-Z[(])/)
-    .map(product => product.replace(/[\s^]/g, '')).sort().join(' + ');
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, charge =>
+      '^' + [...charge].map(symbol => '0123456789+-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(symbol)]).join(''))
+    .replace(/−/g, '-').replace(/\(aq\)/g, '')
+    .split(/[,;]|(?<!\^)\+(?=\s*\d*\s*[A-Z[(])/)
+    .map(product => product.replace(/\s/g, '')
+      .replace(/^((?:\d*[A-Z][a-z]?)|.*\])(\d+)\^?([+-])$/, '$1^$2$3')
+      .replace(/\^1?([+-])$/, '$1')
+      .replace(/[₀-₉]/g, digit => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(digit))))
+    .sort().join(' + ');
 }
 const gasNames = new Set([
   'hydrogen', 'oxygen', 'chlorine', 'ammonia', 'hydrogen chloride',

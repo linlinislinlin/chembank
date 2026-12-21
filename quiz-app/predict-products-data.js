@@ -182,11 +182,13 @@ globalThis.ChemingoProducts = {
       },
       {
         "prompt": "Al₂O₃ + H₂O (room temperature)",
-        "correct": "No reaction"
+        "correct": "No reaction",
+        "acceptsText": ["insoluble", "insoluble in water", "does not dissolve", "does not dissolve in water"]
       },
       {
         "prompt": "SiO₂ + H₂O (room temperature)",
-        "correct": "No reaction"
+        "correct": "No reaction",
+        "acceptsText": ["insoluble", "insoluble in water", "does not dissolve", "does not dissolve in water"]
       },
       {
         "prompt": "P₄O₁₀ + H₂O (room temperature)",
@@ -533,11 +535,13 @@ globalThis.ChemingoProducts = {
       },
       {
         "prompt": "AgBr + dilute NH₃",
-        "correct": "No visible change"
+        "correct": "No visible change",
+        "acceptsText": ["insoluble", "insoluble in dilute ammonia", "does not dissolve", "precipitate remains"]
       },
       {
         "prompt": "AgI + concentrated NH₃",
-        "correct": "No visible change"
+        "correct": "No visible change",
+        "acceptsText": ["insoluble", "insoluble in concentrated ammonia", "does not dissolve", "precipitate remains"]
       },
       {
         "prompt": "Cl₂ + H₂O",
@@ -792,6 +796,8 @@ function normaliseNames(value) {
 function grade(question, input) {
   if (question.choices || question.bank) return input === question.correct;
   if (question.spelling) return normaliseNames(input) === normaliseNames(question.correct);
+  const explanation = input.trim().toLowerCase().replace(/[.!?]+$/, '').replace(/\s+/g, ' ');
+  if (question.acceptsText?.includes(explanation)) return true;
   const variants = question.correct.replace(/ \(also accept (.+)\)$/, ' / $1').split(' / ')
     .concat(question.accepts ?? []);
   return variants.some(value => normalise(input) === normalise(value));

@@ -645,6 +645,8 @@ def main() -> int:
                         INDEX_SRC.parent / "chemical-formula.html",
                         INDEX_SRC.parent / "chemical-formula-map.html",
                         INDEX_SRC.parent / "chemigo.html",
+                        INDEX_SRC.parent / "stoichiometry.html",
+                        INDEX_SRC.parent / "stoichiometry-data.js",
                         INDEX_SRC.parent / "stamp-challenge.js",
                         INDEX_SRC.parent / "predict-products.html",
                         INDEX_SRC.parent / "predict-products-data.js",

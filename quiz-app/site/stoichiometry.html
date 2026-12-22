@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en" data-unit-theme="stoichiometry">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f6fb">
+<title>Stoichiometry · Chemingo</title>
+<link rel="stylesheet" href="chemingo-level-map.css">
+<style>
+:root{--route-active:#315dbc;--route-highlight:#5b82ce;--route-deep:#234288;--route-soft:#e8effe;--route-border:#b7c8eb;--route-muted:#435675}
+
+*{box-sizing:border-box}
+body{background:#f3f6fb;color:#192944;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:940px;margin:auto;padding:24px 16px}
+a{color:#315dbc}
+section,details{background:white;border:1px solid #dbe4f1;border-radius:16px;padding:20px;margin:16px 0}
+summary{cursor:pointer;font-weight:700}
+label{display:block;font-weight:700}
+button,select,input{font:inherit;border:1px solid #aebed4;border-radius:8px;padding:8px;background:white;color:inherit}
+button{min-height:44px;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+input{width:100%;margin:6px 0;font-size:1.2rem}
+.primary{background:var(--route-active);border-color:var(--route-active);color:white;font-weight:700}
+.chapter-nav{margin:0 0 6px}
+.chapter-nav a{font-weight:700;text-decoration:none}
+.map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.map-heading h1{margin:0;font-size:clamp(1.5rem,5vw,1.9rem);line-height:1.1}
+.map-heading .unit{margin:0;font-size:.85rem;font-weight:700;color:var(--route-muted)}
+.map-heading .subtitle{margin:4px 0 0;color:var(--route-muted)}
+.map-heading p:last-child{font-weight:700;color:var(--route-muted)}
+.toolkit{margin:16px 0 0}
+.toolkit ul{margin:6px 0 0;padding-inline-start:20px}
+.toolkit li{margin:3px 0}
+.board{border:1px solid #dbe4f1;border-radius:16px;padding:16px;background:#f8faff}
+.board h2{margin:0;font-size:1.1rem}
+.board ol{padding-inline-start:22px}
+.board li{margin:7px 0}
+.board li[aria-current="true"]{font-weight:700;color:var(--route-deep)}
+#own-rank{margin:6px 0;font-weight:700;color:var(--route-muted)}
+#board-status,#ranked-error{color:#863e16}
+.session-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.session-bar time{font-variant-numeric:tabular-nums;font-weight:700}
+#level-title{margin:0 0 8px;font-size:1.1rem}
+#progress{color:var(--route-active);font-weight:700;margin-bottom:10px}
+progress{width:100%;height:12px;accent-color:var(--route-active);margin-bottom:14px}
+#problem{margin:4px 0 12px}
+#task{font-weight:700}
+#equation{font-weight:600;overflow-wrap:anywhere}
+#relative-masses{color:var(--route-muted)}
+#prompt{font-weight:700;margin-top:6px}
+#options{display:grid;gap:8px;margin:12px 0}
+#options button{text-align:left}
+#options .correct{background:#e7f6ed;border-color:#438658;color:#165c36}
+#options .incorrect{background:#fff1e9;border-color:#b56a73;color:#863e16}
+.entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.entry input{flex:1;min-width:8rem}
+.entry span{font-weight:700;color:var(--route-muted)}
+.answer-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#feedback{min-height:1.5em}
+#feedback[data-result]{border:1px solid;border-radius:8px;padding:9px 12px;font-weight:650}
+#feedback[data-result="correct"]{background:#e7f6ed;border-color:#438658;color:#165c36}
+#feedback[data-result="incorrect"]{background:#fff1e9;border-color:#b56a73;color:#863e16}
+#next:not(:disabled),#continue{background:var(--route-active);border-color:var(--route-active);color:white;font-weight:700}
+#calculator{background:#f1f5fc;padding:14px;border:1px solid #dbe4f1;border-radius:12px;margin:10px 0}
+#display{display:block;min-height:3rem;padding:10px 12px;border-radius:8px;background:white;text-align:right;overflow-wrap:anywhere;font:600 1.2rem/1.4 ui-monospace,monospace}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.keys button{min-width:0;padding:10px;font-weight:700}
+.keys [data-key="operator"]{background:#e6edfd}
+.keys [data-key="action"]{grid-column:span 2}
+.keys [data-equals]{background:var(--route-active);color:white;border-color:var(--route-active)}
+#use-result{width:100%}
+.answer-actions .secondary{background:var(--route-soft);border-color:var(--route-border);color:var(--route-deep);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:450px){main{padding-inline:10px}section{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav class="chapter-nav" aria-label="Chemingo"><a href="chemigo.html">← Chemingo</a></nav>
+
+<section id="overview">
+  <header class="map-heading">
+    <div>
+      <p class="unit">Chemingo</p>
+      <h1>Stoichiometry</h1>
+      <p class="subtitle">Mass, moles &amp; reacting quantities</p>
+    </div>
+    <p id="map-progress" role="status"></p>
+  </header>
+  <details class="toolkit">
+    <summary>Formula toolkit</summary>
+    <ul>
+      <li>moles n = mass m ÷ molar mass M</li>
+      <li>gas volume V = n × 24.0 dm³ at room conditions</li>
+      <li>concentration c = n ÷ V</li>
+      <li>percentage yield = actual ÷ theoretical × 100</li>
+      <li>1 dm³ = 1000 cm³</li>
+    </ul>
+  </details>
+  <div class="map-layout">
+    <div id="route" class="route">
+      <canvas id="route-line" aria-hidden="true"></canvas>
+      <div id="map" aria-label="Stoichiometry levels"></div>
+    </div>
+    <aside class="board" aria-labelledby="board-title">
+      <h2 id="board-title">Stoichiometry Masters</h2>
+      <p id="board-status" role="status"></p>
+      <form id="ranking-profile" hidden>
+        <label for="ranking-name">Nickname</label>
+        <input id="ranking-name" maxlength="24" required autocomplete="off">
+        <button type="submit" class="primary">Use nickname</button>
+      </form>
+      <ol id="rankings"></ol>
+      <p id="own-rank" role="status"></p>
+      <details>
+        <summary>Ranking rules</summary>
+        <p>Steps answered first, then accuracy, then time. Each completed level uses your best attempt.</p>
+      </details>
+    </aside>
+  </div>
+</section>
+
+<section id="session" hidden>
+  <div class="session-bar">
+    <button id="map-back" type="button">← Back to map</button>
+    <time id="timer" aria-label="Time spent">0:00</time>
+  </div>
+  <h2 id="level-title" tabindex="-1"></h2>
+  <div id="progress" role="status"></div>
+  <progress id="meter" aria-label="Level progress"></progress>
+  <div id="problem">
+    <p id="task"></p>
+    <p id="equation"></p>
+    <p id="relative-masses"></p>
+    <p id="prompt"></p>
+  </div>
+  <p id="ranked-error" role="status"></p>
+  <form id="quiz">
+    <div id="options" role="group" aria-label="Answer choices"></div>
+    <div id="entry" class="entry">
+      <input id="number" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="prompt unit">
+      <span id="unit"></span>
+      <button id="calculator-toggle" type="button" aria-expanded="false" aria-controls="calculator">Calculator</button>
+    </div>
+    <div class="answer-actions">
+      <button id="check" class="primary" type="submit">Check</button>
+      <button id="next" type="button" disabled>Next step →</button>
+    </div>
+  </form>
+  <p id="feedback" role="status"></p>
+  <div id="calculator" hidden>
+    <output id="display" aria-live="polite">0</output>
+    <div id="keys" class="keys"></div>
+    <button type="button" id="use-result">Use result</button>
+  </div>
+  <div id="level-result" hidden>
+    <p id="result-detail" role="status"></p>
+    <div class="answer-actions">
+      <button id="continue" type="button" hidden>Next level →</button>
+      <button id="replay" type="button" class="secondary">Play again</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="stoichiometry-data.js"></script>
+<script src="chemingo-level-map.js"></script>
+<script src="config.js?v=stoichiometry-game"></script>
+<script src="supabase-client.js?v=student-number-login"></script>
+<script>
+'use strict';
+(() => {
+const { levels, grade, restoreProgress } = window.ChemingoStoichiometry;
+const overview = document.querySelector('#overview');
+const session = document.querySelector('#session');
+const resultPanel = document.querySelector('#level-result');
+const timer = document.querySelector('#timer');
+const mapProgress = document.querySelector('#map-progress');
+const mapBack = document.querySelector('#map-back');
+const levelTitle = document.querySelector('#level-title');
+const meter = document.querySelector('#meter');
+const progressLabel = document.querySelector('#progress');
+const taskEl = document.querySelector('#task');
+const equationEl = document.querySelector('#equation');
+const relativeMassesEl = document.querySelector('#relative-masses');
+const promptEl = document.querySelector('#prompt');
+const optionsEl = document.querySelector('#options');
+const entryEl = document.querySelector('#entry');
+const numberEl = document.querySelector('#number');
+const unitEl = document.querySelector('#unit');
+const calcToggle = document.querySelector('#calculator-toggle');
+const calcPanel = document.querySelector('#calculator');
+const displayEl = document.querySelector('#display');
+const keysEl = document.querySelector('#keys');
+const useResult = document.querySelector('#use-result');
+const form = document.querySelector('#quiz');
+const checkBtn = document.querySelector('#check');
+const nextBtn = document.querySelector('#next');
+const feedback = document.querySelector('#feedback');
+const continueBtn = document.querySelector('#continue');
+const replayBtn = document.querySelector('#replay');
+const boardStatus = document.querySelector('#board-status');
+const rankedError = document.querySelector('#ranked-error');
+const profileForm = document.querySelector('#ranking-profile');
+const nickname = document.querySelector('#ranking-name');
+
+const progressKey = 'chemingo-stoichiometry-v1';
+let saved = restoreProgress({records: {}, runs: {}});
+try {
+  const stored = JSON.parse(localStorage.getItem(progressKey));
+  if (stored?.records && stored?.runs) saved = restoreProgress(stored);
+} catch {}
+let ranked = false;
+let ranking = [];
+let ownRank = null;
+let requestPending = false;
+let level = -1;
+let questions = [];
+let index = 0;
+let score = 0;
+let retry = [];
+let elapsed = 0;
+let began = 0;
+let clock;
+let selected = '';
+let expression = '';
+let justCalculated = false;
+let finished = false;
+
+function persist() {
+  if (ranked) return;
+  try { localStorage.setItem(progressKey, JSON.stringify(saved)); } catch {}
+}
+
+async function rankRequest(payload) {
+  if (requestPending) return null;
+  requestPending = true;
+  rankedError.textContent = '';
+  try {
+    const response = await fetch(window.SUPABASE_CONFIG.url + '/functions/v1/stoichiometry-game', {
+      method: 'POST',
+      headers: {'content-type': 'text/plain'},
+      body: JSON.stringify(window.ChemBankSession.withStudent({...payload, levelVersion: 1}))
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.profile) throw new Error(result.error || 'Class rankings are temporarily unavailable.');
+    return result;
+  } catch (error) {
+    (session.hidden ? boardStatus : rankedError).textContent = error.message;
+    return null;
+  } finally {
+    requestPending = false;
+  }
+}
+
+function useRankedState(result) {
+  saved = result.profile;
+  ranking = result.entries || [];
+  ownRank = result.rank;
+  nickname.value = saved.name;
+  boardStatus.textContent = '';
+}
+
+async function openRankings() {
+  if (location.protocol === 'file:') {
+    boardStatus.textContent = 'Local practice. Class rankings are available in the signed-in school game.';
+    return;
+  }
+  if (window.ChemBankSession?.student()?.track !== 'as') {
+    boardStatus.textContent = 'Sign in to AS Chemistry to join the class rankings.';
+    return;
+  }
+  boardStatus.textContent = 'Loading class rankings…';
+  const result = await rankRequest({action: 'state'});
+  if (!result) return;
+  ranked = true;
+  useRankedState(result);
+  renderMap();
+}
+
+profileForm.onsubmit = async event => {
+  event.preventDefault();
+  const result = await rankRequest({action: 'nickname', nickname: nickname.value});
+  if (result) {
+    useRankedState(result);
+    renderMap();
+  }
+};
+
+function formatTime(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+function secondsSpent() {
+  return elapsed + (began ? Math.floor((performance.now() - began) / 1000) : 0);
+}
+function stopClock() {
+  elapsed = secondsSpent();
+  began = 0;
+  clearInterval(clock);
+}
+function canPlay(position) {
+  const entry = levels[position];
+  if (!entry || (ranked && !saved.name)) return false;
+  return position === 0 || Boolean(saved.records[levels[position - 1].id]);
+}
+
+function renderMap(focus = false) {
+  session.hidden = true;
+  overview.hidden = false;
+  profileForm.hidden = !ranked;
+  const rankList = document.querySelector('#rankings');
+  rankList.replaceChildren();
+  for (const entry of ranking.slice(0, 5)) {
+    const item = document.createElement('li');
+    item.textContent = entry.name + ' · ' + Math.floor(entry.score * 100 / entry.total)
+      + '% · ' + formatTime(Math.floor(entry.elapsedMs / 1000));
+    if (entry.own) item.setAttribute('aria-current', 'true');
+    rankList.append(item);
+  }
+  document.querySelector('#own-rank').textContent = ownRank != null ? 'Your rank · #' + ownRank
+    : ranked && saved.name ? 'Answer a step to get ranked.' : '';
+  window.ChemingoLevelMap.render({
+    map: document.querySelector('#map'),
+    route: document.querySelector('#route'),
+    line: document.querySelector('#route-line'),
+    levels,
+    records: saved.records,
+    savedRuns: saved.runs,
+    canPlay,
+    onSelect: startLevel,
+    progress: mapProgress,
+    focusPosition: focus ? level : null,
+    statusFor: ({level: currentLevel, record, saved: run, unlocked}) => run && unlocked
+      ? 'Resume'
+      : record ? 'Complete · ' + currentLevel.problemCount + ' questions'
+      : currentLevel.problemCount + ' questions' + (unlocked ? '' : ' · Locked')
+  });
+}
+
+function closeCalculator() {
+  calcPanel.hidden = true;
+  calcToggle.setAttribute('aria-expanded', 'false');
+}
+
+function calculate(input) {
+  const parts = input.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[+−×÷]/gi);
+  if (!parts || parts.join('') !== input) return null;
+  let position = 0;
+  function readNumber() {
+    const negative = parts[position] === '−';
+    if (negative) position++;
+    return (negative ? -1 : 1) * Number(parts[position++]);
+  }
+  function readTerm() {
+    let result = readNumber();
+    while (parts[position] === '×' || parts[position] === '÷') {
+      const op = parts[position++];
+      const next = readNumber();
+      result = op === '×' ? result * next : result / next;
+    }
+    return result;
+  }
+  let result = readTerm();
+  while (parts[position] === '+' || parts[position] === '−') {
+    const op = parts[position++];
+    const next = readTerm();
+    result = op === '+' ? result + next : result - next;
+  }
+  return position === parts.length && Number.isFinite(result) ? Number(result.toPrecision(12)) : null;
+}
+function updateDisplay(message) {
+  displayEl.textContent = message ?? (expression || '0');
+}
+function calculatorResult(use) {
+  const result = calculate(expression);
+  if (result === null) {
+    updateDisplay('Check the calculation');
+    return;
+  }
+  expression = String(result).replace(/^-/, '−');
+  justCalculated = true;
+  updateDisplay();
+  if (use) {
+    numberEl.value = String(result);
+    closeCalculator();
+    checkBtn.focus({preventScroll: true});
+  }
+}
+calcToggle.onclick = () => {
+  const opening = calcPanel.hidden;
+  calcPanel.hidden = !opening;
+  calcToggle.setAttribute('aria-expanded', String(opening));
+};
+for (const key of ['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','⌫','+','Clear','=']) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = key;
+  if (['÷','×','−','+'].includes(key)) button.dataset.key = 'operator';
+  if (key === 'Clear' || key === '=') button.dataset.key = 'action';
+  if (key === '=') button.dataset.equals = '';
+  if (key === '⌫') button.setAttribute('aria-label', 'Delete last character');
+  button.onclick = () => {
+    if (key === '=') { calculatorResult(false); return; }
+    if (key === 'Clear') expression = '';
+    else if (key === '⌫') expression = expression.slice(0, -1);
+    else if (justCalculated && !['÷','×','−','+'].includes(key)) expression = key;
+    else if (expression.length < 60) expression += key;
+    justCalculated = false;
+    updateDisplay();
+  };
+  keysEl.append(button);
+}
+useResult.onclick = () => calculatorResult(true);
+
+function show() {
+  finished = index === questions.length;
+  const total = levels[level].questions.length;
+  const reviewing = !finished && index >= total;
+  const q = questions[index];
+  taskEl.textContent = q?.task || '';
+  equationEl.textContent = q?.equation || '';
+  equationEl.hidden = !q?.equation;
+  relativeMassesEl.textContent = q?.relativeMasses || '';
+  relativeMassesEl.hidden = !q?.relativeMasses;
+  promptEl.textContent = q?.prompt || '';
+  numberEl.value = '';
+  numberEl.disabled = false;
+  unitEl.textContent = q?.unit || '';
+  selected = '';
+  optionsEl.replaceChildren();
+  const options = q?.options || [];
+  optionsEl.hidden = !options.length;
+  entryEl.hidden = options.length > 0;
+  checkBtn.hidden = options.length > 0;
+  for (const option of options) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = option;
+    button.onclick = () => submitAnswer(option, button);
+    optionsEl.append(button);
+  }
+  meter.max = reviewing ? retry.length : total;
+  meter.value = reviewing ? index - total : Math.min(index, total);
+  progressLabel.textContent = finished
+    ? 'Level complete'
+    : reviewing ? 'Review missed steps · ' + (index - total + 1) + ' of ' + retry.length
+    : 'Question ' + q.problem + ' of ' + levels[level].problemCount + ' · Step ' + q.step + ' of ' + q.stepCount + ' · ' + q.title;
+  feedback.textContent = '';
+  delete feedback.dataset.result;
+  nextBtn.hidden = false;
+  nextBtn.disabled = true;
+  closeCalculator();
+  expression = '';
+  justCalculated = false;
+  updateDisplay();
+}
+
+function report(correct, q) {
+  if (!nextBtn.disabled) return;
+  const total = levels[level].questions.length;
+  if (index < total) {
+    if (correct) score++;
+    else retry.push(q);
+  }
+  feedback.textContent = correct ? '✓ Correct!' : '✕ Incorrect. The answer is ' + q.display + '.';
+  if (q.note) feedback.append(' ' + q.note);
+  feedback.dataset.result = correct ? 'correct' : 'incorrect';
+  for (const button of optionsEl.children) {
+    button.disabled = true;
+    button.classList.toggle('correct', button.textContent === q.answer);
+    button.classList.toggle('incorrect', button.textContent === selected && !correct);
+  }
+  nextBtn.disabled = false;
+  checkBtn.hidden = true;
+  numberEl.disabled = true;
+  if (index + 1 === total && retry.length) nextBtn.textContent = 'Review missed steps →';
+  else nextBtn.textContent = index + 1 === questions.length ? 'See results →' : 'Next step →';
+  nextBtn.focus({preventScroll: true});
+}
+
+async function submitAnswer(value, optionButton) {
+  if (finished || !nextBtn.disabled || requestPending) return;
+  const q = questions[index];
+  selected = value;
+  if (ranked) {
+    const levelId = levels[level].id;
+    const run = saved.runs[levelId];
+    if (!run) return;
+    const result = await rankRequest({action: 'answer', levelId, runId: run.id, index, answer: value});
+    if (!result?.feedback) return;
+    useRankedState(result);
+    elapsed = Math.floor(result.feedback.elapsed / 1000);
+    began = performance.now();
+    report(result.feedback.correct, q);
+    if (!saved.runs[levelId]) stopClock();
+    return;
+  }
+  report(grade(q, value), q);
+}
+
+function saveRun(nextIndex = index) {
+  if (ranked || session.hidden || finished) return;
+  const entry = levels[level];
+  saved.runs[entry.id] = {
+    index: nextIndex,
+    score,
+    seconds: secondsSpent(),
+    missed: retry.map(question => entry.questions.indexOf(question))
+  };
+  persist();
+}
+
+function start(list, run) {
+  clearInterval(clock);
+  questions = [...list];
+  index = run?.index ?? 0;
+  score = run?.score ?? 0;
+  retry = (run?.missed ?? []).map(position => list[position]).filter(Boolean);
+  if (index >= list.length) questions.push(...retry);
+  elapsed = run?.seconds ?? 0;
+  began = performance.now();
+  timer.textContent = formatTime(elapsed);
+  resultPanel.hidden = true;
+  form.hidden = false;
+  clock = setInterval(() => { timer.textContent = formatTime(secondsSpent()); }, 250);
+  show();
+  if (finished) finishLevel();
+}
+
+async function startLevel(position, replay = false) {
+  if (!canPlay(position) || requestPending) return;
+  const entry = levels[position];
+  if (ranked) {
+    const result = await rankRequest({action: 'start', levelId: entry.id, restart: replay, reviewMissed: true});
+    if (!result) return;
+    useRankedState(result);
+  }
+  level = position;
+  if (replay && !ranked) {
+    delete saved.runs[entry.id];
+    persist();
+  }
+  overview.hidden = true;
+  session.hidden = false;
+  levelTitle.textContent = 'Level ' + (level + 1) + ' of ' + levels.length + ' · ' + entry.title;
+  const run = saved.runs[entry.id];
+  start(entry.questions, ranked && run ? {...run, seconds: Math.floor(run.elapsed / 1000)} : run);
+  levelTitle.focus();
+}
+
+function finishLevel() {
+  stopClock();
+  timer.textContent = formatTime(elapsed);
+  const entry = levels[level];
+  const best = saved.records[entry.id];
+  if (!ranked) {
+    if (!best || (best.total != null && best.total !== entry.questions.length)
+      || score > best.score || (score === best.score && elapsed < best.seconds)) {
+      saved.records[entry.id] = {score, total: entry.questions.length, seconds: elapsed};
+    }
+    delete saved.runs[entry.id];
+    persist();
+  }
+  form.hidden = true;
+  resultPanel.hidden = false;
+  continueBtn.hidden = !canPlay(level + 1);
+  continueBtn.textContent = levels[level + 1] ? 'Next level · ' + levels[level + 1].title : '';
+  document.querySelector('#result-detail').textContent =
+    Math.round(score / entry.questions.length * 100) + '% first-pass accuracy · '
+    + formatTime(elapsed) + ' · ' + score * 10 + ' points'
+    + (retry.length ? ' · ' + retry.length + ' reviewed' : '');
+  (continueBtn.hidden ? mapBack : continueBtn).focus({preventScroll: true});
+}
+
+nextBtn.onclick = () => {
+  if (finished || nextBtn.disabled) return;
+  index++;
+  if (index === levels[level].questions.length && retry.length) questions.push(...retry);
+  show();
+  if (finished) {
+    finishLevel();
+    return;
+  }
+  if (optionsEl.hidden) numberEl.focus({preventScroll: true});
+};
+
+form.onsubmit = event => {
+  event.preventDefault();
+  if (finished || !nextBtn.disabled) return;
+  const value = numberEl.value;
+  if (value.trim()) void submitAnswer(value);
+};
+
+continueBtn.onclick = () => startLevel(level + 1);
+replayBtn.onclick = () => startLevel(level, true);
+mapBack.onclick = async () => {
+  if (requestPending) return;
+  saveRun(nextBtn.disabled ? index : index + 1);
+  stopClock();
+  renderMap(true);
+  if (ranked) {
+    const result = await rankRequest({action: 'state'});
+    if (result) {
+      useRankedState(result);
+      renderMap(true);
+    }
+  }
+};
+window.addEventListener('pagehide', () => saveRun(nextBtn.disabled ? index : index + 1));
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target !== numberEl && event.target !== document.body) return;
+  event.preventDefault();
+  if (!nextBtn.disabled && !nextBtn.hidden) nextBtn.click();
+  else if (!checkBtn.hidden && !checkBtn.disabled) form.requestSubmit(checkBtn);
+});
+
+renderMap();
+void openRankings();
+})();
+</script>
+</body>
+</html>

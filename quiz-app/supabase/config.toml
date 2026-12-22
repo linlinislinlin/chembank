@@ -65,3 +65,7 @@ verify_jwt = false
 
 [functions.chemistry-challenge]
 verify_jwt = false
+
+[functions.stoichiometry-game]
+enabled = true
+verify_jwt = false

@@ -144,7 +144,7 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 </div>
 </section>
 </main>
-<script src="predict-products-data.js?v=product-state-symbols"></script>
+<script src="predict-products-data.js?v=halogen-colours-ion-charges"></script>
 <script src="chemingo-level-map.js"></script>
 <script src="config.js?v=periodicity-game"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
@@ -234,7 +234,7 @@ async function rankRequest(payload) {
   try {
     const response = await fetch(window.SUPABASE_CONFIG.url + '/functions/v1/periodicity-game', {
       method: 'POST', headers: {'content-type': 'text/plain'},
-      body: JSON.stringify(window.ChemBankSession.withStudent({...payload, levelVersion: 2}))
+      body: JSON.stringify(window.ChemBankSession.withStudent({...payload, levelVersion: 3}))
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.profile) throw new Error(result.error || 'Class rankings are temporarily unavailable.');
@@ -311,7 +311,7 @@ function renderMap(focus = false) {
     levels, records: saved.records, savedRuns: saved.runs, canPlay, onSelect: startLevel,
     progress: document.querySelector('#unit-progress'), focusPosition: focus ? level : null,
     statusFor: ({record, saved: run, unlocked, count}) => run && unlocked ? (run.index >= count ? 'Resume review' : 'Resume · ' + run.index + '/' + count)
-      : record ? record.score + '/' + count + ' · ' + formatTime(record.seconds)
+      : record ? record.score + '/' + (record.total ?? count) + ' · ' + formatTime(record.seconds)
       : count + ' Q' + (unlocked ? '' : ' · Locked')
   });
 }
@@ -403,7 +403,7 @@ function show() {
   formulaPanel.hidden = finished || options.length > 0 || Boolean(question.spelling);
   document.querySelector('#formula-label').textContent = question?.ionAnswer ? 'Ions and charges' : 'Product formulae';
   document.querySelector('#instructions').textContent = question?.ionAnswer
-    ? 'Type charges with ordinary digits and signs, or use the charge keys. Separate ions with “and”, a comma, or Add product.'
+    ? 'Type charges with ordinary digits and signs, such as 2+ or 2−. Separate ions with “+”, “and”, a comma, or Add product.'
     : 'Separate products with “and”, a comma, or Add product. Leave out coefficients. State symbols are optional.';
   formulaKeyboard.hidden = formulaPanel.hidden;
   check.hidden = formulaPanel.hidden && spellingPanel.hidden;
@@ -501,8 +501,8 @@ function finishLevel() {
   const entry = levels[level];
   const best = saved.records[entry.id];
   if (!ranked) {
-    if (!best || score > best.score || (score === best.score && elapsed < best.seconds)) {
-      saved.records[entry.id] = {score, seconds: elapsed};
+    if (!best || (best.total != null && best.total !== entry.questions.length) || score > best.score || (score === best.score && elapsed < best.seconds)) {
+      saved.records[entry.id] = {score, total: entry.questions.length, seconds: elapsed};
     }
     delete saved.runs[entry.id];
     persist();

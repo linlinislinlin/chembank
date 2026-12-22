@@ -28,7 +28,8 @@ function unitResult(key,profile,unitLevels){
  for(const level of unitLevels){
   const best=profile.records?.[level.id];
   const run=profile.runs?.[level.id];
-  if(best?.total===level.questions.length&&Number.isFinite(best.score)&&Number.isFinite(best.elapsedMs)){
+  if(Number.isInteger(best?.total)&&(best.total===level.questions.length||best.total===level.previousTotal)&&
+    Number.isFinite(best.score)&&Number.isFinite(best.elapsedMs)){
    result.total+=best.total;
    result.score+=best.score;
    result.elapsedMs+=best.elapsedMs;
@@ -102,7 +103,7 @@ export function updateGame(profile, input, now, newRunId, unitLevels = levels, g
  profile.last={levelId,runId:run.id,index:input.index,feedback};
  if(run.index===total+(run.reviewMissed?(run.missed?.length??0):0)){
   const best=profile.records[levelId];
-  if(!best||run.score>best.score||(run.score===best.score&&run.elapsed<best.elapsedMs)){
+  if(!best||best.total!==total||run.score>best.score||(run.score===best.score&&run.elapsed<best.elapsedMs)){
    profile.records[levelId]={total,score:run.score,elapsedMs:run.elapsed,seconds:Math.floor(run.elapsed/1000),achievedAt:now};
   }
   delete profile.runs[levelId];

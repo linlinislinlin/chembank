@@ -29,7 +29,7 @@ Deno.serve(async (request) => {
   if (!["state", "nickname", "start", "answer"].includes(String(input.action))) {
     return reply(400, { error: "Unknown action." });
   }
-  if (input.levelVersion !== 2) {
+  if (input.levelVersion !== 3) {
     return reply(409, { error: "Periodicity has been updated. Reload the page to continue." });
   }
   try {

@@ -222,6 +222,8 @@ globalThis.ChemingoProducts = {
       {
         "prompt": "The hydrated aluminium ion [Al(H₂O)₆]³⁺ loses one proton. Write the new complex ion and the proton.",
         "correct": "[Al(H₂O)₅(OH)]²⁺ + H⁺",
+        "accepts": ["[Al(OH)(H₂O)₅]²⁺ + H⁺"],
+        "explanation": "Losing H⁺ changes the complex charge from 3+ to 2+. One H₂O ligand becomes OH⁻.",
         "ionAnswer": true
       },
       {
@@ -769,6 +771,24 @@ const solubilityPractice = [
   explanation: classification + '. ' + feedback,
   part: 'Classify compounds'
 }));
+const halogenColourQuestions = [
+  ['pure fluorine gas, F₂', 'Pale yellow', 'Reddish-brown', 'Grey-black'],
+  ['pure chlorine gas, Cl₂', 'Yellow-green', 'Orange', 'Violet'],
+  ['pure liquid bromine, Br₂', 'Reddish-brown', 'Pale yellow', 'Violet'],
+  ['solid iodine, I₂', 'Grey-black', 'Orange', 'Yellow-green'],
+  ['chlorine water when its colour is visible', 'Pale yellow-green', 'Brown', 'Violet'],
+  ['bromine water at typical classroom concentration', 'Orange', 'Pale green', 'Violet'],
+  ['aqueous iodine in potassium iodide solution', 'Brown', 'Pale green', 'Violet'],
+  ['chlorine dissolved in cyclohexane when its colour is visible', 'Pale yellow-green', 'Dark orange', 'Violet'],
+  ['bromine dissolved in cyclohexane', 'Orange to dark orange', 'Pale yellow-green', 'Violet'],
+  ['iodine dissolved in cyclohexane', 'Purple or violet', 'Brown', 'Pale yellow-green']
+].map(([sample, correct, ...distractors]) => ({
+  prompt: 'What colour is ' + sample + '?',
+  choices: [correct, ...distractors],
+  correct,
+  part: 'Halogen colours'
+}));
+const previousHalogenTotal = 26;
 const levels = [
   {
     title: 'Recognise & Spell the Products',
@@ -777,7 +797,11 @@ const levels = [
   { title: 'Period 3', questions: [...periodThree, ...groupTwo.slice(0, 8)] },
   { title: 'Solubility', studyNotes: solubilityRules, questions: [...solubilityQuestions, ...solubilityPractice] },
   { title: 'Group 2', questions: groupTwo.slice(8), resumeWithoutPrerequisite: true },
-  { title: 'Group 17', questions: [...data.formula['Group 17 · Group 7'], ...halogenApplications] },
+  {
+    title: 'Group 17',
+    previousTotal: previousHalogenTotal,
+    questions: [...data.formula['Group 17 · Group 7'], ...halogenApplications, ...halogenColourQuestions]
+  },
   {
     title: 'Nitrogen & Sulfur',
     questions: [...data.formula['Nitrogen & Sulfur'], ...nitrateApplications, ...data.mixed.slice(34)]
@@ -794,7 +818,7 @@ const descriptions = [
   'Predict Period 3 reactions, practise hydrolysis and oxides, then apply the patterns to metals and acids.',
   'Learn six solubility rules, then classify compounds in room-temperature water.',
   'Practise Group 2 metals, oxides, salts and thermal decomposition.',
-  'Practise halogen reactions, halide tests and chlorine applications.',
+  'Practise halogen reactions, halide tests, chlorine applications and halogen colours.',
   'Predict products in nitrogen and sulfur reactions.',
   'Apply the reaction patterns to short scenarios.'
 ];
@@ -804,10 +828,11 @@ function normalise(value) {
   return value.trim()
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, charge =>
       '^' + [...charge].map(symbol => '0123456789+-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(symbol)]).join(''))
-    .replace(/−/g, '-')
+    .replace(/[−－]/g, '-').replace(/＋/g, '+')
     .split(/[,;]|\b[aA][nN][dD]\b|(?<!\^)\+(?=\s*\d*\s*[A-Z[(])/)
     .map(product => product.replace(/\s/g, '').replace(/\((?:aq|s|l|g)\)$/i, '')
       .replace(/^((?:\d*[A-Z][a-z]?)|.*\])(\d+)\^?([+-])$/, '$1^$2$3')
+      .replace(/\^?([+-])(\d+)$/, '^$2$1')
       .replace(/\^1?([+-])$/, '$1')
       .replace(/[₀-₉]/g, digit => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(digit))))
     .sort().join(' + ');
@@ -853,12 +878,22 @@ function grade(question, input) {
   return variants.some(value => normalise(input) === normalise(value));
 }
 function restoreProgress(profile) {
-  if (profile.levelVersion === 2) return profile;
-  const restored = {...profile, levelVersion: 2, records: {...profile.records}, runs: {...profile.runs}};
+  if (profile.levelVersion === 3) return profile;
+  const priorHalogenRun = profile.runs?.['group-seventeen'];
+  const restored = {...profile, levelVersion: 3, records: {...profile.records}, runs: {...profile.runs}};
   const halves = [
     ['period-three-elements', 'period-three-hydrolysis'],
     ['group-two-metals', 'group-two-salts']
   ];
+  const halogenResult = restored.records['group-seventeen'];
+  if (halogenResult && halogenResult.total == null) {
+    restored.records['group-seventeen'] = {...halogenResult, total: previousHalogenTotal};
+  }
+  if (priorHalogenRun?.index > previousHalogenTotal) {
+    restored.runs['group-seventeen'] = {...priorHalogenRun, index: previousHalogenTotal};
+    if (restored.last?.levelId === 'group-seventeen') delete restored.last;
+  }
+  if (profile.levelVersion === 2) return restored;
   for (const [first, second] of halves) {
     const firstResult = restored.records[first];
     const secondResult = restored.records[second];

@@ -49,3 +49,24 @@ test("halide precipitation accepts state symbols and still requires both product
     assert.equal(grade(question, `Ag${halide}(s) + NaNO2(aq)`), false);
   }
 });
+
+test("periodicity accepts keyboard charge and separator variants without changing charge sign", () => {
+  const { levels, grade } = globalThis.ChemingoPeriodicity;
+  const questions = levels.find(level => level.id === "period-three-elements").questions;
+  const hydrolysis = questions.find(question => question.prompt.includes("loses one proton"));
+  for (const answer of [
+    "[Al(H2O)5(OH)]2+ and H+",
+    "[Al(H2O)5(OH)]²⁺ + H⁺",
+    "[Al(H2O)5(OH)]2++H+",
+    "H＋ and [Al(OH)(H2O)5]＋2",
+  ]) assert.equal(grade(hydrolysis, answer), true, answer);
+  for (const answer of [
+    "[Al(H2O)5(OH)]2- and H+",
+    "[Al(H2O)5(OH))]2- and H+",
+    "[Al(H2O)5(OH))]2+ and H+",
+    "[Al(H2O)5(OH)]2+",
+  ]) assert.equal(grade(hydrolysis, answer), false, answer);
+  const dissolution = questions.find(question => question.prompt.includes("magnesium chloride"));
+  assert.equal(grade(dissolution, "Cl− and Mg2+"), true);
+  assert.equal(grade(dissolution, "Mg2- and Cl−"), false);
+});

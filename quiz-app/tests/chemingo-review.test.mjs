@@ -44,7 +44,7 @@ for (const [name, game, answerFor] of modules) {
 }
 
 test('merged Periodicity levels preserve completed and in-progress halves', () => {
-  assert.deepEqual(periodicity.levels.map(level => level.questions.length), [24, 48, 24, 48, 26, 24, 28]);
+  assert.deepEqual(periodicity.levels.map(level => level.questions.length), [24, 48, 24, 48, 36, 24, 28]);
   const original = { records: {
     'period-three-elements': { score: 20, elapsedMs: 20000 },
     'period-three-hydrolysis': { score: 22, elapsedMs: 30000 },
@@ -84,4 +84,24 @@ test('Solubility is level three and returning students can resume Group 2', () =
   }
   assert.equal(profile.records[solubility.id].score, 24);
   assert.equal(update(startGroupTwo).status, 200);
+});
+
+test('halogen colour questions follow the original bank and preserve previous progress', () => {
+  const level = periodicity.levels.find(entry => entry.id === 'group-seventeen');
+  const extra = level.questions.slice(26);
+  assert.equal(extra.length, 10);
+  for (const question of extra) {
+    assert.equal(question.part, 'Halogen colours');
+    assert.equal(question.choices.filter(choice => periodicity.grade(question, choice)).length, 1);
+  }
+  const previous = { name: 'Demo', levelVersion: 2,
+    records: { [level.id]: { total: 26, score: 23, elapsedMs: 30000 } },
+    runs: { [level.id]: { index: 28, score: 21, missed: [2, 4, 6, 8, 10] } },
+    last: { levelId: level.id }
+  };
+  const restored = periodicity.restoreProgress(previous);
+  assert.equal(restored.runs[level.id].index, 26);
+  assert.deepEqual(restored.records[level.id], previous.records[level.id]);
+  assert.equal(restored.last, undefined);
+  assert.equal(formula.rankUnit([['demo', restored]], periodicity.levels)[0].score, 23);
 });

@@ -26,7 +26,8 @@ button{min-height:44px;cursor:pointer}input{width:100%;margin:6px 0;font-size:1.
 .elements small{display:block;font-size:.65rem;line-height:1;color:#537572}
 .group-label{font-size:.75rem}
 #reaction{font-size:clamp(1.25rem,4vw,1.75rem);font-weight:700;overflow-wrap:anywhere}#feedback{min-height:1.5em}
-.map-heading,.session-bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.map-heading,.session-bar,.page-tools{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#sound{background:var(--route-soft);font-size:.875rem;min-width:7em}
 .map-heading h1{margin:0}.map-heading p{margin:4px 0}
 .board{border:1px solid #cae8e5;border-radius:16px;padding:16px;background:#f5fcfb}
 .board h2{margin:0;font-size:1.1rem}.board ol{padding-inline-start:22px}
@@ -47,7 +48,10 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 
 </style>
 <main data-stamp-challenge-game>
+<div class="page-tools">
 <a href="chemigo.html">← Chemingo</a>
+<button id="sound" type="button" aria-label="Sound" aria-pressed="true">Sound on</button>
+</div>
 <section id="overview">
 <header class="map-heading">
 <div><p>Chemingo</p><h1>Periodicity</h1><p>Predicting Products</p></div>
@@ -93,6 +97,10 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 <time id="timer" aria-label="Time spent">0:00</time>
 </div>
 <h2 id="level-title" tabindex="-1"></h2>
+<details id="study-notes" hidden>
+<summary>Review the solubility rules</summary>
+<ul id="study-rules"></ul>
+</details>
 <div id="progress"></div>
 <progress id="meter" aria-label="Round progress"></progress>
 <div id="reaction"></div>
@@ -132,32 +140,78 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 <div class="answer-actions">
 <button id="continue" type="button" hidden></button>
 <button id="replay" type="button">Play again</button>
-<button id="retry-missed" type="button" hidden>Retry missed questions</button>
 </div>
 </div>
 </section>
 </main>
-<script src="predict-products-data.js?v=product-separators"></script>
+<script src="predict-products-data.js?v=solubility-level"></script>
 <script src="chemingo-level-map.js"></script>
 <script src="config.js?v=periodicity-game"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
 <script src="stamp-challenge.js?v=2" defer></script>
 <script>
-const { levels, grade } = window.ChemingoPeriodicity;
+const { levels, grade, restoreProgress } = window.ChemingoPeriodicity;
 const overview = document.querySelector('#overview');
 const session = document.querySelector('#session');
 const resultPanel = document.querySelector('#level-result');
 const timer = document.querySelector('#timer');
+const sound=document.querySelector('#sound');
+let soundOn=true;
+let audio;
+const melodies={
+ correct:[523.25,659.25,783.99],
+ wrong:[329.63,246.94],
+ finish:[523.25,659.25,783.99,1046.5]
+};
+async function playSound(cue){
+ if(!soundOn) return;
+ const AudioEngine=window.AudioContext||window.webkitAudioContext;
+ if(!AudioEngine) return;
+ try{
+  await prepareSound();
+  if(!soundOn||audio?.state!=='running') return;
+  const startTime=audio.currentTime+.02;
+  melodies[cue].forEach((frequency,index)=>{
+   const oscillator=audio.createOscillator();
+   const volume=audio.createGain();
+   const time=startTime+index*.085;
+   oscillator.frequency.value=frequency;
+   volume.gain.setValueAtTime(.0001,time);
+   volume.gain.exponentialRampToValueAtTime(.09,time+.025);
+   volume.gain.exponentialRampToValueAtTime(.0001,time+.14);
+   oscillator.connect(volume).connect(audio.destination);
+   oscillator.start(time);
+   oscillator.stop(time+.15);
+  });
+ }catch{
+  // The visual result also works when browser audio is unavailable.
+ }
+}
+sound.addEventListener('click',()=>{
+ soundOn=!soundOn;
+ sound.textContent=soundOn?'Sound on':'Sound off';
+ sound.setAttribute('aria-pressed',String(soundOn));
+ if(soundOn) void playSound('correct');
+});
+async function prepareSound(){
+ if(!soundOn) return;
+ const AudioEngine=window.AudioContext||window.webkitAudioContext;
+ if(!AudioEngine) return;
+ try{
+  audio??=new AudioEngine();
+  if(audio.state!=='running') await audio.resume();
+ }catch{}
+}
+
 const mapBack = document.querySelector('#map-back');
 const levelTitle = document.querySelector('#level-title');
 let level = 0;
 const progressKey = 'chemigo-periodicity-local-v1';
-let saved = {records: {}, runs: {}};
+let saved = restoreProgress({records: {}, runs: {}});
 try {
   const stored = JSON.parse(localStorage.getItem(progressKey));
-  if (stored?.records && stored?.runs) saved = stored;
+  if (stored?.records && stored?.runs) saved = restoreProgress(stored);
 } catch {}
-let reviewing = false;
 let ranked = false;
 let ranking = [];
 let ownRank = null;
@@ -180,7 +234,7 @@ async function rankRequest(payload) {
   try {
     const response = await fetch(window.SUPABASE_CONFIG.url + '/functions/v1/periodicity-game', {
       method: 'POST', headers: {'content-type': 'text/plain'},
-      body: JSON.stringify(window.ChemBankSession.withStudent(payload))
+      body: JSON.stringify(window.ChemBankSession.withStudent({...payload, levelVersion: 2}))
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.profile) throw new Error(result.error || 'Class rankings are temporarily unavailable.');
@@ -232,8 +286,10 @@ function stopClock() {
   clearInterval(clock);
 }
 function canPlay(position) {
-  return Boolean(levels[position]) && (!ranked || Boolean(saved.name))
-    && (position === 0 || Boolean(saved.records[levels[position - 1].id]));
+  const entry = levels[position];
+  if (!entry || (ranked && !saved.name)) return false;
+  const previouslyStarted = entry.resumeWithoutPrerequisite && (saved.runs[entry.id] || saved.records[entry.id]);
+  return position === 0 || Boolean(saved.records[levels[position - 1].id] || previouslyStarted);
 }
 function renderMap(focus = false) {
   session.hidden = true;
@@ -254,7 +310,7 @@ function renderMap(focus = false) {
     map: document.querySelector('#map'), route: document.querySelector('#route'), line: document.querySelector('#route-line'),
     levels, records: saved.records, savedRuns: saved.runs, canPlay, onSelect: startLevel,
     progress: document.querySelector('#unit-progress'), focusPosition: focus ? level : null,
-    statusFor: ({record, saved: run, unlocked, count}) => run && unlocked ? 'Resume · ' + run.index + '/' + count
+    statusFor: ({record, saved: run, unlocked, count}) => run && unlocked ? (run.index >= count ? 'Resume review' : 'Resume · ' + run.index + '/' + count)
       : record ? record.score + '/' + count + ' · ' + formatTime(record.seconds)
       : count + ' Q' + (unlocked ? '' : ' · Locked')
   });
@@ -294,25 +350,31 @@ let finished = false;
 
 function report(correct, question, selected) {
   if (!next.disabled) return;
-  if (correct) score++;
-  else retry.push(question);
+  const total = levels[level].questions.length;
+  if (index < total) {
+    if (correct) score++;
+    else retry.push(question);
+  }
   feedback.textContent = correct ? '✓ Correct!' : '✕ Incorrect. The correct answer is ' + question.correct + '.';
   if (question.explanation) feedback.append(' ' + question.explanation);
   feedback.dataset.result = correct ? 'correct' : 'incorrect';
+  void playSound(correct ? 'correct' : 'wrong');
   for (const button of choicePanel.children) {
     button.disabled = true;
     button.classList.toggle('correct', button.textContent === question.correct);
     button.classList.toggle('incorrect', button === selected && !correct);
   }
   next.disabled = false;
+  if (index + 1 === total && retry.length) next.textContent = 'Review missed questions →';
   check.disabled = true;
   saveRun(index + 1);
   next.focus({ preventScroll: true });
 }
 async function submitAnswer(value, selected) {
   if (finished || !next.disabled || requestPending) return;
+  void prepareSound();
   const question = questions[index];
-  if (ranked && !reviewing) {
+  if (ranked) {
     const levelId = levels[level].id;
     const run = saved.runs[levelId];
     if (!run) return;
@@ -322,13 +384,15 @@ async function submitAnswer(value, selected) {
     elapsed = Math.floor(result.feedback.elapsed / 1000);
     began = performance.now();
     report(result.feedback.correct, question, selected);
-    if (index + 1 === questions.length) stopClock();
+    if (!saved.runs[levelId]) stopClock();
     return;
   }
   report(grade(question, value), question, selected);
 }
 function show() {
   finished = index === questions.length;
+  const total = levels[level].questions.length;
+  const reviewing = !finished && index >= total;
   answer.value = '';
   names.value = '';
   const question = questions[index];
@@ -358,24 +422,26 @@ function show() {
   }
   next.hidden = finished;
   next.disabled = !finished;
-  next.textContent = finished ? 'Retry missed questions'
+  next.textContent = finished ? 'See results →'
     : index + 1 === questions.length ? 'See results →' : 'Next question →';
   const meter = document.querySelector('#meter');
-  meter.max = questions.length;
-  meter.value = index;
+  meter.max = reviewing ? retry.length : total;
+  meter.value = reviewing ? index - total : Math.min(index, total);
   document.querySelector('#progress').textContent = finished
     ? level === levels.length - 1 ? 'Path complete' : 'Level complete'
-    : `Question ${index + 1} of ${questions.length}`;
-  document.querySelector('#reaction').textContent = finished ? `${score} / ${questions.length} correct` : question.prompt;
+    : reviewing ? `Review missed questions · ${index - total + 1} of ${retry.length}`
+    : `Question ${index + 1} of ${total}`;
+  document.querySelector('#reaction').textContent = finished ? `${score} / ${total} correct` : question.prompt;
   document.querySelector('#condition').textContent = finished ? ''
     : level === 0 ? (question.spelling ? 'Part 2 · Type the answer in English.' : 'Part 1 · Choose the best answer.')
+    : question.part ? question.part + ' · Choose the best answer.'
     : options.length ? 'Choose the best answer.' : question.spelling ? 'Type the answer in English.'
     : question.ionAnswer ? 'Write each ion with its charge.' : 'Predict the products.';
   feedback.textContent = '';
   delete feedback.dataset.result;
 }
 function saveRun(nextIndex = index) {
-  if (ranked || reviewing || session.hidden || finished) return;
+  if (ranked || session.hidden || finished) return;
   const entry = levels[level];
   saved.runs[entry.id] = {
     index: nextIndex, score, seconds: secondsSpent(),
@@ -385,10 +451,11 @@ function saveRun(nextIndex = index) {
 }
 function start(list, run) {
   clearInterval(clock);
-  questions = list;
+  questions = [...list];
   index = run?.index ?? 0;
   score = run?.score ?? 0;
   retry = (run?.missed ?? []).map(position => list[position]).filter(Boolean);
+  if (index >= list.length) questions.push(...retry);
   elapsed = run?.seconds ?? 0;
   began = performance.now();
   timer.textContent = formatTime(elapsed);
@@ -402,12 +469,11 @@ async function startLevel(position, replay = false) {
   if (!canPlay(position) || requestPending) return;
   const entry = levels[position];
   if (ranked) {
-    const result = await rankRequest({action: 'start', levelId: entry.id, restart: replay});
+    const result = await rankRequest({action: 'start', levelId: entry.id, restart: replay, reviewMissed: true});
     if (!result) return;
     useRankedState(result);
   }
   level = position;
-  reviewing = false;
   if (replay && !ranked) {
     delete saved.runs[entry.id];
     persist();
@@ -415,16 +481,26 @@ async function startLevel(position, replay = false) {
   overview.hidden = true;
   session.hidden = false;
   levelTitle.textContent = `Level ${level + 1} of ${levels.length} · ${levels[level].title}`;
+  const studyNotes = document.querySelector('#study-notes');
+  const rules = document.querySelector('#study-rules');
+  studyNotes.hidden = !entry.studyNotes;
+  studyNotes.open = false;
+  rules.replaceChildren(...(entry.studyNotes ?? []).map(rule => {
+    const item = document.createElement('li');
+    item.textContent = rule;
+    return item;
+  }));
   const run = saved.runs[entry.id];
   start(entry.questions, ranked && run ? {...run, seconds: Math.floor(run.elapsed / 1000)} : run);
   levelTitle.focus();
 }
 function finishLevel() {
   stopClock();
+  void playSound('finish');
   timer.textContent = formatTime(elapsed);
   const entry = levels[level];
   const best = saved.records[entry.id];
-  if (!ranked && !reviewing) {
+  if (!ranked) {
     if (!best || score > best.score || (score === best.score && elapsed < best.seconds)) {
       saved.records[entry.id] = {score, seconds: elapsed};
     }
@@ -435,9 +511,10 @@ function finishLevel() {
   resultPanel.hidden = false;
   continueButton.hidden = !canPlay(level + 1);
   continueButton.textContent = levels[level + 1] ? 'Next level · ' + levels[level + 1].title : '';
-  document.querySelector('#retry-missed').hidden = !retry.length;
   document.querySelector('#result-detail').textContent =
-    Math.round(score / questions.length * 100) + '% accuracy · ' + formatTime(elapsed) + ' · ' + score * 10 + ' points';
+    Math.round(score / entry.questions.length * 100) + '% first-pass accuracy · '
+    + formatTime(elapsed) + ' · ' + score * 10 + ' points'
+    + (retry.length ? ' · ' + retry.length + ' reviewed' : '');
   (continueButton.hidden ? mapBack : continueButton).focus({preventScroll: true});
 }
 function insert(value) {
@@ -506,10 +583,6 @@ for (const key of ['0','1','2','3','4','5','6','7','8','9','(',')','[',']','M','
 }
 continueButton.onclick = () => startLevel(level + 1);
 document.querySelector('#replay').onclick = () => startLevel(level, true);
-document.querySelector('#retry-missed').onclick = () => {
-  reviewing = true;
-  start(retry);
-};
 mapBack.onclick = async () => {
   if (requestPending) return;
   saveRun(next.disabled ? index : index + 1);
@@ -524,6 +597,7 @@ window.addEventListener('pagehide', () => saveRun(next.disabled ? index : index 
 next.onclick = (event) => {
   if (finished || next.disabled) return;
   index++;
+  if (index === levels[level].questions.length && retry.length) questions.push(...retry);
   show();
   if (finished) {
     finishLevel();

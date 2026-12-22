@@ -34,9 +34,9 @@ function unitResult(key,profile,unitLevels){
    result.elapsedMs+=best.elapsedMs;
    result.achievedAt=Math.max(result.achievedAt,best.achievedAt??0);
    result.completed++;
-  }else if(Number.isInteger(run?.index)&&run.index>0&&run.index<level.questions.length&&
+  }else if(Number.isInteger(run?.index)&&run.index>0&&(run.index<level.questions.length||run.reviewMissed)&&
     Number.isFinite(run.score)&&Number.isFinite(run.elapsed)){
-   result.total+=run.index;
+   result.total+=Math.min(run.index,level.questions.length);
    result.score+=run.score;
    result.elapsedMs+=run.elapsed;
    result.achievedAt=Math.max(result.achievedAt,run.achievedAt??0);
@@ -60,13 +60,17 @@ export function updateGame(profile, input, now, newRunId, unitLevels = levels, g
  }
  if(!profile.name)return {status:400,error:'Choose a nickname first.'};
  const position=unitLevels.findIndex(level=>level.id===levelId),level=unitLevels[position];
- if(!level||(position>0&&!profile.records[unitLevels[position-1].id]))return {status:403,error:'This level is locked.'};
+ const previouslyStarted=level?.resumeWithoutPrerequisite&&(profile.runs[levelId]||profile.records[levelId]);
+ if(!level||(position>0&&!profile.records[unitLevels[position-1].id]&&!previouslyStarted)){
+  return {status:403,error:'This level is locked.'};
+ }
  let run=profile.runs[levelId];
  if(action==='start'){
   if(!run||input.restart===true){
    run={id:newRunId,index:0,score:0,elapsed:0};
    profile.runs[levelId]=run;
   }
+  if(input.reviewMissed===true)run.reviewMissed=true;
   run.startedAt=now;
   return {status:200};
  }
@@ -77,24 +81,29 @@ export function updateGame(profile, input, now, newRunId, unitLevels = levels, g
  }
  if(!run||input.runId!==run.id||input.index!==run.index)return {status:409,error:'This attempt changed. Go back to the map and resume it.'};
  if(typeof input.answer!=='string'||!input.answer.trim()||input.answer.length>160)return {status:400,error:'Enter an answer.'};
- const qIndex=run.index;
+ const total=level.questions.length;
+ const reviewing=run.index>=total;
+ const qIndex=reviewing?run.missed?.[run.index-total]:run.index;
  const q=level.questions[qIndex];
+ if(!q)return {status:409,error:'This attempt changed. Go back to the map and resume it.'};
  const correct=grade ? grade(q,input.answer) : isAnswerCorrect(q,input.answer);
- if (grade && !correct) (run.missed ??= []).push(qIndex);
+ if (!reviewing && !correct) (run.missed ??= []).push(qIndex);
  // 逐题作答记录（教师统计用）：关卡、题号、学生填的答案、对错、时间；最多保留最近 400 条
- if(!Array.isArray(profile.history))profile.history=[];
- profile.history.push({levelId,index:qIndex,answer:input.answer.trim(),correct,at:now});
- if(profile.history.length>400)profile.history.splice(0,profile.history.length-400);
+ if(!reviewing){
+  if(!Array.isArray(profile.history))profile.history=[];
+  profile.history.push({levelId,index:qIndex,answer:input.answer.trim(),correct,at:now});
+  if(profile.history.length>400)profile.history.splice(0,profile.history.length-400);
+ }
  run.index++;
- run.score+=Number(correct);
+ if(!reviewing)run.score+=Number(correct);
  run.elapsed+=Math.max(1000,now-run.startedAt);
  run.achievedAt=run.startedAt=now;
  const feedback={correct,answer:q.display,note:q.note,index:run.index,score:run.score,elapsed:run.elapsed};
  profile.last={levelId,runId:run.id,index:input.index,feedback};
- if(run.index===level.questions.length){
+ if(run.index===total+(run.reviewMissed?(run.missed?.length??0):0)){
   const best=profile.records[levelId];
   if(!best||run.score>best.score||(run.score===best.score&&run.elapsed<best.elapsedMs)){
-   profile.records[levelId]={total:run.index,score:run.score,elapsedMs:run.elapsed,seconds:Math.floor(run.elapsed/1000),achievedAt:now};
+   profile.records[levelId]={total,score:run.score,elapsedMs:run.elapsed,seconds:Math.floor(run.elapsed/1000),achievedAt:now};
   }
   delete profile.runs[levelId];
  }

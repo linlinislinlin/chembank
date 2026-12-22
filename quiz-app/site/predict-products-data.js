@@ -724,18 +724,59 @@ const periodThree = data.formula['Period 3'];
 const groupTwo = data.formula['Group 2'];
 const halogenApplications = data.mixed.slice(29, 32);
 const nitrateApplications = data.mixed.filter((question, index) => [15, 16, 20].includes(index));
+const solubilityRules = [
+  "Salts containing Na⁺, K⁺ or NH₄⁺ are soluble. Check this rule first.",
+  "All nitrates are soluble.",
+  "Most are insoluble. Na₂CO₃, K₂CO₃ and (NH₄)₂CO₃ are soluble.",
+  "Most are insoluble. NaOH, KOH and Ba(OH)₂ are soluble for this exercise. Ca(OH)₂ is slightly soluble. Aqueous ammonia, NH₃(aq), is sometimes labelled NH₄OH.",
+  "Most are soluble. BaSO₄ and PbSO₄ are insoluble. CaSO₄ and Ag₂SO₄ are sparingly soluble and are exceptions to the usual rule.",
+  "Most are soluble. AgCl is insoluble and PbCl₂ is sparingly soluble in cold water.",
+];
+const solubilityQuestions = [
+  ["Which group of ions forms salts that are all soluble under these rules?", ["Na⁺, K⁺ and NH₄⁺", "Mg²⁺, Ca²⁺ and Ba²⁺", "Ag⁺, Pb²⁺ and Cu²⁺"], "Na⁺, K⁺ and NH₄⁺", "Their salts are soluble even when the anion is carbonate."],
+  ["Which family of salts is always soluble in these rules?", ["Nitrates", "Carbonates", "Chlorides"], "Nitrates", "The nitrate rule still applies to ions such as Pb²⁺."],
+  ["Most carbonates are insoluble. Which is an exception?", ["CaCO₃", "MgCO₃", "K₂CO₃"], "K₂CO₃", "Its potassium ions make it an exception."],
+  ["Most metal hydroxides are insoluble. Which is soluble?", ["NaOH", "Fe(OH)₃", "Cu(OH)₂"], "NaOH", "Sodium hydroxide dissolves to form an alkali."],
+  ["How soluble is Ca(OH)₂ at room temperature?", ["Soluble", "Slightly soluble", "Insoluble"], "Slightly soluble", "The portion that dissolves forms limewater."],
+  ["Most sulfates are soluble. Which sulfate is insoluble?", ["Na₂SO₄", "MgSO₄", "BaSO₄"], "BaSO₄", "Barium sulfate is an exception."],
+  ["Which pair should be flagged as sparingly soluble sulfate exceptions?", ["CaSO₄ and Ag₂SO₄", "Na₂SO₄ and K₂SO₄", "MgSO₄ and CuSO₄"], "CaSO₄ and Ag₂SO₄", "Only limited amounts dissolve."],
+  ["Which chloride is insoluble in water?", ["AgCl", "NaCl", "KCl"], "AgCl", "Silver chloride is an exception to the chloride rule."],
+].map(([prompt, choices, correct, explanation]) => ({
+  prompt, choices, correct, explanation, part: 'Learn the rules'
+}));
+const solubilityChoices = ['Soluble', 'Insoluble or sparingly soluble'];
+const solubilityPractice = [
+  ["Na₂CO₃", "Soluble", "Sodium salts are soluble."],
+  ["AgCl", "Insoluble", "Silver chloride is a chloride exception."],
+  ["Ba(NO₃)₂", "Soluble", "All nitrates are soluble."],
+  ["CaCO₃", "Insoluble", "Most carbonates are insoluble."],
+  ["KOH", "Soluble", "Potassium hydroxide is a soluble hydroxide."],
+  ["PbSO₄", "Insoluble", "Lead(II) sulfate is a sulfate exception."],
+  ["(NH₄)₂CO₃", "Soluble", "Ammonium salts are soluble."],
+  ["Ca(OH)₂", "Slightly soluble", "A small amount dissolves to form limewater."],
+  ["CuSO₄", "Soluble", "Copper(II) sulfate follows the usual sulfate rule."],
+  ["PbCl₂", "Sparingly soluble", "Lead(II) chloride is a cold-water exception."],
+  ["AgNO₃", "Soluble", "The nitrate rule applies to silver nitrate as well."],
+  ["CaSO₄", "Sparingly soluble", "Calcium sulfate is a sulfate exception."],
+  ["Ba(OH)₂", "Soluble", "Barium hydroxide is a soluble hydroxide in this set of rules."],
+  ["Cu(OH)₂", "Insoluble", "Most metal hydroxides are insoluble."],
+  ["BaSO₄", "Insoluble", "Barium sulfate is a sulfate exception."],
+  ["Ag₂SO₄", "Sparingly soluble", "Silver sulfate is a sparingly soluble sulfate exception."],
+].map(([compound, classification, feedback]) => ({
+  prompt: compound + ' — How would you classify this compound in water at room temperature?',
+  choices: solubilityChoices,
+  correct: classification === 'Soluble' ? solubilityChoices[0] : solubilityChoices[1],
+  explanation: classification + '. ' + feedback,
+  part: 'Classify compounds'
+}));
 const levels = [
   {
     title: 'Recognise & Spell the Products',
     questions: [...data.words, ...data.words.map(({prompt, correct}) => ({prompt, correct, spelling: true}))]
   },
-  { title: 'Period 3 · Elements & Their Compounds', questions: periodThree.slice(0, 24) },
-  {
-    title: 'Period 3 · Hydrolysis & Oxides',
-    questions: [...periodThree.slice(24), ...groupTwo.slice(0, 8)]
-  },
-  { title: 'Group 2 · Metals, Oxides & Water', questions: groupTwo.slice(8, 32) },
-  { title: 'Group 2 · Salts & Decomposition', questions: groupTwo.slice(32) },
+  { title: 'Period 3', questions: [...periodThree, ...groupTwo.slice(0, 8)] },
+  { title: 'Solubility', studyNotes: solubilityRules, questions: [...solubilityQuestions, ...solubilityPractice] },
+  { title: 'Group 2', questions: groupTwo.slice(8), resumeWithoutPrerequisite: true },
   { title: 'Group 17', questions: [...data.formula['Group 17 · Group 7'], ...halogenApplications] },
   {
     title: 'Nitrogen & Sulfur',
@@ -747,13 +788,12 @@ const levels = [
       !halogenApplications.includes(question) && !nitrateApplications.includes(question))
   }
 ];
-const levelIds = ['recognise-spell', 'period-three-elements', 'period-three-hydrolysis', 'group-two-metals', 'group-two-salts', 'group-seventeen', 'nitrogen-sulfur', 'mixed-applications'];
+const levelIds = ['recognise-spell', 'period-three-elements', 'solubility', 'group-two-metals', 'group-seventeen', 'nitrogen-sulfur', 'mixed-applications'];
 const descriptions = [
   'Choose product names and then spell them.',
-  'Predict the products of Period 3 elements with oxygen, chlorine and water.',
-  'Practise chloride hydrolysis and the reactions of oxides and acids.',
-  'Predict how Group 2 metals and oxides react.',
-  'Practise reactions of salts and their thermal decomposition.',
+  'Predict Period 3 reactions, practise hydrolysis and oxides, then apply the patterns to metals and acids.',
+  'Learn six solubility rules, then classify compounds in room-temperature water.',
+  'Practise Group 2 metals, oxides, salts and thermal decomposition.',
   'Practise halogen reactions, halide tests and chlorine applications.',
   'Predict products in nitrogen and sulfur reactions.',
   'Apply the reaction patterns to short scenarios.'
@@ -812,5 +852,43 @@ function grade(question, input) {
     .concat(question.accepts ?? []);
   return variants.some(value => normalise(input) === normalise(value));
 }
-globalThis.ChemingoPeriodicity = { levels, grade };
+function restoreProgress(profile) {
+  if (profile.levelVersion === 2) return profile;
+  const restored = {...profile, levelVersion: 2, records: {...profile.records}, runs: {...profile.runs}};
+  const halves = [
+    ['period-three-elements', 'period-three-hydrolysis'],
+    ['group-two-metals', 'group-two-salts']
+  ];
+  for (const [first, second] of halves) {
+    const firstResult = restored.records[first];
+    const secondResult = restored.records[second];
+    const secondRun = restored.runs[second];
+    delete restored.records[second];
+    delete restored.runs[second];
+    if (!firstResult) continue;
+    const firstMs = firstResult.elapsedMs ?? (firstResult.seconds ?? 0) * 1000;
+    if (secondResult) {
+      const elapsedMs = firstMs + (secondResult.elapsedMs ?? (secondResult.seconds ?? 0) * 1000);
+      restored.records[first] = {
+        total: 48, score: firstResult.score + secondResult.score,
+        seconds: Math.floor(elapsedMs / 1000), elapsedMs,
+        achievedAt: Math.max(firstResult.achievedAt ?? 0, secondResult.achievedAt ?? 0)
+      };
+      delete restored.runs[first];
+      continue;
+    }
+    delete restored.records[first];
+    const elapsed = firstMs + (secondRun?.elapsed ?? (secondRun?.seconds ?? 0) * 1000);
+    restored.runs[first] = {
+      ...secondRun, id: secondRun?.id ?? 'merged-' + first,
+      index: 24 + (secondRun?.index ?? 0),
+      score: firstResult.score + (secondRun?.score ?? 0), elapsed,
+      seconds: Math.floor(elapsed / 1000),
+      missed: (secondRun?.missed ?? []).map(position => position + 24)
+    };
+  }
+  delete restored.last;
+  return restored;
+}
+globalThis.ChemingoPeriodicity = { levels, grade, restoreProgress };
 })();

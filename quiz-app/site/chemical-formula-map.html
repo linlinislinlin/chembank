@@ -266,7 +266,7 @@ function renderMap(focus=false){
  ChemingoLevelMap.render({
   map,route:get('route'),line:get('route-line'),levels,records,savedRuns,canPlay,
   progress:get('unit-progress'),onSelect:position=>startLevel(position),focusPosition:focus?active:null,
-  statusFor:({record,saved,unlocked,count})=>saved&&unlocked?'Resume · '+saved.index+'/'+count:record
+  statusFor:({record,saved,unlocked,count})=>saved&&unlocked?(saved.index>=count?'Resume review':'Resume · '+saved.index+'/'+count):record
    ? record.score+'/'+(record.total||count)+' · '+formatTime(record.seconds)
    : unlocked?count+' Q':count+' Q · Locked'
  });
@@ -342,10 +342,16 @@ for(const key of [...down,'(',')','·',...chargeKeys]){
 }
 function show(){
  const questions=levels[active].questions;
- const q=questions[index];
+ const run=savedRuns[levels[active].id];
+ const reviewing=index>=questions.length;
+ const reviewIndex=index-questions.length;
+ const q=questions[reviewing?run.missed[reviewIndex]:index];
  checked=false;
- get('step').textContent='Level '+(active+1)+' · '+(index+1)+'/'+questions.length;
- next.textContent=index+1===questions.length?'Finish level':'Continue';
+ get('step').textContent=reviewing?'Review missed questions · '+(reviewIndex+1)+'/'+run.missed.length
+  :'Level '+(active+1)+' · '+(index+1)+'/'+questions.length;
+ get('progress').max=reviewing?run.missed.length:questions.length;
+ get('progress').value=reviewing?reviewIndex:index;
+ next.textContent='Continue';
  get('reference-panel').hidden=levels[active].id!=='formula-06';
  get('reference-panel').open=false;
  get('prompt').textContent=q.prompt;
@@ -374,12 +380,14 @@ async function checkAnswer(){
  score=serverScore;
  elapsedBefore=elapsed;
  began=performance.now();
- if(index+1===questions.length){
+ const remaining=savedRuns[level.id];
+ next.textContent=!remaining?'Finish level':index+1===questions.length?'Review missed questions':'Continue';
+ if(!remaining){
   finishedAt=performance.now();
   tick();
   clearInterval(clock);
  }
- get('progress').value=index+1;
+ get('progress').value=index>=questions.length?index+1-questions.length:index+1;
  feedback.dataset.correct=String(correct);
  answer.dataset.result=correct?'correct':'wrong';
  void playSound(answer.dataset.result);
@@ -426,7 +434,7 @@ next.addEventListener('click',()=>{
  if(!checked) return;
  const level=levels[active];
  index++;
- if(index<level.questions.length){
+ if(savedRuns[level.id]){
   show();
   return;
  }
@@ -444,7 +452,7 @@ next.addEventListener('click',()=>{
 async function startLevel(position,restart=false){
  if(pending||!levels[position]||!canPlay(position))return;
  const id=levels[position].id;
- if(!await gameRequest({action:'start',levelId:id,restart}))return;
+ if(!await gameRequest({action:'start',levelId:id,restart,reviewMissed:true}))return;
  clearInterval(clock);
  active=position;
  const saved=savedRuns[id];

@@ -216,7 +216,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
     ChemingoLevelMap.render({
       map, route: get("route"), line: get("route-line"), levels, records, savedRuns, canPlay,
       progress: get("unit-progress"), onSelect: position => startLevel(position), focusPosition: focus ? active : null,
-      statusFor: ({ record, saved, unlocked, count }) => saved && unlocked ? "Resume · " + saved.index + "/" + count : record
+      statusFor: ({ record, saved, unlocked, count }) => saved && unlocked ? (saved.index >= count ? "Resume review" : "Resume · " + saved.index + "/" + count) : record
         ? record.score + "/" + (record.total || count) + " · " + formatTime(record.seconds)
         : unlocked ? count + " questions" : count + " Q · Locked"
     });
@@ -260,13 +260,16 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
     const level = levels[active], run = savedRuns[level.id];
     if (!Array.isArray(run?.order)) return level.questions;
     const byId = new Map(level.questions.map(question => [question.id, question]));
-    return run.order.map(id => byId.get(id)).filter(Boolean);
+    const firstPass = run.order.map(id => byId.get(id));
+    return [...firstPass, ...(run.missed || []).map(position => firstPass[position])];
   }
   function show() {
     const level = levels[active], q = activeQuestions()[index]; checked = false; selections = { bond: "", structure: "", mcq: "" };
-    get("step").textContent = "Mission " + (active + 1) + " · " + level.title;
-    get("progress").max = level.questions.length; get("progress").value = index; get("progress-count").textContent = index + " / " + level.questions.length;
-    next.textContent = index + 1 === level.questions.length ? "Finish mission" : "Continue"; next.hidden = true; check.hidden = false; check.disabled = true; feedback.textContent = ""; delete feedback.dataset.result;
+    const reviewing = index >= level.questions.length, reviewIndex = index - level.questions.length;
+    const count = reviewing ? savedRuns[level.id].missed.length : level.questions.length;
+    get("step").textContent = reviewing ? "Review missed questions" : "Mission " + (active + 1) + " · " + level.title;
+    get("progress").max = count; get("progress").value = reviewing ? reviewIndex : index; get("progress-count").textContent = get("progress").value + " / " + count;
+    next.textContent = "Continue"; next.hidden = true; check.hidden = false; check.disabled = true; feedback.textContent = ""; delete feedback.dataset.result;
     get("classify-card").hidden = q.type !== "classify"; get("mcq-card").hidden = q.type !== "mcq"; get("text-card").hidden = q.type !== "text"; get("bond-options").replaceChildren(); get("structure-options").replaceChildren(); get("mcq-options").replaceChildren(); get("text-answer").value = ""; get("text-answer").disabled = false;
     if (q.type === "classify") {
       get("substance").textContent = q.substance; get("substance-name").textContent = q.name; get("state-chip").hidden = !q.state; get("state-chip").textContent = STATE_LABELS[q.state] || q.state;
@@ -289,8 +292,11 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
     const data = await gameRequest({ action: "answer", levelId: level.id, runId: run.id, index, answer: submitted });
     if (!data?.feedback) { check.disabled = false; get("text-answer").disabled = false; return; }
     const verdict = data.feedback; checked = true; score = verdict.score; elapsedBefore = verdict.elapsed; began = performance.now();
-    if (index + 1 === level.questions.length) { finishedAt = performance.now(); tick(); clearInterval(clock); }
-    get("progress").value = index + 1; get("progress-count").textContent = (index + 1) + " / " + level.questions.length;
+    const remaining = savedRuns[level.id];
+    next.textContent = !remaining ? "Finish mission" : index + 1 === level.questions.length ? "Review missed questions" : "Continue";
+    if (!remaining) { finishedAt = performance.now(); tick(); clearInterval(clock); }
+    get("progress").value = index >= level.questions.length ? index + 1 - level.questions.length : index + 1;
+    get("progress-count").textContent = get("progress").value + " / " + get("progress").max;
     const expected = String(verdict.correctAnswer || "").split("|");
     for (const button of quiz.querySelectorAll(".choice")) {
       button.disabled = true; const chosen = button.classList.contains("selected"), right = expected.includes(button.dataset.value);
@@ -303,7 +309,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
   quiz.addEventListener("submit", event => { event.preventDefault(); void checkAnswer(); });
   next.addEventListener("click", () => {
     if (!checked) return; const level = levels[active]; index++;
-    if (index < level.questions.length) { show(); return; }
+    if (savedRuns[level.id]) { show(); return; }
     const seconds = tick(); clearInterval(clock); quiz.hidden = true; void playSound("finish"); get("step").textContent = "Mission complete";
     get("result").textContent = score + " / " + level.questions.length + " correct · " + formatTime(seconds) + " total time · " + score * 10 + " points";
     renderLeaderboard(get("podium"), get("podium-personal")); get("leaderboard-preview").hidden = false; retry.hidden = false; nextLevel.hidden = !canPlay(active + 1); (nextLevel.hidden ? retry : nextLevel).focus();
@@ -311,7 +317,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{font-size:.9rem;f
 
   async function startLevel(position, restart = false) {
     if (pending || !levels[position] || !canPlay(position)) return; const level = levels[position];
-    if (!await gameRequest({ action: "start", levelId: level.id, restart })) return;
+    if (!await gameRequest({ action: "start", levelId: level.id, restart, reviewMissed: true })) return;
     clearInterval(clock); active = position; const saved = savedRuns[level.id]; score = saved?.score ?? 0; elapsedBefore = saved?.elapsed ?? 0; index = saved?.index ?? 0; finishedAt = undefined;
     overview.hidden = true; session.hidden = false; get("result").textContent = ""; get("leaderboard-preview").hidden = true; retry.hidden = nextLevel.hidden = true; quiz.hidden = false; began = performance.now(); tick(); clock = setInterval(tick, 250); show();
   }

@@ -105,9 +105,9 @@ function unitResult(key, profile) {
       result.elapsedMs += Math.max(0, best.elapsedMs);
       result.achievedAt = Math.max(result.achievedAt, best.achievedAt ?? 0);
       result.completed++;
-    } else if (Number.isInteger(run?.index) && run.index > 0 && run.index < level.questions.length &&
+    } else if (Number.isInteger(run?.index) && run.index > 0 && (run.index < level.questions.length || run.reviewMissed) &&
       Number.isFinite(run.score) && Number.isFinite(run.elapsed)) {
-      result.total += run.index;
+      result.total += Math.min(run.index, level.questions.length);
       result.score += run.score;
       result.elapsedMs += Math.max(0, run.elapsed);
       result.achievedAt = Math.max(result.achievedAt, run.achievedAt ?? 0);
@@ -145,6 +145,7 @@ export function updateGame(profile, input, now, newRunId) {
       run = { id: newRunId, index: 0, score: 0, elapsed: 0, order: questionOrder(level) };
       profile.runs[levelId] = run;
     }
+    if (input.reviewMissed === true) run.reviewMissed = true;
     run.startedAt = now;
     return { status: 200 };
   }
@@ -161,27 +162,32 @@ export function updateGame(profile, input, now, newRunId) {
   if (typeof input.answer !== "string" || !input.answer.trim() || input.answer.length > 160) {
     return { status: 400, error: "Choose or enter an answer." };
   }
-  const qIndex = run.index;
+  const total = level.questions.length;
+  const reviewing = run.index >= total;
+  const qIndex = reviewing ? run.missed?.[run.index - total] : run.index;
   if (!Array.isArray(run.order) || run.order.length !== level.questions.length) {
     return { status: 409, error: "This attempt has no valid question order. Restart the level." };
   }
   const q = level.questions.find(question => question.id === run.order[qIndex]);
   if (!q) return { status: 409, error: "This attempt has no valid question order. Restart the level." };
   const correct = isAnswerCorrect(q, input.answer);
-  if (!Array.isArray(profile.history)) profile.history = [];
-  profile.history.push({ levelId, index: qIndex, questionId: q.id, answer: input.answer.trim(), correct, at: now });
-  if (profile.history.length > 400) profile.history.splice(0, profile.history.length - 400);
+  if (!reviewing && !correct) (run.missed ??= []).push(qIndex);
+  if (!reviewing) {
+    if (!Array.isArray(profile.history)) profile.history = [];
+    profile.history.push({ levelId, index: qIndex, questionId: q.id, answer: input.answer.trim(), correct, at: now });
+    if (profile.history.length > 400) profile.history.splice(0, profile.history.length - 400);
+  }
   run.index++;
-  run.score += Number(correct);
+  if (!reviewing) run.score += Number(correct);
   run.elapsed += Math.max(1000, now - run.startedAt);
   run.achievedAt = run.startedAt = now;
   const feedback = { correct, questionId: q.id, answer: q.display, correctAnswer: q.answers[0], note: q.note, index: run.index, score: run.score, elapsed: run.elapsed };
   profile.last = { levelId, runId: run.id, index: input.index, feedback };
-  if (run.index === level.questions.length) {
+  if (run.index === total + (run.reviewMissed ? (run.missed?.length ?? 0) : 0)) {
     const best = profile.records[levelId];
     if (!best || best.total !== level.questions.length || run.score > best.score ||
       (run.score === best.score && run.elapsed < best.elapsedMs)) {
-      profile.records[levelId] = { total: run.index, score: run.score, elapsedMs: run.elapsed, seconds: Math.floor(run.elapsed / 1000), achievedAt: now };
+      profile.records[levelId] = { total, score: run.score, elapsedMs: run.elapsed, seconds: Math.floor(run.elapsed / 1000), achievedAt: now };
     }
     delete profile.runs[levelId];
   }

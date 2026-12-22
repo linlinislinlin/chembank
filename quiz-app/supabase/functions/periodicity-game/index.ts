@@ -3,7 +3,7 @@ import { attachStudent } from "../_shared/student-session.ts";
 import { rankUnit, updateGame } from "../formula-game/game.mjs";
 import "../../../predict-products-data.js";
 
-const { levels, grade } = Reflect.get(globalThis, "ChemingoPeriodicity");
+const { levels, grade, restoreProgress } = Reflect.get(globalThis, "ChemingoPeriodicity");
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { autoRefreshToken: false, persistSession: false } });
 const headers = {
@@ -29,6 +29,9 @@ Deno.serve(async (request) => {
   if (!["state", "nickname", "start", "answer"].includes(String(input.action))) {
     return reply(400, { error: "Unknown action." });
   }
+  if (input.levelVersion !== 2) {
+    return reply(409, { error: "Periodicity has been updated. Reload the page to continue." });
+  }
   try {
     const student = await attachStudent(db, input);
     if (student?.course !== "as") return reply(401, { error: "Sign in to AS Chemistry first." });
@@ -41,7 +44,7 @@ Deno.serve(async (request) => {
     const { data: stored, error: readError } = await table.select("version,state")
       .eq("student_id", student.id).maybeSingle();
     if (readError) throw readError;
-    const profile = stored?.state ?? { name: "", records: {}, runs: {} };
+    const profile = restoreProgress(stored?.state ?? { name: "", records: {}, runs: {} });
     let feedback;
     if (input.action !== "state") {
       const result = updateGame(profile, input, Date.now(), crypto.randomUUID(), levels, grade);
@@ -62,7 +65,7 @@ Deno.serve(async (request) => {
     const { data: rows, error: boardError } = await table.select("student_id,state");
     if (boardError) throw boardError;
     const key = String(student.id);
-    const ranking = rankUnit((rows ?? []).map(row => [String(row.student_id), row.state]), levels);
+    const ranking = rankUnit((rows ?? []).map(row => [String(row.student_id), restoreProgress(row.state)]), levels);
     const ownIndex = ranking.findIndex(row => row.key === key);
     const entries = ranking.slice(0, 5).map(({ name, total, score, elapsedMs, key: entryKey }) =>
       ({ name, total, score, elapsedMs, own: entryKey === key }));

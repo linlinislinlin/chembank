@@ -12,7 +12,7 @@ test('64 focused questions cover all IE outcomes and keep answers off the public
   assert.deepEqual(l.questions.slice(0,3).map(q=>q.teachingStep),[1,2,3]);
   for(const [j,q] of l.questions.entries()){
    const safe=publicLevels[i].questions[j];
-   for(const key of ['answers','display','note','markingPoints'])assert.equal(safe[key],undefined);
+   for(const key of ['answers','display','note','markingPoints','data'])assert.equal(safe[key],undefined);
    if(q.type==='short_answer'){assert.ok(q.markingPoints.length>=2);assert.equal(grade(q,'Any thoughtful explanation.'),null);}
    else {for(const answer of q.answers)assert.equal(grade(q,answer),true,q.id);assert.equal(grade(q,'I do not know'),false,q.id);}
   }

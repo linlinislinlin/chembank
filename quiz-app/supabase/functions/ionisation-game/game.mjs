@@ -2,7 +2,7 @@ import { levels } from './questions.mjs';
 export { levels };
 export const CONTENT_VERSION = 1;
 export const publicLevels = levels.map(({ questions, ...level }) => ({
-  ...level, questions: questions.map(({ answers, display, note, markingPoints, ...safe }) => safe),
+  ...level, questions: questions.map(({ answers, display, note, markingPoints, data, ...safe }) => safe),
 }));
 export function restoreProfile(raw) {
   if (!raw || raw.contentVersion !== CONTENT_VERSION) return { contentVersion: CONTENT_VERSION, name: '', records: {}, runs: {}, history: [] };

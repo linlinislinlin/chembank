@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-unit-theme="ionisation">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f6fb"><title>Ionisation Energy · Chemingo</title>
+<link rel="stylesheet" href="chemingo-level-map.css"><style>
+:root{--route-active:#315dbc;--route-highlight:#5b82ce;--route-deep:#234288;--route-soft:#e8effe;--route-border:#b7c8eb;--route-muted:#435675}
+
+*{box-sizing:border-box}
+body{background:#f3f6fb;color:#192944;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:940px;margin:auto;padding:24px 16px}
+a{color:#315dbc}
+section,details{background:white;border:1px solid #dbe4f1;border-radius:16px;padding:20px;margin:16px 0}
+summary{cursor:pointer;font-weight:700}
+label{display:block;font-weight:700}
+button,select,input{font:inherit;border:1px solid #aebed4;border-radius:8px;padding:8px;background:white;color:inherit}
+button{min-height:44px;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+input{width:100%;margin:6px 0;font-size:1.2rem}
+.primary{background:var(--route-active);border-color:var(--route-active);color:white;font-weight:700}
+.chapter-nav{margin:0 0 6px}
+.chapter-nav a{font-weight:700;text-decoration:none}
+.map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.map-heading h1{margin:0;font-size:clamp(1.5rem,5vw,1.9rem);line-height:1.1}
+.map-heading .unit{margin:0;font-size:.85rem;font-weight:700;color:var(--route-muted)}
+.map-heading .subtitle{margin:4px 0 0;color:var(--route-muted)}
+.map-heading p:last-child{font-weight:700;color:var(--route-muted)}
+.toolkit{margin:16px 0 0}
+.toolkit ul{margin:6px 0 0;padding-inline-start:20px}
+.toolkit li{margin:3px 0}
+.board{border:1px solid #dbe4f1;border-radius:16px;padding:16px;background:#f8faff}
+.board h2{margin:0;font-size:1.1rem}
+.board ol{padding-inline-start:22px}
+.board li{margin:7px 0}
+.board li[aria-current="true"]{font-weight:700;color:var(--route-deep)}
+#own-rank{margin:6px 0;font-weight:700;color:var(--route-muted)}
+#board-status,#ranked-error{color:#863e16}
+.session-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.session-bar time{font-variant-numeric:tabular-nums;font-weight:700}
+#level-title{margin:0 0 8px;font-size:1.1rem}
+#progress{color:var(--route-active);font-weight:700;margin-bottom:10px}
+progress{width:100%;height:12px;accent-color:var(--route-active);margin-bottom:14px}
+#problem{margin:4px 0 12px}
+#task{font-weight:700}
+#equation{font-weight:600;overflow-wrap:anywhere}
+#relative-masses{color:var(--route-muted)}
+#prompt{font-weight:700;margin-top:6px}
+#options{display:grid;gap:8px;margin:12px 0}
+#options button{text-align:left}
+#options .correct{background:#e7f6ed;border-color:#438658;color:#165c36}
+#options .incorrect{background:#fff1e9;border-color:#b56a73;color:#863e16}
+.entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.entry input{flex:1;min-width:8rem}
+.entry span{font-weight:700;color:var(--route-muted)}
+.answer-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#feedback{min-height:1.5em}
+#feedback[data-result]{border:1px solid;border-radius:8px;padding:9px 12px;font-weight:650}
+#feedback[data-result="correct"]{background:#e7f6ed;border-color:#438658;color:#165c36}
+#feedback[data-result="incorrect"]{background:#fff1e9;border-color:#b56a73;color:#863e16}
+#next:not(:disabled),#continue{background:var(--route-active);border-color:var(--route-active);color:white;font-weight:700}
+#calculator{background:#f1f5fc;padding:14px;border:1px solid #dbe4f1;border-radius:12px;margin:10px 0}
+#display{display:block;min-height:3rem;padding:10px 12px;border-radius:8px;background:white;text-align:right;overflow-wrap:anywhere;font:600 1.2rem/1.4 ui-monospace,monospace}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.keys button{min-width:0;padding:10px;font-weight:700}
+.keys [data-key="operator"]{background:#e6edfd}
+.keys [data-key="action"]{grid-column:span 2}
+.keys [data-equals]{background:var(--route-active);color:white;border-color:var(--route-active)}
+#use-result{width:100%}
+.answer-actions .secondary{background:var(--route-soft);border-color:var(--route-border);color:var(--route-deep);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:450px){main{padding-inline:10px}section{padding:14px}}
+
+textarea{width:100%;min-height:110px;font:inherit;padding:12px;border:1px solid #aebed4;border-radius:8px;resize:vertical}#study-list article{border-left:3px solid var(--route-highlight);padding:2px 14px;margin:20px 0}#study-list h3{margin:0 0 6px;font-size:1.05rem}#study-list p{margin:8px 0}.example{background:var(--route-soft);padding:10px;border-radius:8px}.feedback-panel{border:1px solid #dbe4f1;border-radius:12px;padding:14px;margin-top:16px}.feedback-panel h3{margin:0 0 8px}#rubric label{font-weight:400;margin:8px 0}#rubric input{width:auto;margin-right:8px}#answer-hint{font-size:.95rem;color:var(--route-muted)}#feedback[data-result="ungraded"]{background:#f0edfb;border-color:#a58bcf;color:#443066}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8064b9;outline-offset:3px}.status-note{color:var(--route-muted);font-size:.95rem}#progress{line-height:1.5}#prompt{font-size:1.2rem}.entry{display:block}#review-lesson{margin-top:10px}
+</style>
+</head>
+<body><main>
+<nav class="chapter-nav" aria-label="Chemingo"><a href="chemigo.html">← Chemingo</a></nav>
+<section id="overview">
+<header class="map-heading"><div><p class="unit">Chemingo · AS Chemistry</p><h1>Ionisation Energy</h1><p class="subtitle">Learn the reason. Explain the trend.</p></div><p id="map-progress" role="status"></p></header>
+<p class="status-note">8 short levels · 8 questions each · Learn first, then practise.</p>
+<p id="load-status" role="status">Loading your progress…</p>
+<button id="reload" type="button" hidden>Try again</button>
+<div class="map-layout"><div id="route" class="route"><canvas id="route-line" aria-hidden="true"></canvas><div id="map" aria-label="Ionisation energy levels"></div></div>
+<aside class="board" aria-labelledby="board-title"><h2 id="board-title">Ionisation Masters</h2><p id="board-status" role="status"></p>
+<form id="ranking-profile" hidden><label for="ranking-name">Nickname</label><input id="ranking-name" maxlength="24" required autocomplete="off"><button type="submit" class="primary">Use nickname</button></form>
+<ol id="rankings"></ol><p id="own-rank"></p>
+<details><summary>How your progress works</summary><p>Finish a level and review missed questions to unlock the next one. Rankings use questions completed, then automatically marked accuracy, then time. Short explanations are saved for your teacher and excluded from automatic accuracy.</p></details></aside></div>
+</section>
+<section id="session" hidden><div class="session-bar"><button id="map-back" type="button">← Back to map</button><time id="timer" aria-label="Time spent">0:00</time></div>
+<h2 id="level-title" tabindex="-1"></h2><p id="game-error" role="alert"></p>
+<div id="lesson"><p class="unit">LEARN FIRST</p><div id="study-list"></div><button id="begin-questions" class="primary" type="button">Start questions →</button></div>
+<div id="question-area" hidden><p id="progress" role="status"></p><progress id="meter" aria-label="Level progress"></progress>
+<p id="prompt" tabindex="-1"></p><p id="answer-hint"></p>
+<form id="quiz"><div id="options" role="group" aria-label="Answer choices"></div>
+<div id="entry"><label id="answer-label" class="status-note" for="answer">Your answer</label><input id="answer" type="text" maxlength="1200" autocomplete="off" spellcheck="false" aria-describedby="answer-hint" hidden><textarea id="short-answer" maxlength="1200" aria-label="Your short explanation" aria-describedby="answer-hint" hidden></textarea></div>
+<div class="answer-actions"><button id="check" class="primary" type="submit">Check answer</button><button id="next" type="button" disabled>Continue →</button></div></form>
+<p id="feedback" role="status"></p><div id="model-panel" class="feedback-panel" hidden><h3>Model answer</h3><p id="model-answer"></p><div id="rubric"></div></div>
+<button id="review-lesson" type="button">Review the lesson</button></div>
+<div id="level-result" hidden><h3>Level complete!</h3><p id="result-detail" role="status"></p><div class="answer-actions"><button id="continue" class="primary" type="button" hidden>Next level →</button><button id="replay" type="button">Play again</button><button id="result-map" type="button">Back to map</button></div></div>
+</section></main>
+<script src="chemingo-level-map.js"></script><script src="config.js?v=ionisation-game"></script><script src="supabase-client.js?v=student-number-login"></script><script src="ionisation.js?v=1"></script>
+</body></html>

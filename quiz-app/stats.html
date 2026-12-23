@@ -260,7 +260,7 @@
   <div class="card" id="chemigoCard">
     <h2>Chemingo 各章节游戏记录 <a href="formula-game-admin.html" style="float:right;font-weight:400;font-size:12px">Chemingo 成绩页 →</a></h2>
     <div class="small-note" style="margin:0 0 12px">
-      学生在 Chemingo（Chemical Formula、Bonding & Structure、Periodicity、Stoichiometry）里每一道题的作答记录：谁做了哪题、填了什么答案、对错和时间。点学生那一行可展开逐题明细。
+      学生在 Chemingo（Chemical Formula、Bonding & Structure、Periodicity、Stoichiometry、Ionisation Energy）里每一道题的作答记录：谁做了哪题、填了什么答案、对错和时间。点学生那一行可展开逐题明细。简答题标为「待评阅」，不计入自动正确率。
     </div>
     <div class="err" id="chemigoErr" style="display:none"></div>
     <div id="chemigoLoading" class="empty">正在加载 Chemingo 记录…</div>
@@ -285,7 +285,7 @@
       <h3 class="chemigo-h" style="margin-top:22px">题目分析（按题目汇总）</h3>
       <div class="small-note" style="margin:-4px 0 10px">按每位学生在该题的<b>最新一次</b>作答统计；点「查看名单」展开谁答对、谁答错以及填了什么。</div>
       <table>
-        <thead><tr><th>关卡</th><th>题目</th><th>作答人数</th><th>答对</th><th>答错</th><th>正确率</th><th>作答名单</th></tr></thead>
+        <thead><tr><th>关卡</th><th>题目</th><th>作答人数</th><th>答对</th><th>答错</th><th>待评阅</th><th>正确率</th><th>作答名单</th></tr></thead>
         <tbody id="chemigoQRows"></tbody>
       </table>
       <div class="empty" id="chemigoQEmpty" style="display:none">暂无题目记录。</div>
@@ -1167,7 +1167,8 @@ async function loadChemigoStats() {
       const student = stRaw || {};
       const hist = Array.isArray(player.history) ? player.history.slice() : [];
       hist.sort((a, b) => (b.at || 0) - (a.at || 0));
-      const correct = hist.filter(h => h.correct).length;
+      const correct = hist.filter(h => h.correct === true).length;
+      const graded = hist.filter(h => typeof h.correct === "boolean").length;
       const unique = new Set(hist.map(h => h.levelId + "#" + h.index)).size;
       const records = player.records || {};
       const completed = Object.keys(records).filter(id => {
@@ -1178,7 +1179,7 @@ async function loadChemigoStats() {
       return {
         name: student.name || "", class_name: student.class_name || "", student_no: student.student_no || "",
         nickname: player.nickname || "", records: records, hist: hist,
-        total: hist.length, correct: correct, unique: unique, completed: completed,
+        total: hist.length, graded: graded, correct: correct, unique: unique, completed: completed,
         lastAt: hist[0] ? hist[0].at : 0
       };
     }).filter(s => s.nickname || s.total || Object.keys(s.records).length);
@@ -1196,7 +1197,7 @@ function chemigoVisibleStudents() {
   const hideTester = document.getElementById("chemigoHideTester").checked;
   return chemigoState.students.filter(s => {
     if (hideTester && (s.student_no === "TESTER" || s.name === "Tester" || /test/i.test(s.class_name || ""))) return false;
-    if (chemigoState.filter === "wrong") return s.total > s.correct;
+    if (chemigoState.filter === "wrong") return s.graded > s.correct;
     if (chemigoState.filter === "done") return s.completed > 0;
     return true;
   });
@@ -1206,6 +1207,7 @@ function renderChemigo() {
   const listed = chemigoVisibleStudents();
   // 顶部汇总
   const attempts = listed.reduce((n, s) => n + s.total, 0);
+  const graded = listed.reduce((n, s) => n + s.graded, 0);
   const correct = listed.reduce((n, s) => n + s.correct, 0);
   const participants = listed.filter(s => s.total > 0).length;
   const qSet = new Set();
@@ -1213,7 +1215,7 @@ function renderChemigo() {
   const cards = [
     [participants, "参与学生（人）"],
     [attempts, "作答次数"],
-    [attempts ? Math.round(correct / attempts * 100) + "%" : "—", "总体正确率"],
+    [graded ? Math.round(correct / graded * 100) + "%" : "—", "自动判分正确率"],
     [qSet.size, "已练题目（题）"]
   ];
   document.getElementById("chemigoSummary").innerHTML = cards.map(([v, k]) =>
@@ -1227,7 +1229,7 @@ function renderChemigo() {
     const tr = document.createElement("tr");
     tr.className = "stu-main";
     tr.tabIndex = 0;
-    const acc = s.total ? Math.round(s.correct / s.total * 100) + "%" : "—";
+    const acc = s.graded ? Math.round(s.correct / s.graded * 100) + "%" : "—";
     tr.innerHTML =
       '<td><span class="caret">▶</span> ' + esc(s.name || "—") +
         (s.student_no ? '<span class="muted" style="font-size:11px"> · ' + esc(s.student_no) + '</span>' : '') + '</td>' +
@@ -1254,7 +1256,7 @@ function renderChemigo() {
           '<td>' + esc(meta.levelTitle) + '</td>' +
           '<td>' + esc(meta.prompt) + '</td>' +
           '<td class="chemigo-ans">' + esc(h.answer) + '</td>' +
-          '<td><span class="chemigo-badge ' + (h.correct ? 'ok' : 'bad') + '">' + (h.correct ? '✓ 正确' : '✗ 错误') + '</span></td>' +
+          '<td><span class="chemigo-badge ' + (h.correct == null ? '' : h.correct ? 'ok' : 'bad') + '">' + (h.correct == null ? '待评阅' : h.correct ? '✓ 正确' : '✗ 错误') + '</span></td>' +
           '<td class="chemigo-ans">' + esc(meta.expected || "—") + '</td></tr>';
       }
       html += '</tbody></table>';
@@ -1272,7 +1274,7 @@ function renderChemigo() {
   // 题目分析（按每位学生最新一次作答）
   const byQ = new Map();
   chemigoState.levels.forEach(level => level.questions.forEach((q, index) => {
-    byQ.set(level.id + "#" + index, { levelId: level.id, index, attempts: 0, correct: 0, who: [] });
+    byQ.set(level.id + "#" + index, { levelId: level.id, index, attempts: 0, graded: 0, pending: 0, correct: 0, who: [] });
   }));
   const order = new Map(chemigoState.levels.map((l, i) => [l.id, i]));
   listed.forEach(s => {
@@ -1282,9 +1284,10 @@ function renderChemigo() {
       if (seen.has(key)) return;
       seen.add(key);
       let e = byQ.get(key);
-      if (!e) { e = { levelId: h.levelId, index: h.index, attempts: 0, correct: 0, who: [] }; byQ.set(key, e); }
+      if (!e) { e = { levelId: h.levelId, index: h.index, attempts: 0, graded: 0, pending: 0, correct: 0, who: [] }; byQ.set(key, e); }
       e.attempts++;
-      if (h.correct) e.correct++;
+      if (typeof h.correct === "boolean") e.graded++; else e.pending++;
+      if (h.correct === true) e.correct++;
       e.who.push({ name: s.name, answer: h.answer, correct: h.correct, at: h.at });
     });
   });
@@ -1294,8 +1297,8 @@ function renderChemigo() {
   qb.innerHTML = "";
   for (const q of arr) {
     const meta = chemigoQuestion(q.levelId, q.index);
-    const wrong = q.attempts - q.correct;
-    const acc = q.attempts ? Math.round(q.correct / q.attempts * 100) + "%" : "—";
+    const wrong = q.graded - q.correct;
+    const acc = q.graded ? Math.round(q.correct / q.graded * 100) + "%" : "—";
     const tr = document.createElement("tr");
     tr.innerHTML =
       '<td>' + esc(meta.levelTitle) + '</td>' +
@@ -1303,6 +1306,7 @@ function renderChemigo() {
       '<td>' + q.attempts + '</td>' +
       '<td class="green">' + q.correct + '</td>' +
       '<td class="' + (wrong ? 'red' : '') + '">' + wrong + '</td>' +
+      '<td>' + q.pending + '</td>' +
       '<td>' + acc + '</td><td></td>';
     const cell = tr.lastElementChild;
     const det = document.createElement("details");
@@ -1315,9 +1319,9 @@ function renderChemigo() {
     q.who.sort((a, b) => Number(a.correct) - Number(b.correct) || String(a.name).localeCompare(String(b.name)));
     q.who.forEach(w => {
       const line = document.createElement("div");
-      line.innerHTML = '<span class="nm ' + (w.correct ? 'ok' : 'bad') + '">' + esc(w.name) + '</span> 填了 ' +
+      line.innerHTML = '<span class="nm ' + (w.correct == null ? '' : w.correct ? 'ok' : 'bad') + '">' + esc(w.name) + '</span> 填了 ' +
         '<span class="chemigo-ans">' + esc(w.answer) + '</span>  ' +
-        (w.correct ? '✓' : '✗ 正确答案：<span class="chemigo-ans">' + esc(meta.expected || "—") + '</span>');
+        (w.correct == null ? '待评阅 · 参考答案：<span class="chemigo-ans">' + esc(meta.expected || "—") + '</span>' : w.correct ? '✓' : '✗ 正确答案：<span class="chemigo-ans">' + esc(meta.expected || "—") + '</span>');
       wrap.appendChild(line);
     });
     det.appendChild(wrap);

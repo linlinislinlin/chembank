@@ -6,6 +6,8 @@ import { levels as bondingLevels, restoreProfile } from "../bonding-game/game.mj
 import "../../../predict-products-data.js";
 import "../../../stoichiometry-data.js";
 
+import { levels as ionisationLevels, restoreProfile as restoreIonisation } from "../ionisation-game/game.mjs";
+
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { autoRefreshToken: false, persistSession: false } });
 const headers = {
@@ -40,6 +42,7 @@ Deno.serve(async (req) => {
       { id: "periodicity", title: "Periodicity", ...Reflect.get(globalThis, "ChemingoPeriodicity"), restore: Reflect.get(globalThis, "ChemingoPeriodicity").restoreProgress },
       { id: "stoichiometry", title: "Stoichiometry", ...Reflect.get(globalThis, "ChemingoStoichiometry"), restore: Reflect.get(globalThis, "ChemingoStoichiometry").restoreProgress },
     ];
+    units.push({ id: "ionisation", title: "Ionisation Energy", levels: ionisationLevels, restore: restoreIonisation });
     const students = new Map();
     const teacherLevels = [];
     for (const unit of units) {

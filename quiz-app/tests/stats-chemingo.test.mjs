@@ -7,22 +7,23 @@ import { levels, publicLevels, rankUnit, updateGame } from '../supabase/function
 import { levels as bondingLevels, restoreProfile } from '../supabase/functions/bonding-game/game.mjs';
 import '../predict-products-data.js';
 import '../stoichiometry-data.js';
+import { levels as ionisationLevels, restoreProfile as restoreIonisation } from '../supabase/functions/ionisation-game/game.mjs';
 
 const source = readFileSync(new URL('../stats.html', import.meta.url), 'utf8');
 test('teacher endpoint combines chapters by student, namespaces levels and maps bonding question IDs', async () => {
   const code = readFileSync(new URL('../supabase/functions/formula-game/index.ts', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '');
   let handler;
   const context = {
-    levels, publicLevels, rankUnit, updateGame, bondingLevels, restoreProfile,
+    levels, publicLevels, rankUnit, updateGame, bondingLevels, restoreProfile, ionisationLevels, restoreIonisation,
     ChemingoPeriodicity: globalThis.ChemingoPeriodicity,
     ChemingoStoichiometry: globalThis.ChemingoStoichiometry,
     Response, attachStudent() { throw new Error('Student auth should not run'); },
     Deno: { env: { get: key => key === 'TEACHER_TOKEN' ? 'test-token' : '' }, serve: fn => { handler = fn; } },
     createClient: () => ({ from: table => ({ select: async () => ({ data: [{ student_id: 1,
       students: { name: 'Demo', student_no: '1' }, state: {
-        contentVersion: 4, name: 'Demo', records: {}, runs: {},
+        contentVersion: table === 'ionisation_game_profiles' ? 1 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},
         history: table === 'bonding_game_profiles' ? [{ levelId: bondingLevels[0].id, index: 99,
-          questionId: bondingLevels[0].questions[0].id, answer: 'a', correct: true, at: 1 }] : [],
+          questionId: bondingLevels[0].questions[0].id, answer: 'a', correct: true, at: 1 }] : table === 'ionisation_game_profiles' ? [{ levelId: ionisationLevels[0].id, questionId: ionisationLevels[0].questions[7].id, index: 7, answer: 'My IE definition', correct: null, at: 2 }] : [],
       } }], error: null }) }) }),
   };
   vm.runInNewContext(stripTypeScriptTypes(code), context);
@@ -33,7 +34,9 @@ test('teacher endpoint combines chapters by student, namespaces levels and maps 
   const data = await response.json();
   assert.equal(data.students.length, 1);
   assert.equal(data.students[0].history[0].index, 0);
-  for (const unit of ['formula', 'bonding', 'periodicity', 'stoichiometry']) {
+  assert.equal(data.students[0].records['ionisation:' + ionisationLevels[0].id].total, 8);
+  assert.equal(data.students[0].history.find(h => h.levelId.startsWith('ionisation:')).correct, null);
+  for (const unit of ['formula', 'bonding', 'periodicity', 'stoichiometry', 'ionisation']) {
     assert.ok(data.levels.some(level => level.id.startsWith(unit + ':')));
   }
   assert.equal(new Set(data.levels.map(level => level.id)).size, data.levels.length);
@@ -48,6 +51,7 @@ test('stats counts legacy completed levels, shows unanswered chapters and latest
     records: { 'formula:a': { total: 1 }, 'old:removed': { total: 10 } }, history: [
       { levelId: 'formula:a', index: 0, correct: false, at: 1 },
       { levelId: 'formula:a', index: 0, correct: true, at: 2 },
+      { levelId: 'bonding:b', index: 0, correct: null, at: 3, answer: 'Explanation' },
     ] }] };
   const context = { document, window: { SUPABASE_CONFIG: { url: '' } }, getToken: () => 'test',
     esc: value => String(value ?? ''), fetch: async () => ({ ok: true, json: async () => data }) };
@@ -61,6 +65,9 @@ test('stats counts legacy completed levels, shows unanswered chapters and latest
   assert.match(rows[0].innerHTML, /100%/);
   assert.match(rows[2].innerHTML, /Bonding/);
   assert.match(rows[2].innerHTML, /—/);
+  assert.match(rows[2].innerHTML, /<td>1<\/td><td class="green">0<\/td><td class="">0<\/td><td>1<\/td>/);
+  assert.match(nodes.get('chemigoStuRows').children[1].children[0].innerHTML, /待评阅/);
+  assert.match(nodes.get('chemigoSummary').innerHTML, /50%/); // 1 right / 2 auto-graded; ungraded answer excluded
   assert.equal(nodes.get('chemigoStuRows').children[1].children[0].colSpan, 8);
   assert.ok(!source.includes('<th>学生</th><th>班级</th><th>昵称</th>'));
 });

@@ -69,3 +69,7 @@ verify_jwt = false
 [functions.stoichiometry-game]
 enabled = true
 verify_jwt = false
+
+[functions.ionisation-game]
+enabled = true
+verify_jwt = false

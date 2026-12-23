@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
       { id: "periodicity", title: "Periodicity", ...Reflect.get(globalThis, "ChemingoPeriodicity"), restore: Reflect.get(globalThis, "ChemingoPeriodicity").restoreProgress },
       { id: "stoichiometry", title: "Stoichiometry", ...Reflect.get(globalThis, "ChemingoStoichiometry"), restore: Reflect.get(globalThis, "ChemingoStoichiometry").restoreProgress },
     ];
-    units.push({ id: "ionisation", title: "Ionisation Energy", levels: ionisationLevels, restore: restoreIonisation });
+    if (Deno.env.get("ENABLE_IONISATION_GAME") === "true") units.push({ id: "ionisation", title: "Ionisation Energy", levels: ionisationLevels, restore: restoreIonisation });
     const students = new Map();
     const teacherLevels = [];
     for (const unit of units) {

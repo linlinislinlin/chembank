@@ -1,4 +1,6 @@
-# Ionisation Energy — Chemingo 基础题库
+# Ionisation Energy — Chemingo 基础题库（待审核）
+
+**发布状态：等待教师确认题库；未获批准不得上线。**
 
 **64 题，8 关，每关 8 题：先教学卡片，再 3 道引导题和 5 道练习。**
 

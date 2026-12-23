@@ -18,7 +18,7 @@ test('teacher endpoint combines chapters by student, namespaces levels and maps 
     ChemingoPeriodicity: globalThis.ChemingoPeriodicity,
     ChemingoStoichiometry: globalThis.ChemingoStoichiometry,
     Response, attachStudent() { throw new Error('Student auth should not run'); },
-    Deno: { env: { get: key => key === 'TEACHER_TOKEN' ? 'test-token' : '' }, serve: fn => { handler = fn; } },
+    Deno: { env: { get: key => key === 'TEACHER_TOKEN' ? 'test-token' : key === 'ENABLE_IONISATION_GAME' ? 'true' : '' }, serve: fn => { handler = fn; } },
     createClient: () => ({ from: table => ({ select: async () => ({ data: [{ student_id: 1,
       students: { name: 'Demo', student_no: '1' }, state: {
         contentVersion: table === 'ionisation_game_profiles' ? 1 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},

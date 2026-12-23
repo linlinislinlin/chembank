@@ -2,6 +2,10 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { attachStudent } from "../_shared/student-session.ts";
 import { levels, publicLevels, rankUnit, updateGame } from "./game.mjs";
 
+import { levels as bondingLevels, restoreProfile } from "../bonding-game/game.mjs";
+import "../../../predict-products-data.js";
+import "../../../stoichiometry-data.js";
+
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { autoRefreshToken: false, persistSession: false } });
 const headers = {
@@ -30,25 +34,45 @@ Deno.serve(async (req) => {
     let difference = expected.length ^ supplied.length;
     for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
     if (!expected || difference !== 0) return reply(401, { error: "Teacher sign-in required." });
-    const { data, error } = await db.from("formula_game_profiles")
-      .select("state,students!inner(name, class_name, student_no)");
-    if (error) return reply(503, { error: "Could not load game results." });
-    return reply(200, {
-      levels: levels.map(level => ({
-        id: level.id, title: level.title,
-        questions: level.questions.map(q => ({ type: q.type, prompt: q.prompt, display: q.display })),
-      })),
-      students: (data ?? []).map(row => ({
-        student: row.students,
-        nickname: row.state.name,
-        records: row.state.records,
-        runs: Object.fromEntries(Object.entries(row.state.runs ?? {}).map(([id, value]) => {
-          const run = value as { index: number; score: number; elapsed: number };
-          return [id, { index: run.index, score: run.score, elapsed: run.elapsed }];
+    const units = [
+      { id: "formula", title: "Chemical Formula", levels, restore: (state: any) => state },
+      { id: "bonding", title: "Bonding & Structure", levels: bondingLevels, restore: restoreProfile },
+      { id: "periodicity", title: "Periodicity", ...Reflect.get(globalThis, "ChemingoPeriodicity"), restore: Reflect.get(globalThis, "ChemingoPeriodicity").restoreProgress },
+      { id: "stoichiometry", title: "Stoichiometry", ...Reflect.get(globalThis, "ChemingoStoichiometry"), restore: Reflect.get(globalThis, "ChemingoStoichiometry").restoreProgress },
+    ];
+    const students = new Map();
+    const teacherLevels = [];
+    for (const unit of units) {
+      const { data, error } = await db.from(`${unit.id}_game_profiles`)
+        .select("student_id,state,students!inner(name, class_name, student_no)");
+      if (error) return reply(503, { error: `Could not load ${unit.title} results.` });
+      const key = (id: string) => `${unit.id}:${id}`;
+      teacherLevels.push(...unit.levels.map((level: any) => ({
+        id: key(level.id), title: `${unit.title} · ${level.title}`,
+        questions: level.questions.map((q: any) => ({
+          id: q.id, type: q.type,
+          prompt: q.prompt || `${q.name}, ${q.substance}${q.state ? `(${q.state})` : ""}`,
+          display: q.display ?? q.correct ?? q.answer ?? "",
         })),
-        history: Array.isArray(row.state.history) ? row.state.history : [],
-      })),
-    });
+      })));
+      for (const row of data ?? []) {
+        const profile = unit.restore(row.state);
+        let player = students.get(row.student_id);
+        if (!player) {
+          player = { student: row.students, nickname: "", records: {}, history: [] };
+          students.set(row.student_id, player);
+        }
+        if (profile.name && !player.nickname) player.nickname = profile.name;
+        for (const [id, record] of Object.entries(profile.records ?? {})) player.records[key(id)] = record;
+        for (const h of profile.history ?? []) {
+          const level = unit.levels.find((l: any) => l.id === h.levelId);
+          const index = h.questionId ? level?.questions.findIndex((q: any) => q.id === h.questionId) : h.index;
+          if (!level || !Number.isInteger(index) || index < 0 || index >= level.questions.length) continue;
+          player.history.push({ ...h, levelId: key(h.levelId), index });
+        }
+      }
+    }
+    return reply(200, { levels: teacherLevels, students: [...students.values()] });
   }
   if (!["state", "nickname", "start", "answer"].includes(String(input.action))) {
     return reply(400, { error: "Unknown action." });

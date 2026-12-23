@@ -258,9 +258,9 @@
 
   <!-- Chemingo 化学式游戏：学生逐题作答记录 -->
   <div class="card" id="chemigoCard">
-    <h2>Chemingo 化学式游戏记录 <a href="formula-game-admin.html" style="float:right;font-weight:400;font-size:12px">Chemingo 成绩页 →</a></h2>
+    <h2>Chemingo 各章节游戏记录 <a href="formula-game-admin.html" style="float:right;font-weight:400;font-size:12px">Chemingo 成绩页 →</a></h2>
     <div class="small-note" style="margin:0 0 12px">
-      学生在 Chemingo（Writing Chemical Formula）里每一道题的作答记录：谁做了哪题、填了什么答案、对错和时间。点学生那一行可展开逐题明细。
+      学生在 Chemingo（Chemical Formula、Bonding & Structure、Periodicity、Stoichiometry）里每一道题的作答记录：谁做了哪题、填了什么答案、对错和时间。点学生那一行可展开逐题明细。
     </div>
     <div class="err" id="chemigoErr" style="display:none"></div>
     <div id="chemigoLoading" class="empty">正在加载 Chemingo 记录…</div>
@@ -278,7 +278,7 @@
       </div>
       <h3 class="chemigo-h">学生逐题记录</h3>
       <table>
-        <thead><tr><th>学生</th><th>班级</th><th>昵称</th><th>已练题目</th><th>作答次数</th><th>答对</th><th>正确率</th><th>完成关卡</th><th>最近作答</th></tr></thead>
+        <thead><tr><th>学生</th><th>昵称</th><th>已练题目</th><th>作答次数</th><th>答对</th><th>正确率</th><th>完成关卡</th><th>最近作答</th></tr></thead>
         <tbody id="chemigoStuRows"></tbody>
       </table>
       <div class="empty" id="chemigoEmpty" style="display:none">还没有学生做过 Chemingo。</div>
@@ -1172,7 +1172,8 @@ async function loadChemigoStats() {
       const records = player.records || {};
       const completed = Object.keys(records).filter(id => {
         const lv = chemigoLevelById(id);
-        return lv && records[id] && records[id].total === lv.questions.length;
+        // records 仅在完整完成一轮（含错题回顾）后写入；题库扩充不应抹去历史完成成绩。
+        return lv && records[id] && Number.isInteger(records[id].total) && records[id].total > 0;
       }).length;
       return {
         name: student.name || "", class_name: student.class_name || "", student_no: student.student_no || "",
@@ -1230,7 +1231,6 @@ function renderChemigo() {
     tr.innerHTML =
       '<td><span class="caret">▶</span> ' + esc(s.name || "—") +
         (s.student_no ? '<span class="muted" style="font-size:11px"> · ' + esc(s.student_no) + '</span>' : '') + '</td>' +
-      '<td>' + esc(s.class_name || "—") + '</td>' +
       '<td>' + esc(s.nickname || "—") + '</td>' +
       '<td>' + s.unique + '</td>' +
       '<td>' + s.total + '</td>' +
@@ -1242,7 +1242,7 @@ function renderChemigo() {
     const detail = document.createElement("tr");
     detail.className = "stu-detail";
     const td = document.createElement("td");
-    td.colSpan = 9;
+    td.colSpan = 8;
     if (!s.hist.length) {
       td.innerHTML = '<div class="muted">暂无逐题记录' +
         (Object.keys(s.records).length ? '（这些关卡成绩是在逐题记录功能上线前完成的）' : '') + '。</div>';
@@ -1271,6 +1271,9 @@ function renderChemigo() {
 
   // 题目分析（按每位学生最新一次作答）
   const byQ = new Map();
+  chemigoState.levels.forEach(level => level.questions.forEach((q, index) => {
+    byQ.set(level.id + "#" + index, { levelId: level.id, index, attempts: 0, correct: 0, who: [] });
+  }));
   const order = new Map(chemigoState.levels.map((l, i) => [l.id, i]));
   listed.forEach(s => {
     const seen = new Set();
@@ -1292,7 +1295,7 @@ function renderChemigo() {
   for (const q of arr) {
     const meta = chemigoQuestion(q.levelId, q.index);
     const wrong = q.attempts - q.correct;
-    const acc = Math.round(q.correct / q.attempts * 100);
+    const acc = q.attempts ? Math.round(q.correct / q.attempts * 100) + "%" : "—";
     const tr = document.createElement("tr");
     tr.innerHTML =
       '<td>' + esc(meta.levelTitle) + '</td>' +
@@ -1300,7 +1303,7 @@ function renderChemigo() {
       '<td>' + q.attempts + '</td>' +
       '<td class="green">' + q.correct + '</td>' +
       '<td class="' + (wrong ? 'red' : '') + '">' + wrong + '</td>' +
-      '<td>' + acc + '%</td><td></td>';
+      '<td>' + acc + '</td><td></td>';
     const cell = tr.lastElementChild;
     const det = document.createElement("details");
     const sum = document.createElement("summary");

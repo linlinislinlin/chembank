@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
       { id: "periodicity", title: "Periodicity", ...Reflect.get(globalThis, "ChemingoPeriodicity"), restore: Reflect.get(globalThis, "ChemingoPeriodicity").restoreProgress },
       { id: "stoichiometry", title: "Stoichiometry", ...Reflect.get(globalThis, "ChemingoStoichiometry"), restore: Reflect.get(globalThis, "ChemingoStoichiometry").restoreProgress },
     ];
-    if (Deno.env.get("ENABLE_IONISATION_GAME") === "true") units.push({ id: "ionisation", title: "Ionisation Energy", levels: ionisationLevels, restore: restoreIonisation });
+    units.push({ id: "ionisation", title: "Radius & Ionisation Energy", levels: ionisationLevels, restore: restoreIonisation });
     const students = new Map();
     const teacherLevels = [];
     for (const unit of units) {
@@ -54,7 +54,8 @@ Deno.serve(async (req) => {
         id: key(level.id), title: `${unit.title} · ${level.title}`,
         questions: level.questions.map((q: any) => ({
           id: q.id, type: q.type,
-          prompt: q.prompt || `${q.name}, ${q.substance}${q.state ? `(${q.state})` : ""}`,
+          prompt: (q.prompt || `${q.name}, ${q.substance}${q.state ? `(${q.state})` : ""}`)
+            + (q.steps ? "\n" + q.steps.map((step: string) => step.replace(/\{\{(\d+)\}\}/g, "($1) ____")).join("\n") : ""),
           display: q.display ?? q.correct ?? q.answer ?? "",
         })),
       })));

@@ -13,17 +13,20 @@ const source = readFileSync(new URL('../stats.html', import.meta.url), 'utf8');
 test('teacher endpoint combines chapters by student, namespaces levels and maps bonding question IDs', async () => {
   const code = readFileSync(new URL('../supabase/functions/formula-game/index.ts', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '');
   let handler;
+  const clozeLevel = ionisationLevels.find(l => l.questions.some(q => q.type === 'word_bank'));
+  const cloze = clozeLevel.questions.find(q => q.type === 'word_bank');
+  const blankResults = [{ id: '1', selected: 'greater', expected: 'weaker', correct: false }];
   const context = {
     levels, publicLevels, rankUnit, updateGame, bondingLevels, restoreProfile, ionisationLevels, restoreIonisation,
     ChemingoPeriodicity: globalThis.ChemingoPeriodicity,
     ChemingoStoichiometry: globalThis.ChemingoStoichiometry,
     Response, attachStudent() { throw new Error('Student auth should not run'); },
-    Deno: { env: { get: key => key === 'TEACHER_TOKEN' ? 'test-token' : key === 'ENABLE_IONISATION_GAME' ? 'true' : '' }, serve: fn => { handler = fn; } },
+    Deno: { env: { get: key => key === 'TEACHER_TOKEN' ? 'test-token' : '' }, serve: fn => { handler = fn; } },
     createClient: () => ({ from: table => ({ select: async () => ({ data: [{ student_id: 1,
       students: { name: 'Demo', student_no: '1' }, state: {
-        contentVersion: table === 'ionisation_game_profiles' ? 1 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},
+        contentVersion: table === 'ionisation_game_profiles' ? 3 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},
         history: table === 'bonding_game_profiles' ? [{ levelId: bondingLevels[0].id, index: 99,
-          questionId: bondingLevels[0].questions[0].id, answer: 'a', correct: true, at: 1 }] : table === 'ionisation_game_profiles' ? [{ levelId: ionisationLevels[0].id, questionId: ionisationLevels[0].questions[7].id, index: 7, answer: 'My IE definition', correct: null, at: 2 }] : [],
+          questionId: bondingLevels[0].questions[0].id, answer: 'a', correct: true, at: 1 }] : table === 'ionisation_game_profiles' ? [{ levelId: ionisationLevels[0].id, questionId: ionisationLevels[0].questions[7].id, index: 7, answer: 'My IE definition', correct: null, at: 2 }, { levelId: clozeLevel.id, questionId: cloze.id, index: 99, answer: 'greater', correct: false, at: 3, blankResults }] : [],
       } }], error: null }) }) }),
   };
   vm.runInNewContext(stripTypeScriptTypes(code), context);
@@ -39,6 +42,11 @@ test('teacher endpoint combines chapters by student, namespaces levels and maps 
   for (const unit of ['formula', 'bonding', 'periodicity', 'stoichiometry', 'ionisation']) {
     assert.ok(data.levels.some(level => level.id.startsWith(unit + ':')));
   }
+  const ieLevels = data.levels.filter(l => l.id.startsWith('ionisation:'));
+  assert.equal(ieLevels.length, 6);
+  assert.equal(ieLevels.reduce((n, l) => n + l.questions.length, 0), 142);
+  assert.match(ieLevels.flatMap(l => l.questions).find(q => q.id === cloze.id).prompt, /\(1\) ____/);
+  assert.deepEqual(data.students[0].history.find(h => h.questionId === cloze.id).blankResults, blankResults);
   assert.equal(new Set(data.levels.map(level => level.id)).size, data.levels.length);
 });
 
@@ -70,4 +78,16 @@ test('stats counts legacy completed levels, shows unanswered chapters and latest
   assert.match(nodes.get('chemigoSummary').innerHTML, /50%/); // 1 right / 2 auto-graded; ungraded answer excluded
   assert.equal(nodes.get('chemigoStuRows').children[1].children[0].colSpan, 8);
   assert.ok(!source.includes('<th>学生</th><th>班级</th><th>昵称</th>'));
+});
+
+test('word-bank statistics display the selected word and expected correction for every blank', () => {
+  const start = source.indexOf('function chemigoBlankDetails(');
+  const end = source.indexOf('async function loadChemigoStats', start);
+  const context = { esc: value => String(value ?? '').replaceAll('<', '&lt;') };
+  vm.runInNewContext(source.slice(start, end), context);
+  const html = context.chemigoBlankDetails({blankResults: [{ id: 1, selected: '<greater>', expected: 'weaker', correct: false }, { id: 2, selected: 'lower', expected: 'lower', correct: true }]});
+  assert.match(html, /1 \/ 2/);
+  assert.match(html, /&lt;greater> → weaker/);
+  assert.match(html, /lower ✓/);
+  assert.equal(context.chemigoBlankDetails({}), '');
 });

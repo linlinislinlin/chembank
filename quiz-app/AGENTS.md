@@ -11,6 +11,12 @@ The user requires all future Chemingo levels and chapters to appear in `stats.ht
 - Add coverage to `tests/stats-chemingo.test.mjs` for new chapters and migrations. Verify that the new chapter's answers and completions appear under the same student as existing chapters before considering the work complete.
 - Keep `stats.html` and `site/stats.html` synchronized and publish the required frontend and backend updates together.
 
-## Question-bank approval before publishing
+## Publication approval
 
-The user requires reviewing and confirming a new question bank before it goes online. Keep new chapters and question banks as local drafts until the user explicitly approves publication. A request to build a game later is not permission to publish it now. Ionisation Energy is awaiting approval: keep its public pages, navigation entry and teacher aggregation disabled. Do not enable `ENABLE_IONISATION_GAME` before explicit user approval.
+The user has explicitly approved publication of Radius & Ionisation Energy, including its current six-level bank, periodic-table reference, one-tap comparisons and automatic word-bank marking. Publish the frontend, student endpoint and teacher statistics together. Future new question banks still require the user's review and explicit publication approval.
+
+## Combined Radius & Ionisation Energy
+
+One continuous topic: three radius levels (70 questions: 24/24/22), then three IE levels (72 questions: 24 each). Teach each subtopic before its guided questions. Explanations use word-bank cloze questions with distractors, with automatic per-blank marking. Preserve the local preview as a separate development-only server; never copy simulated progress, local configuration or preview actions into the public site.
+
+Two-particle radius comparisons and two-element IE comparisons use exactly two particle/element choices and submit on one tap (including guided comparison questions). Other MCQs retain select-then-check. Keep a collapsible/openable periodic-table reference accessible during questions.

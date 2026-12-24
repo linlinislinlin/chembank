@@ -1,12 +1,14 @@
+import { levels as atomicSizeLevels } from "../atomic-size-game/questions.mjs";
+
 // Original Chemingo IE bank; keep answer keys on the server.
 export const metadata = {
-  "id": "ionisation",
-  "title": "Ionisation Energy",
-  "version": 1,
+  "id": "radius-ionisation",
+  "title": "Radius & Ionisation Energy",
+  "version": 3,
   "language": "en",
   "audience": "Foundation-level Cambridge International AS Chemistry",
-  "scope": "9701 (2025–2027) 1.4.1–1.4.8; ground-state atoms/ions, hydrogen to krypton only.",
-  "assessment": "MCQ/text/equation answers are automatically marked. Free short answers receive a model answer and marking points; stored as ungraded, excluded from automatic accuracy.",
+  "scope": "9701 (2025–2027): radius and electron counts (1.1.6–1.1.7), then ionisation energy (1.4.1–1.4.8). IE examples use ground-state atoms/ions, hydrogen to krypton.",
+  "assessment": "All questions are automatically marked. Explanation questions use word-bank selection; each blank receives feedback. The question counts as correct only when every blank is correct.",
   "sourceDeck": {
     "path": "/Users/tsinglan-school/Desktop/QLS/AS/1 Atomic structure/New 1.4 Ionisation energy.pptx",
     "slides": [
@@ -28,13 +30,16 @@ export const metadata = {
       "title": "Cambridge 9701 syllabus 2025–2027, section 1.4 and data section",
       "url": "https://pastpapers.co/caie/A-Level/Chemistry-9701/Syllabus%20%26%20Specimen/9701_y25-27_sy.pdf"
     }
-  ]
+  ],
+  "status": "approved-for-publication",
+  "delivery": "Three levels of 24 questions. Teach each subtopic immediately before its guided questions. Original question IDs retained.",
+  "publication": "The user approved the current question bank, game UI and online publication with teacher statistics."
 };
-export const levels = [
+export const ionisationLevels = [
   {
-    "id": "ie-meaning",
-    "title": "What is first ionisation energy?",
-    "description": "Build the definition one piece at a time.",
+    "id": "ie-foundations",
+    "title": "IE foundations & across a period",
+    "description": "Define IE, follow nuclear attraction and explain the general period trend.",
     "studyNotes": [
       {
         "title": "Remove an electron",
@@ -50,15 +55,117 @@ export const levels = [
         "title": "Units and sign",
         "body": "Molar ionisation energies are positive and are normally expressed in kJ mol⁻¹. Energy is supplied to separate an electron from the nucleus.",
         "example": "The equation shows one particle; the molar value refers to one mole of such events."
+      },
+      {
+        "title": "Attraction",
+        "body": "The positive nucleus attracts negatively charged electrons. Stronger attraction means more energy is required to remove an electron.",
+        "example": "Stronger attraction → higher IE."
+      },
+      {
+        "title": "Compare one factor at a time",
+        "body": "At comparable distance and shielding, greater nuclear charge increases attraction. Greater electron–nucleus distance or greater shielding reduces attraction.",
+        "example": "More inner-shell shielding → weaker attraction → lower IE, if other factors are comparable."
+      },
+      {
+        "title": "Keep the nucleus fixed during ionisation",
+        "body": "Removing an electron does not change proton number. A more positively charged ion attracts its remaining electrons more strongly.",
+        "example": "Mg and Mg⁺ both have 12 protons."
+      },
+      {
+        "title": "A general trend",
+        "body": "First IE generally increases from left to right across a period. It does not increase at every single step.",
+        "example": "Na generally has a lower IE₁ than Cl."
+      },
+      {
+        "title": "The reasoning chain",
+        "body": "Proton number increases. Electrons enter the same principal shell, with similar inner-shell shielding. Greater effective nuclear attraction holds the outer electron more strongly.",
+        "example": "Nuclear charge increases → stronger attraction → more energy required."
+      },
+      {
+        "title": "Use “similar”, not “zero”",
+        "body": "Inner-shell shielding changes little across a main-group period. Electrons still repel one another; shielding has not disappeared.",
+        "example": "Na and Mg both have the same neon-like inner core."
       }
     ],
-    "sourceSlides": [
-      16
+    "sections": [
+      {
+        "id": "ie-meaning",
+        "title": "What is first ionisation energy?",
+        "studyNotes": [
+          {
+            "title": "Remove an electron",
+            "body": "Ionisation here means removing an electron, not adding one. The attraction to the positive nucleus must be overcome.",
+            "example": "Na(g) → Na⁺(g) + e⁻"
+          },
+          {
+            "title": "The full first-IE definition",
+            "body": "First ionisation energy is the energy required to remove one electron from each atom in one mole of gaseous atoms, forming one mole of gaseous 1+ ions. All species start in their ground state.",
+            "example": "Remember: energy; one electron from each atom; one mole; gaseous atoms; gaseous 1+ ions."
+          },
+          {
+            "title": "Units and sign",
+            "body": "Molar ionisation energies are positive and are normally expressed in kJ mol⁻¹. Energy is supplied to separate an electron from the nucleus.",
+            "example": "The equation shows one particle; the molar value refers to one mole of such events."
+          }
+        ]
+      },
+      {
+        "id": "ie-attraction",
+        "title": "What controls IE?",
+        "studyNotes": [
+          {
+            "title": "Attraction",
+            "body": "The positive nucleus attracts negatively charged electrons. Stronger attraction means more energy is required to remove an electron.",
+            "example": "Stronger attraction → higher IE."
+          },
+          {
+            "title": "Compare one factor at a time",
+            "body": "At comparable distance and shielding, greater nuclear charge increases attraction. Greater electron–nucleus distance or greater shielding reduces attraction.",
+            "example": "More inner-shell shielding → weaker attraction → lower IE, if other factors are comparable."
+          },
+          {
+            "title": "Keep the nucleus fixed during ionisation",
+            "body": "Removing an electron does not change proton number. A more positively charged ion attracts its remaining electrons more strongly.",
+            "example": "Mg and Mg⁺ both have 12 protons."
+          }
+        ]
+      },
+      {
+        "id": "ie-across",
+        "title": "IE across a period",
+        "studyNotes": [
+          {
+            "title": "A general trend",
+            "body": "First IE generally increases from left to right across a period. It does not increase at every single step.",
+            "example": "Na generally has a lower IE₁ than Cl."
+          },
+          {
+            "title": "The reasoning chain",
+            "body": "Proton number increases. Electrons enter the same principal shell, with similar inner-shell shielding. Greater effective nuclear attraction holds the outer electron more strongly.",
+            "example": "Nuclear charge increases → stronger attraction → more energy required."
+          },
+          {
+            "title": "Use “similar”, not “zero”",
+            "body": "Inner-shell shielding changes little across a main-group period. Electrons still repel one another; shielding has not disappeared.",
+            "example": "Na and Mg both have the same neon-like inner core."
+          }
+        ]
+      }
     ],
     "syllabus": [
       1,
       2,
-      5
+      3,
+      4,
+      5,
+      6
+    ],
+    "sourceSlides": [
+      16,
+      17,
+      18,
+      19,
+      27
     ],
     "questions": [
       {
@@ -94,7 +201,8 @@ export const levels = [
         ],
         "answers": [
           "d"
-        ]
+        ],
+        "sectionId": "ie-meaning"
       },
       {
         "id": "ie-meaning-02",
@@ -112,7 +220,8 @@ export const levels = [
         "answers": [
           "gaseous",
           "gas"
-        ]
+        ],
+        "sectionId": "ie-meaning"
       },
       {
         "id": "ie-meaning-03",
@@ -130,7 +239,8 @@ export const levels = [
         "answers": [
           "one",
           "1"
-        ]
+        ],
+        "sectionId": "ie-meaning"
       },
       {
         "id": "ie-meaning-04",
@@ -164,7 +274,8 @@ export const levels = [
         ],
         "answers": [
           "a"
-        ]
+        ],
+        "sectionId": "ie-meaning"
       },
       {
         "id": "ie-meaning-05",
@@ -183,7 +294,8 @@ export const levels = [
           "Mg+(g)",
           "Mg^+(g)",
           "Mg1+(g)"
-        ]
+        ],
+        "sectionId": "ie-meaning"
       },
       {
         "id": "ie-meaning-06",
@@ -217,14 +329,15 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-meaning"
       },
       {
         "id": "ie-meaning-07",
         "type": "text",
         "prompt": "Energy must be supplied for ionisation, so IE values are ____.",
-        "display": "positive",
-        "note": "Removing an electron requires energy to overcome its attraction to the nucleus.",
+        "display": "positive / endothermic",
+        "note": "Ionisation energy has a positive value because energy is supplied to overcome nuclear attraction. The ionisation process is endothermic. Accept either positive or endothermic here.",
         "phase": "practice",
         "syllabus": [
           1,
@@ -233,64 +346,83 @@ export const levels = [
         ],
         "answers": [
           "positive",
-          "+"
-        ]
+          "+",
+          "endothermic"
+        ],
+        "sectionId": "ie-meaning"
       },
       {
         "id": "ie-meaning-08",
-        "type": "short_answer",
-        "prompt": "Define first ionisation energy.",
-        "display": "The energy required to remove one electron from each atom in one mole of gaseous atoms to form one mole of gaseous 1+ ions.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "type": "word_bank",
+        "prompt": "Complete the definition of first ionisation energy.",
+        "display": "1. remove; 2. one; 3. gaseous; 4. 1+",
+        "note": "The definition requires removal of one electron per atom from one mole of gaseous atoms, producing gaseous 1+ ions.",
         "phase": "practice",
         "syllabus": [
           1,
           2,
           5
         ],
-        "markingPoints": [
-          "Energy required to remove one electron from each atom.",
-          "One mole of gaseous atoms.",
-          "Formation of one mole of gaseous 1+ ions."
+        "steps": [
+          "The energy required to {{1}} one electron from each atom in {{2}} mole of {{3}} atoms, forming one mole of gaseous {{4}} ions."
         ],
-        "marks": 3,
-        "assessment": "ungraded-model-answer",
-        "hint": "Start: The energy required to remove…"
-      }
-    ]
-  },
-  {
-    "id": "ie-attraction",
-    "title": "What controls IE?",
-    "description": "Link nuclear charge, distance and shielding to electron removal.",
-    "studyNotes": [
-      {
-        "title": "Attraction",
-        "body": "The positive nucleus attracts negatively charged electrons. Stronger attraction means more energy is required to remove an electron.",
-        "example": "Stronger attraction → higher IE."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "one"
+          },
+          {
+            "id": "w4",
+            "text": "1+"
+          },
+          {
+            "id": "w6",
+            "text": "two"
+          },
+          {
+            "id": "w8",
+            "text": "1−"
+          },
+          {
+            "id": "w1",
+            "text": "remove"
+          },
+          {
+            "id": "w3",
+            "text": "gaseous"
+          },
+          {
+            "id": "w5",
+            "text": "add"
+          },
+          {
+            "id": "w7",
+            "text": "solid"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-meaning"
       },
-      {
-        "title": "Compare one factor at a time",
-        "body": "At comparable distance and shielding, greater nuclear charge increases attraction. Greater electron–nucleus distance or greater shielding reduces attraction.",
-        "example": "More inner-shell shielding → weaker attraction → lower IE, if other factors are comparable."
-      },
-      {
-        "title": "Keep the nucleus fixed during ionisation",
-        "body": "Removing an electron does not change proton number. A more positively charged ion attracts its remaining electrons more strongly.",
-        "example": "Mg and Mg⁺ both have 12 protons."
-      }
-    ],
-    "sourceSlides": [
-      17,
-      18,
-      19
-    ],
-    "syllabus": [
-      4,
-      5,
-      6
-    ],
-    "questions": [
       {
         "id": "ie-attraction-01",
         "type": "mcq",
@@ -324,7 +456,8 @@ export const levels = [
         ],
         "answers": [
           "d"
-        ]
+        ],
+        "sectionId": "ie-attraction"
       },
       {
         "id": "ie-attraction-02",
@@ -343,7 +476,8 @@ export const levels = [
           "higher",
           "greater",
           "larger"
-        ]
+        ],
+        "sectionId": "ie-attraction"
       },
       {
         "id": "ie-attraction-03",
@@ -378,7 +512,8 @@ export const levels = [
         ],
         "answers": [
           "b"
-        ]
+        ],
+        "sectionId": "ie-attraction"
       },
       {
         "id": "ie-attraction-04",
@@ -397,7 +532,8 @@ export const levels = [
           "greater",
           "larger",
           "increase"
-        ]
+        ],
+        "sectionId": "ie-attraction"
       },
       {
         "id": "ie-attraction-05",
@@ -413,7 +549,8 @@ export const levels = [
         ],
         "answers": [
           "easier"
-        ]
+        ],
+        "sectionId": "ie-attraction"
       },
       {
         "id": "ie-attraction-06",
@@ -447,7 +584,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-attraction"
       },
       {
         "id": "ie-attraction-07",
@@ -464,61 +602,70 @@ export const levels = [
         "answers": [
           "12",
           "twelve"
-        ]
+        ],
+        "sectionId": "ie-attraction"
       },
       {
         "id": "ie-attraction-08",
-        "type": "short_answer",
-        "prompt": "Why does an electron closer to the nucleus usually need more energy to remove, if shielding is comparable?",
-        "display": "It experiences stronger attraction to the positive nucleus, so more energy is needed to remove it.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "type": "word_bank",
+        "prompt": "Explain why a closer electron needs more energy to remove, if shielding is comparable.",
+        "display": "1. closer; 2. stronger; 3. more",
+        "note": "At comparable shielding, shorter electron–nucleus distance gives stronger attraction, so removal needs more energy.",
         "phase": "practice",
         "syllabus": [
           4,
           5,
           6
         ],
-        "markingPoints": [
-          "Shorter distance gives stronger nuclear attraction.",
-          "More energy is required to overcome this attraction."
+        "steps": [
+          "The electron is {{1}} to the nucleus, so nuclear attraction is {{2}}.",
+          "Therefore, {{3}} energy is required to remove it."
         ],
-        "marks": 2,
-        "assessment": "ungraded-model-answer",
-        "hint": "Use: closer → stronger attraction → …"
-      }
-    ]
-  },
-  {
-    "id": "ie-across",
-    "title": "IE across a period",
-    "description": "Explain the general increase before learning the exceptions.",
-    "studyNotes": [
-      {
-        "title": "A general trend",
-        "body": "First IE generally increases from left to right across a period. It does not increase at every single step.",
-        "example": "Na generally has a lower IE₁ than Cl."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "stronger"
+          },
+          {
+            "id": "w4",
+            "text": "further"
+          },
+          {
+            "id": "w6",
+            "text": "less"
+          },
+          {
+            "id": "w1",
+            "text": "closer"
+          },
+          {
+            "id": "w3",
+            "text": "more"
+          },
+          {
+            "id": "w5",
+            "text": "weaker"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-attraction"
       },
-      {
-        "title": "The reasoning chain",
-        "body": "Proton number increases. Electrons enter the same principal shell, with similar inner-shell shielding. Greater effective nuclear attraction holds the outer electron more strongly.",
-        "example": "Nuclear charge increases → stronger attraction → more energy required."
-      },
-      {
-        "title": "Use “similar”, not “zero”",
-        "body": "Inner-shell shielding changes little across a main-group period. Electrons still repel one another; shielding has not disappeared.",
-        "example": "Na and Mg both have the same neon-like inner core."
-      }
-    ],
-    "sourceSlides": [
-      17,
-      27
-    ],
-    "syllabus": [
-      3,
-      5,
-      6
-    ],
-    "questions": [
       {
         "id": "ie-across-01",
         "type": "text",
@@ -536,7 +683,8 @@ export const levels = [
           "increases",
           "increase",
           "rises"
-        ]
+        ],
+        "sectionId": "ie-across"
       },
       {
         "id": "ie-across-02",
@@ -571,7 +719,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-across"
       },
       {
         "id": "ie-across-03",
@@ -591,12 +740,13 @@ export const levels = [
           "constant",
           "the same",
           "unchanged"
-        ]
+        ],
+        "sectionId": "ie-across"
       },
       {
         "id": "ie-across-04",
-        "type": "text",
-        "prompt": "Which has the higher IE₁: Na or Mg? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the higher IE₁: Na or Mg?",
         "display": "Mg",
         "note": "Mg has greater nuclear charge, similar inner shielding and the same outer principal shell.",
         "phase": "practice",
@@ -606,14 +756,25 @@ export const levels = [
           6
         ],
         "answers": [
-          "Mg",
-          "magnesium"
-        ]
+          "Mg"
+        ],
+        "sectionId": "ie-across",
+        "options": [
+          {
+            "value": "Na",
+            "text": "Na"
+          },
+          {
+            "value": "Mg",
+            "text": "Mg"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-across-05",
-        "type": "text",
-        "prompt": "Which has the higher IE₁: Si or P? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the higher IE₁: Si or P?",
         "display": "P",
         "note": "Both remove a 3p electron; increasing nuclear attraction gives P a higher first IE.",
         "phase": "practice",
@@ -623,9 +784,20 @@ export const levels = [
           6
         ],
         "answers": [
-          "P",
-          "phosphorus"
-        ]
+          "P"
+        ],
+        "sectionId": "ie-across",
+        "options": [
+          {
+            "value": "Si",
+            "text": "Si"
+          },
+          {
+            "value": "P",
+            "text": "P"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-across-06",
@@ -659,7 +831,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-across"
       },
       {
         "id": "ie-across-07",
@@ -676,35 +849,89 @@ export const levels = [
         "answers": [
           "more",
           "greater"
-        ]
+        ],
+        "sectionId": "ie-across"
       },
       {
         "id": "ie-across-08",
-        "type": "short_answer",
+        "type": "word_bank",
         "prompt": "Explain why Mg has a higher first IE than Na.",
-        "display": "Mg has greater nuclear charge. The outer electrons occupy the same principal shell and experience similar inner-shell shielding, so Mg attracts its outer electron more strongly and more energy is needed.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "display": "1. Mg; 2. similar; 3. stronger; 4. more",
+        "note": "Mg has greater nuclear charge. With the same outer principal shell and similar inner shielding, stronger attraction raises its first IE.",
         "phase": "practice",
         "syllabus": [
           3,
           5,
           6
         ],
-        "markingPoints": [
-          "Mg has greater nuclear charge.",
-          "Same principal shell and similar inner-shell shielding.",
-          "Stronger attraction means more energy is required."
+        "steps": [
+          "The nuclear charge is higher in {{1}} than in Na.",
+          "The outer electrons occupy the same principal shell and inner-shell shielding is {{2}}.",
+          "The nuclear attraction to the outer electron is {{3}}, so {{4}} energy is needed."
         ],
-        "marks": 3,
-        "assessment": "ungraded-model-answer",
-        "hint": "Use: nuclear charge → shell/shielding → attraction → energy."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "similar"
+          },
+          {
+            "id": "w4",
+            "text": "more"
+          },
+          {
+            "id": "w6",
+            "text": "different"
+          },
+          {
+            "id": "w8",
+            "text": "less"
+          },
+          {
+            "id": "w1",
+            "text": "Mg"
+          },
+          {
+            "id": "w3",
+            "text": "stronger"
+          },
+          {
+            "id": "w5",
+            "text": "Li"
+          },
+          {
+            "id": "w7",
+            "text": "weaker"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-across"
       }
     ]
   },
   {
-    "id": "ie-down",
-    "title": "IE down a group",
-    "description": "Explain why extra shells outweigh the greater nuclear charge.",
+    "id": "ie-trends-exceptions",
+    "title": "Down a group & exceptions",
+    "description": "Explain the down-group trend and the two types of first-IE dip.",
     "studyNotes": [
       {
         "title": "A general decrease",
@@ -715,16 +942,112 @@ export const levels = [
         "title": "Resolve the apparent conflict",
         "body": "Nuclear charge increases down the group too. Increased distance and shielding outweigh this, so attraction to the removed outer electron is weaker.",
         "example": "Do not explain the decrease by claiming that proton number falls."
+      },
+      {
+        "title": "Identify the electron",
+        "body": "Be ends in 2s²; B ends in 2s²2p¹. Mg ends in 3s²; Al ends in 3s²3p¹. Remove the highest-energy occupied electron first.",
+        "example": "The first electron removed from B is in 2p; from Al it is in 3p."
+      },
+      {
+        "title": "Explain the dip",
+        "body": "In these comparisons, the p electron is higher in energy and more shielded/less penetrating than the s electron in the same principal shell. It is easier to remove, outweighing the greater nuclear charge.",
+        "example": "IE₁(B) < IE₁(Be); IE₁(Al) < IE₁(Mg)."
+      },
+      {
+        "title": "Shell versus subshell",
+        "body": "2s and 2p are different subshells of principal shell 2; 3s and 3p belong to shell 3.",
+        "example": "Al does not have an extra occupied principal shell compared with Mg."
+      },
+      {
+        "title": "Fill p orbitals singly first",
+        "body": "A p subshell has three orbitals. In a ground-state p³ arrangement the electrons occupy three separate orbitals with parallel spins; p⁴ contains one pair.",
+        "example": "N 2p: [↑] [↑] [↑]; O 2p: [↑↓] [↑] [↑]."
+      },
+      {
+        "title": "Electron-pair repulsion",
+        "body": "The removed electron from O comes from a doubly occupied 2p orbital. Repulsion between that pair helps removal. The same reasoning applies to P 3p³ and S 3p⁴.",
+        "example": "IE₁(O) < IE₁(N); IE₁(S) < IE₁(P)."
+      },
+      {
+        "title": "Give the mechanism",
+        "body": "“Half-filled is stable” alone does not explain the dip. Identify the paired electrons, their repulsion and easier removal.",
+        "example": "The nucleus still attracts the removed electron; repulsion does not eliminate that attraction."
       }
     ],
-    "sourceSlides": [
-      18,
-      19
+    "sections": [
+      {
+        "id": "ie-down",
+        "title": "IE down a group",
+        "studyNotes": [
+          {
+            "title": "A general decrease",
+            "body": "First IE generally decreases down a group. Atoms gain occupied shells; the outer electron is further away and more shielded.",
+            "example": "Li has a higher IE₁ than Na; Na has a higher IE₁ than K."
+          },
+          {
+            "title": "Resolve the apparent conflict",
+            "body": "Nuclear charge increases down the group too. Increased distance and shielding outweigh this, so attraction to the removed outer electron is weaker.",
+            "example": "Do not explain the decrease by claiming that proton number falls."
+          }
+        ]
+      },
+      {
+        "id": "ie-subshell-dip",
+        "title": "Exceptions · a new p subshell",
+        "studyNotes": [
+          {
+            "title": "Identify the electron",
+            "body": "Be ends in 2s²; B ends in 2s²2p¹. Mg ends in 3s²; Al ends in 3s²3p¹. Remove the highest-energy occupied electron first.",
+            "example": "The first electron removed from B is in 2p; from Al it is in 3p."
+          },
+          {
+            "title": "Explain the dip",
+            "body": "In these comparisons, the p electron is higher in energy and more shielded/less penetrating than the s electron in the same principal shell. It is easier to remove, outweighing the greater nuclear charge.",
+            "example": "IE₁(B) < IE₁(Be); IE₁(Al) < IE₁(Mg)."
+          },
+          {
+            "title": "Shell versus subshell",
+            "body": "2s and 2p are different subshells of principal shell 2; 3s and 3p belong to shell 3.",
+            "example": "Al does not have an extra occupied principal shell compared with Mg."
+          }
+        ]
+      },
+      {
+        "id": "ie-pairing-dip",
+        "title": "Exceptions · paired electrons",
+        "studyNotes": [
+          {
+            "title": "Fill p orbitals singly first",
+            "body": "A p subshell has three orbitals. In a ground-state p³ arrangement the electrons occupy three separate orbitals with parallel spins; p⁴ contains one pair.",
+            "example": "N 2p: [↑] [↑] [↑]; O 2p: [↑↓] [↑] [↑]."
+          },
+          {
+            "title": "Electron-pair repulsion",
+            "body": "The removed electron from O comes from a doubly occupied 2p orbital. Repulsion between that pair helps removal. The same reasoning applies to P 3p³ and S 3p⁴.",
+            "example": "IE₁(O) < IE₁(N); IE₁(S) < IE₁(P)."
+          },
+          {
+            "title": "Give the mechanism",
+            "body": "“Half-filled is stable” alone does not explain the dip. Identify the paired electrons, their repulsion and easier removal.",
+            "example": "The nucleus still attracts the removed electron; repulsion does not eliminate that attraction."
+          }
+        ]
+      }
     ],
     "syllabus": [
       3,
       5,
       6
+    ],
+    "sourceSlides": [
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      25,
+      27
     ],
     "questions": [
       {
@@ -744,7 +1067,8 @@ export const levels = [
           "decreases",
           "decrease",
           "falls"
-        ]
+        ],
+        "sectionId": "ie-down"
       },
       {
         "id": "ie-down-02",
@@ -763,7 +1087,8 @@ export const levels = [
           "further",
           "farther",
           "further away"
-        ]
+        ],
+        "sectionId": "ie-down"
       },
       {
         "id": "ie-down-03",
@@ -798,12 +1123,13 @@ export const levels = [
         ],
         "answers": [
           "b"
-        ]
+        ],
+        "sectionId": "ie-down"
       },
       {
         "id": "ie-down-04",
-        "type": "text",
-        "prompt": "Which has the higher IE₁: Li or Na? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the higher IE₁: Li or Na?",
         "display": "Li",
         "note": "Li has fewer occupied shells, less shielding and a closer outer electron.",
         "phase": "practice",
@@ -813,14 +1139,25 @@ export const levels = [
           6
         ],
         "answers": [
-          "Li",
-          "lithium"
-        ]
+          "Li"
+        ],
+        "sectionId": "ie-down",
+        "options": [
+          {
+            "value": "Li",
+            "text": "Li"
+          },
+          {
+            "value": "Na",
+            "text": "Na"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-down-05",
-        "type": "text",
-        "prompt": "Which has the lower IE₁: Mg or Ca? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the lower IE₁: Mg or Ca?",
         "display": "Ca",
         "note": "The removed electron in Ca is further away and more shielded.",
         "phase": "practice",
@@ -830,9 +1167,20 @@ export const levels = [
           6
         ],
         "answers": [
-          "Ca",
-          "calcium"
-        ]
+          "Ca"
+        ],
+        "sectionId": "ie-down",
+        "options": [
+          {
+            "value": "Mg",
+            "text": "Mg"
+          },
+          {
+            "value": "Ca",
+            "text": "Ca"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-down-06",
@@ -866,7 +1214,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-down"
       },
       {
         "id": "ie-down-07",
@@ -884,62 +1233,91 @@ export const levels = [
           "weaker",
           "less",
           "reduced"
-        ]
+        ],
+        "sectionId": "ie-down"
       },
       {
         "id": "ie-down-08",
-        "type": "short_answer",
+        "type": "word_bank",
         "prompt": "Explain why Na has a lower first IE than Li.",
-        "display": "Na has an additional occupied shell. Its outer electron is further from the nucleus and more shielded. These effects outweigh the greater nuclear charge, so attraction is weaker and less energy is required.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "display": "1. more; 2. further; 3. greater; 4. weaker; 5. less",
+        "note": "Na has an extra occupied shell. Greater outer-electron distance and shielding outweigh its greater nuclear charge, so the attraction is weaker and its first IE is lower.",
         "phase": "practice",
         "syllabus": [
           3,
           5,
           6
         ],
-        "markingPoints": [
-          "Additional occupied shell and greater electron–nucleus distance.",
-          "More shielding outweighs the greater nuclear charge.",
-          "Weaker attraction means less energy is required."
+        "steps": [
+          "Compared with Li, Na has {{1}} occupied electron shells.",
+          "Its outer electron is {{2}} from the nucleus and experiences {{3}} shielding.",
+          "These effects outweigh the greater nuclear charge: attraction is {{4}} and {{5}} energy is needed."
         ],
-        "marks": 3,
-        "assessment": "ungraded-model-answer",
-        "hint": "Use: more shells → distance/shielding → weaker attraction → lower IE."
-      }
-    ]
-  },
-  {
-    "id": "ie-subshell-dip",
-    "title": "Exceptions · a new p subshell",
-    "description": "Explain Be/B and Mg/Al using the electron removed.",
-    "studyNotes": [
-      {
-        "title": "Identify the electron",
-        "body": "Be ends in 2s²; B ends in 2s²2p¹. Mg ends in 3s²; Al ends in 3s²3p¹. Remove the highest-energy occupied electron first.",
-        "example": "The first electron removed from B is in 2p; from Al it is in 3p."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "further"
+          },
+          {
+            "id": "w4",
+            "text": "weaker"
+          },
+          {
+            "id": "w6",
+            "text": "fewer"
+          },
+          {
+            "id": "w8",
+            "text": "reduced"
+          },
+          {
+            "id": "w1",
+            "text": "more"
+          },
+          {
+            "id": "w3",
+            "text": "greater"
+          },
+          {
+            "id": "w5",
+            "text": "less"
+          },
+          {
+            "id": "w7",
+            "text": "closer"
+          },
+          {
+            "id": "w9",
+            "text": "unchanged"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          },
+          {
+            "id": "5"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-down"
       },
-      {
-        "title": "Explain the dip",
-        "body": "In these comparisons, the p electron is higher in energy and more shielded/less penetrating than the s electron in the same principal shell. It is easier to remove, outweighing the greater nuclear charge.",
-        "example": "IE₁(B) < IE₁(Be); IE₁(Al) < IE₁(Mg)."
-      },
-      {
-        "title": "Shell versus subshell",
-        "body": "2s and 2p are different subshells of principal shell 2; 3s and 3p belong to shell 3.",
-        "example": "Al does not have an extra occupied principal shell compared with Mg."
-      }
-    ],
-    "sourceSlides": [
-      21,
-      22,
-      24
-    ],
-    "syllabus": [
-      3,
-      6
-    ],
-    "questions": [
       {
         "id": "ie-subshell-dip-01",
         "type": "text",
@@ -954,7 +1332,8 @@ export const levels = [
         "teachingStep": 1,
         "answers": [
           "2p"
-        ]
+        ],
+        "sectionId": "ie-subshell-dip"
       },
       {
         "id": "ie-subshell-dip-02",
@@ -988,12 +1367,13 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-subshell-dip"
       },
       {
         "id": "ie-subshell-dip-03",
-        "type": "text",
-        "prompt": "Which has the lower IE₁: Be or B? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the lower IE₁: Be or B?",
         "display": "B",
         "note": "B loses a higher-energy 2p electron, giving a dip despite its greater nuclear charge.",
         "phase": "guided",
@@ -1003,9 +1383,20 @@ export const levels = [
         ],
         "teachingStep": 3,
         "answers": [
-          "B",
-          "boron"
-        ]
+          "B"
+        ],
+        "sectionId": "ie-subshell-dip",
+        "options": [
+          {
+            "value": "Be",
+            "text": "Be"
+          },
+          {
+            "value": "B",
+            "text": "B"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-subshell-dip-04",
@@ -1020,12 +1411,13 @@ export const levels = [
         ],
         "answers": [
           "3p"
-        ]
+        ],
+        "sectionId": "ie-subshell-dip"
       },
       {
         "id": "ie-subshell-dip-05",
-        "type": "text",
-        "prompt": "Which has the higher IE₁: Mg or Al? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the higher IE₁: Mg or Al?",
         "display": "Mg",
         "note": "Mg’s removed 3s electron is held more strongly than Al’s higher-energy, more shielded 3p electron.",
         "phase": "practice",
@@ -1034,9 +1426,20 @@ export const levels = [
           6
         ],
         "answers": [
-          "Mg",
-          "magnesium"
-        ]
+          "Mg"
+        ],
+        "sectionId": "ie-subshell-dip",
+        "options": [
+          {
+            "value": "Mg",
+            "text": "Mg"
+          },
+          {
+            "value": "Al",
+            "text": "Al"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-subshell-dip-06",
@@ -1069,7 +1472,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-subshell-dip"
       },
       {
         "id": "ie-subshell-dip-07",
@@ -1084,61 +1488,81 @@ export const levels = [
         ],
         "answers": [
           "p"
-        ]
+        ],
+        "sectionId": "ie-subshell-dip"
       },
       {
         "id": "ie-subshell-dip-08",
-        "type": "short_answer",
+        "type": "word_bank",
         "prompt": "Explain why Al has a lower first IE than Mg.",
-        "display": "Al loses a 3p electron, whereas Mg loses a 3s electron. The 3p electron is higher in energy and more shielded/less penetrating, so it is easier to remove despite Al’s greater nuclear charge.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "display": "1. 3p; 2. 3s; 3. higher; 4. easier",
+        "note": "The 3p electron removed from Al is higher in energy and more shielded/less penetrating than the 3s electron removed from Mg. It is easier to remove.",
         "phase": "practice",
         "syllabus": [
           3,
           6
         ],
-        "markingPoints": [
-          "Identify Al 3p versus Mg 3s.",
-          "3p electron is higher in energy and more shielded/less penetrating.",
-          "Easier removal outweighs the greater nuclear charge."
+        "steps": [
+          "Al loses an electron from {{1}}, whereas Mg loses an electron from {{2}}.",
+          "The electron removed from Al is {{3}} in energy and more shielded, making it {{4}} to remove despite the greater nuclear charge."
         ],
-        "marks": 3,
-        "assessment": "ungraded-model-answer",
-        "hint": "Start: The electron removed from Al is in…"
-      }
-    ]
-  },
-  {
-    "id": "ie-pairing-dip",
-    "title": "Exceptions · paired electrons",
-    "description": "Explain N/O and P/S using repulsion within one orbital.",
-    "studyNotes": [
-      {
-        "title": "Fill p orbitals singly first",
-        "body": "A p subshell has three orbitals. In a ground-state p³ arrangement the electrons occupy three separate orbitals with parallel spins; p⁴ contains one pair.",
-        "example": "N 2p: [↑] [↑] [↑]; O 2p: [↑↓] [↑] [↑]."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "3s"
+          },
+          {
+            "id": "w4",
+            "text": "easier"
+          },
+          {
+            "id": "w6",
+            "text": "2s"
+          },
+          {
+            "id": "w8",
+            "text": "harder"
+          },
+          {
+            "id": "w1",
+            "text": "3p"
+          },
+          {
+            "id": "w3",
+            "text": "higher"
+          },
+          {
+            "id": "w5",
+            "text": "2p"
+          },
+          {
+            "id": "w7",
+            "text": "lower"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-subshell-dip"
       },
-      {
-        "title": "Electron-pair repulsion",
-        "body": "The removed electron from O comes from a doubly occupied 2p orbital. Repulsion between that pair helps removal. The same reasoning applies to P 3p³ and S 3p⁴.",
-        "example": "IE₁(O) < IE₁(N); IE₁(S) < IE₁(P)."
-      },
-      {
-        "title": "Give the mechanism",
-        "body": "“Half-filled is stable” alone does not explain the dip. Identify the paired electrons, their repulsion and easier removal.",
-        "example": "The nucleus still attracts the removed electron; repulsion does not eliminate that attraction."
-      }
-    ],
-    "sourceSlides": [
-      23,
-      25,
-      27
-    ],
-    "syllabus": [
-      3,
-      6
-    ],
-    "questions": [
       {
         "id": "ie-pairing-dip-01",
         "type": "mcq",
@@ -1171,7 +1595,8 @@ export const levels = [
         ],
         "answers": [
           "d"
-        ]
+        ],
+        "sectionId": "ie-pairing-dip"
       },
       {
         "id": "ie-pairing-dip-02",
@@ -1187,12 +1612,13 @@ export const levels = [
         "teachingStep": 2,
         "answers": [
           "repel"
-        ]
+        ],
+        "sectionId": "ie-pairing-dip"
       },
       {
         "id": "ie-pairing-dip-03",
-        "type": "text",
-        "prompt": "Which has the lower IE₁: N or O? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the lower IE₁: N or O?",
         "display": "O",
         "note": "O loses a paired 2p electron; pair repulsion outweighs the increased nuclear charge.",
         "phase": "guided",
@@ -1202,9 +1628,20 @@ export const levels = [
         ],
         "teachingStep": 3,
         "answers": [
-          "O",
-          "oxygen"
-        ]
+          "O"
+        ],
+        "sectionId": "ie-pairing-dip",
+        "options": [
+          {
+            "value": "N",
+            "text": "N"
+          },
+          {
+            "value": "O",
+            "text": "O"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-pairing-dip-04",
@@ -1237,12 +1674,13 @@ export const levels = [
         ],
         "answers": [
           "a"
-        ]
+        ],
+        "sectionId": "ie-pairing-dip"
       },
       {
         "id": "ie-pairing-dip-05",
-        "type": "text",
-        "prompt": "Which has the higher IE₁: P or S? ____",
+        "type": "pair_choice",
+        "prompt": "Which has the higher IE₁: P or S?",
         "display": "P",
         "note": "S loses a paired 3p electron, which is easier to remove because of electron-pair repulsion.",
         "phase": "practice",
@@ -1251,9 +1689,20 @@ export const levels = [
           6
         ],
         "answers": [
-          "P",
-          "phosphorus"
-        ]
+          "P"
+        ],
+        "sectionId": "ie-pairing-dip",
+        "options": [
+          {
+            "value": "P",
+            "text": "P"
+          },
+          {
+            "value": "S",
+            "text": "S"
+          }
+        ],
+        "instructions": "Tap one element to answer."
       },
       {
         "id": "ie-pairing-dip-06",
@@ -1286,7 +1735,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-pairing-dip"
       },
       {
         "id": "ie-pairing-dip-07",
@@ -1301,34 +1751,88 @@ export const levels = [
         ],
         "answers": [
           "easier"
-        ]
+        ],
+        "sectionId": "ie-pairing-dip"
       },
       {
         "id": "ie-pairing-dip-08",
-        "type": "short_answer",
+        "type": "word_bank",
         "prompt": "Explain why S has a lower first IE than P.",
-        "display": "P has 3p³ with singly occupied p orbitals; S has 3p⁴ with a pair in one orbital. Repulsion within that pair makes an electron easier to remove from S, despite its greater nuclear charge.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "display": "1. singly; 2. paired; 3. repulsion; 4. easier",
+        "note": "P has three singly occupied 3p orbitals. S has a pair in one 3p orbital; repulsion within that pair helps removal and lowers first IE.",
         "phase": "practice",
         "syllabus": [
           3,
           6
         ],
-        "markingPoints": [
-          "P has singly occupied 3p orbitals; S has a paired 3p orbital.",
-          "Repulsion between the paired electrons.",
-          "Easier removal despite S’s greater nuclear charge."
+        "steps": [
+          "P has 3p³ with {{1}} occupied p orbitals.",
+          "S has 3p⁴, so one p orbital contains {{2}} electrons.",
+          "Electron-pair {{3}} makes an electron {{4}} to remove from S, despite its greater nuclear charge."
         ],
-        "marks": 3,
-        "assessment": "ungraded-model-answer",
-        "hint": "Use: 3p³ versus 3p⁴ → pair repulsion → easier removal."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "paired"
+          },
+          {
+            "id": "w4",
+            "text": "easier"
+          },
+          {
+            "id": "w6",
+            "text": "unpaired"
+          },
+          {
+            "id": "w8",
+            "text": "harder"
+          },
+          {
+            "id": "w1",
+            "text": "singly"
+          },
+          {
+            "id": "w3",
+            "text": "repulsion"
+          },
+          {
+            "id": "w5",
+            "text": "doubly"
+          },
+          {
+            "id": "w7",
+            "text": "attraction"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-pairing-dip"
       }
     ]
   },
   {
-    "id": "ie-successive",
-    "title": "Successive IE · follow the charges",
-    "description": "Write the correct gaseous ion and explain large jumps.",
+    "id": "ie-successive-data",
+    "title": "Successive IE & data",
+    "description": "Follow ion charges, locate the large jump and infer electron structure.",
     "studyNotes": [
       {
         "title": "One electron per step",
@@ -1344,16 +1848,77 @@ export const levels = [
         "title": "The big jump",
         "body": "A particularly large jump occurs when the next electron must be removed from a lower principal shell, closer to the nucleus with less shielding.",
         "example": "For Mg, the major early jump is between IE₂ and IE₃: two outer electrons have already been removed."
+      },
+      {
+        "title": "Count removals before the jump",
+        "body": "For a main-group element, an early large jump after removing n outer-shell electrons indicates n outer electrons. Use Group 1, 2, then 13–18 for three to eight outer electrons.",
+        "example": "A jump between IE₃ and IE₄ indicates three outer electrons: Group 13, not Group 3."
+      },
+      {
+        "title": "Do not guess the period",
+        "body": "The first large jump alone gives outer-electron count, not the period. To locate the period you need the occupied-shell count or additional identifying information.",
+        "example": "A jump after IE₂ can fit Be, Mg or Ca. Their periods differ."
+      },
+      {
+        "title": "Read a complete schematic sequence",
+        "body": "If all electron removals and shell-boundary jumps are supplied for a main-group atom, read shell populations from outside in, then reverse them. Schematic data below illustrate patterns, not measured values.",
+        "example": "An 11-electron atom with shell-boundary jumps after removals 1 and 9 has outside-in populations 1,8,2: arrangement 2,8,1."
       }
     ],
-    "sourceSlides": [
-      29
+    "sections": [
+      {
+        "id": "ie-successive",
+        "title": "Successive IE · follow the charges",
+        "studyNotes": [
+          {
+            "title": "One electron per step",
+            "body": "The second IE removes one electron from a gaseous 1+ ion, not two electrons at once from a neutral atom. The nth step starts with a gaseous (n−1)+ ion.",
+            "example": "Mg⁺(g) → Mg²⁺(g) + e⁻"
+          },
+          {
+            "title": "Increasing values",
+            "body": "Successive ionisation energies increase as electrons are removed from an increasingly positive ion. Proton number stays fixed; the remaining electrons are attracted more strongly.",
+            "example": "IE₂(Mg) > IE₁(Mg)."
+          },
+          {
+            "title": "The big jump",
+            "body": "A particularly large jump occurs when the next electron must be removed from a lower principal shell, closer to the nucleus with less shielding.",
+            "example": "For Mg, the major early jump is between IE₂ and IE₃: two outer electrons have already been removed."
+          }
+        ]
+      },
+      {
+        "id": "ie-data",
+        "title": "Read the jump · find the structure",
+        "studyNotes": [
+          {
+            "title": "Count removals before the jump",
+            "body": "For a main-group element, an early large jump after removing n outer-shell electrons indicates n outer electrons. Use Group 1, 2, then 13–18 for three to eight outer electrons.",
+            "example": "A jump between IE₃ and IE₄ indicates three outer electrons: Group 13, not Group 3."
+          },
+          {
+            "title": "Do not guess the period",
+            "body": "The first large jump alone gives outer-electron count, not the period. To locate the period you need the occupied-shell count or additional identifying information.",
+            "example": "A jump after IE₂ can fit Be, Mg or Ca. Their periods differ."
+          },
+          {
+            "title": "Read a complete schematic sequence",
+            "body": "If all electron removals and shell-boundary jumps are supplied for a main-group atom, read shell populations from outside in, then reverse them. Schematic data below illustrate patterns, not measured values.",
+            "example": "An 11-electron atom with shell-boundary jumps after removals 1 and 9 has outside-in populations 1,8,2: arrangement 2,8,1."
+          }
+        ]
+      }
     ],
     "syllabus": [
       2,
       4,
       5,
-      6
+      6,
+      7,
+      8
+    ],
+    "sourceSlides": [
+      29
     ],
     "questions": [
       {
@@ -1374,7 +1939,8 @@ export const levels = [
           "Mg²⁺(g)",
           "Mg2+(g)",
           "Mg^2+(g)"
-        ]
+        ],
+        "sectionId": "ie-successive"
       },
       {
         "id": "ie-successive-02",
@@ -1410,7 +1976,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-successive"
       },
       {
         "id": "ie-successive-03",
@@ -1430,7 +1997,8 @@ export const levels = [
           "increase",
           "increases",
           "rise"
-        ]
+        ],
+        "sectionId": "ie-successive"
       },
       {
         "id": "ie-successive-04",
@@ -1449,7 +2017,8 @@ export const levels = [
           "Na⁺(g) → Na²⁺(g) + e⁻",
           "Na+(g) -> Na2+(g) + e-",
           "Na^+(g) -> Na^2+(g) + e-"
-        ]
+        ],
+        "sectionId": "ie-successive"
       },
       {
         "id": "ie-successive-05",
@@ -1468,7 +2037,8 @@ export const levels = [
           "3+",
           "+3",
           "³⁺"
-        ]
+        ],
+        "sectionId": "ie-successive"
       },
       {
         "id": "ie-successive-06",
@@ -1503,7 +2073,8 @@ export const levels = [
         ],
         "answers": [
           "c"
-        ]
+        ],
+        "sectionId": "ie-successive"
       },
       {
         "id": "ie-successive-07",
@@ -1524,14 +2095,15 @@ export const levels = [
           "2 3",
           "2–3",
           "2-3"
-        ]
+        ],
+        "sectionId": "ie-successive"
       },
       {
         "id": "ie-successive-08",
-        "type": "short_answer",
-        "prompt": "Why is the jump from IE₂ to IE₃ for Mg so large?",
-        "display": "After two electrons are removed, Mg²⁺ has no electrons in shell 3. The third electron is removed from shell 2, closer to the nucleus and less shielded, so much more energy is needed.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "type": "word_bank",
+        "prompt": "Explain the large jump between IE₂ and IE₃ of Mg.",
+        "display": "1. second; 2. closer; 3. less; 4. stronger; 5. more",
+        "note": "IE₃ removes an inner-shell electron from Mg²⁺. Smaller distance and reduced shielding give stronger nuclear attraction and a much higher energy requirement.",
         "phase": "practice",
         "syllabus": [
           2,
@@ -1539,47 +2111,72 @@ export const levels = [
           5,
           6
         ],
-        "markingPoints": [
-          "The third electron comes from a lower principal shell.",
-          "It is closer to the nucleus and less shielded.",
-          "Stronger attraction means much more energy is required."
+        "steps": [
+          "The third electron is removed from the {{1}} shell, after both 3s electrons have been removed.",
+          "This electron is {{2}} to the nucleus and experiences {{3}} shielding.",
+          "Nuclear attraction is {{4}}, so {{5}} energy is required."
         ],
-        "marks": 3,
-        "assessment": "ungraded-model-answer",
-        "hint": "Use: inner shell → distance/shielding → attraction → energy."
-      }
-    ]
-  },
-  {
-    "id": "ie-data",
-    "title": "Read the jump · find the structure",
-    "description": "Use successive data to infer outer electrons, configuration and group.",
-    "studyNotes": [
-      {
-        "title": "Count removals before the jump",
-        "body": "For a main-group element, an early large jump after removing n outer-shell electrons indicates n outer electrons. Use Group 1, 2, then 13–18 for three to eight outer electrons.",
-        "example": "A jump between IE₃ and IE₄ indicates three outer electrons: Group 13, not Group 3."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "closer"
+          },
+          {
+            "id": "w4",
+            "text": "stronger"
+          },
+          {
+            "id": "w6",
+            "text": "third"
+          },
+          {
+            "id": "w8",
+            "text": "weaker"
+          },
+          {
+            "id": "w1",
+            "text": "second"
+          },
+          {
+            "id": "w3",
+            "text": "less"
+          },
+          {
+            "id": "w5",
+            "text": "more"
+          },
+          {
+            "id": "w7",
+            "text": "further"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          },
+          {
+            "id": "5"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3",
+          "w4",
+          "w5"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-successive"
       },
-      {
-        "title": "Do not guess the period",
-        "body": "The first large jump alone gives outer-electron count, not the period. To locate the period you need the occupied-shell count or additional identifying information.",
-        "example": "A jump after IE₂ can fit Be, Mg or Ca. Their periods differ."
-      },
-      {
-        "title": "Read a complete schematic sequence",
-        "body": "If all electron removals and shell-boundary jumps are supplied for a main-group atom, read shell populations from outside in, then reverse them. Schematic data below illustrate patterns, not measured values.",
-        "example": "An 11-electron atom with shell-boundary jumps after removals 1 and 9 has outside-in populations 1,8,2: arrangement 2,8,1."
-      }
-    ],
-    "sourceSlides": [
-      29
-    ],
-    "syllabus": [
-      7,
-      8,
-      4
-    ],
-    "questions": [
       {
         "id": "ie-data-01",
         "type": "mcq",
@@ -1613,7 +2210,8 @@ export const levels = [
         ],
         "answers": [
           "d"
-        ]
+        ],
+        "sectionId": "ie-data"
       },
       {
         "id": "ie-data-02",
@@ -1632,7 +2230,8 @@ export const levels = [
           "13",
           "Group 13",
           "group13"
-        ]
+        ],
+        "sectionId": "ie-data"
       },
       {
         "id": "ie-data-03",
@@ -1667,7 +2266,8 @@ export const levels = [
         ],
         "answers": [
           "b"
-        ]
+        ],
+        "sectionId": "ie-data"
       },
       {
         "id": "ie-data-04",
@@ -1685,7 +2285,8 @@ export const levels = [
           "1",
           "Group 1",
           "group1"
-        ]
+        ],
+        "sectionId": "ie-data"
       },
       {
         "id": "ie-data-05",
@@ -1703,7 +2304,8 @@ export const levels = [
           "2,8,2",
           "2 8 2",
           "2.8.2"
-        ]
+        ],
+        "sectionId": "ie-data"
       },
       {
         "id": "ie-data-06",
@@ -1734,7 +2336,8 @@ export const levels = [
             8,
             1
           ]
-        }
+        },
+        "sectionId": "ie-data"
       },
       {
         "id": "ie-data-07",
@@ -1765,28 +2368,281 @@ export const levels = [
             8,
             2
           ]
-        }
+        },
+        "sectionId": "ie-data"
       },
       {
         "id": "ie-data-08",
-        "type": "short_answer",
-        "prompt": "A main-group atom has three occupied shells and a large jump between IE₃ and IE₄. State its group and period, and explain the group.",
-        "display": "Group 13, Period 3. Three electrons are removed before the jump, so there are three outer electrons. Three occupied shells identify Period 3.",
-        "note": "Compare your explanation with the model answer and the marking points.",
+        "type": "word_bank",
+        "prompt": "A main-group atom has three occupied shells and a large jump between IE₃ and IE₄. Complete the explanation.",
+        "display": "1. three; 2. 13; 3. third",
+        "note": "The jump after three removals identifies three outer electrons, hence main-group Group 13. Three occupied shells identify Period 3.",
         "phase": "practice",
         "syllabus": [
           7,
           8,
           4
         ],
-        "markingPoints": [
-          "Group 13: three outer electrons removed before the jump.",
-          "Period 3: three occupied shells."
+        "steps": [
+          "There are {{1}} outer-shell electrons because three electrons are removed before the jump.",
+          "The element is in Group {{2}}.",
+          "Three occupied shells place it in the {{3}} period."
         ],
-        "marks": 2,
-        "assessment": "ungraded-model-answer",
-        "hint": "Give: group; period; one reason for each."
+        "wordBank": [
+          {
+            "id": "w2",
+            "text": "13"
+          },
+          {
+            "id": "w4",
+            "text": "two"
+          },
+          {
+            "id": "w6",
+            "text": "second"
+          },
+          {
+            "id": "w8",
+            "text": "fourth"
+          },
+          {
+            "id": "w1",
+            "text": "three"
+          },
+          {
+            "id": "w3",
+            "text": "third"
+          },
+          {
+            "id": "w5",
+            "text": "2"
+          },
+          {
+            "id": "w7",
+            "text": "14"
+          }
+        ],
+        "blanks": [
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          }
+        ],
+        "answerOrder": [
+          "w1",
+          "w2",
+          "w3"
+        ],
+        "instructions": "Choose a word or phrase for each numbered blank. Use each word at most once. Some words are not needed.",
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-01",
+        "type": "mcq",
+        "prompt": "Which step is represented by X²⁺(g) → X³⁺(g) + e⁻?",
+        "display": "Third ionisation",
+        "note": "The starting ion has already lost two electrons; this step removes the third.",
+        "phase": "practice",
+        "syllabus": [
+          2
+        ],
+        "options": [
+          {
+            "value": "a",
+            "text": "Second ionisation"
+          },
+          {
+            "value": "b",
+            "text": "Third ionisation"
+          },
+          {
+            "value": "c",
+            "text": "Fourth ionisation"
+          },
+          {
+            "value": "d",
+            "text": "First ionisation"
+          }
+        ],
+        "answers": [
+          "b"
+        ],
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-02",
+        "type": "text",
+        "prompt": "A main-group element has a large jump between IE₁ and IE₂. How many outer-shell electrons does it have? ____",
+        "display": "1",
+        "note": "One electron is removed before the next electron must come from an inner shell.",
+        "phase": "practice",
+        "syllabus": [
+          4,
+          7,
+          8
+        ],
+        "answers": [
+          "1"
+        ],
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-03",
+        "type": "mcq",
+        "prompt": "The first four IE values are 500, 1100, 6900 and 9500 kJ mol⁻¹ (illustrative data). Where is the large jump?",
+        "display": "Between IE₂ and IE₃",
+        "note": "The rise from 1100 to 6900 is much larger than the neighbouring rises.",
+        "phase": "practice",
+        "syllabus": [
+          4,
+          7,
+          8
+        ],
+        "options": [
+          {
+            "value": "a",
+            "text": "There is no large jump."
+          },
+          {
+            "value": "b",
+            "text": "Between IE₁ and IE₂"
+          },
+          {
+            "value": "c",
+            "text": "Between IE₂ and IE₃"
+          },
+          {
+            "value": "d",
+            "text": "Between IE₃ and IE₄"
+          }
+        ],
+        "answers": [
+          "c"
+        ],
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-04",
+        "type": "text",
+        "prompt": "A main-group element has a large jump between IE₃ and IE₄. How many outer-shell electrons does it have? ____",
+        "display": "3",
+        "note": "Three outer electrons have been removed before the inner shell is reached.",
+        "phase": "practice",
+        "syllabus": [
+          4,
+          7,
+          8
+        ],
+        "answers": [
+          "3"
+        ],
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-05",
+        "type": "text",
+        "prompt": "A main-group atom has two occupied shells and two outer-shell electrons. Its period number is ____.",
+        "display": "2",
+        "note": "Period number equals the number of occupied principal shells.",
+        "phase": "practice",
+        "syllabus": [
+          4,
+          7,
+          8
+        ],
+        "answers": [
+          "2"
+        ],
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-06",
+        "type": "text",
+        "prompt": "A main-group atom has two occupied shells and two outer-shell electrons. Give its shell arrangement.",
+        "display": "2,2",
+        "note": "The first shell holds two electrons; the two outer electrons occupy the second shell.",
+        "phase": "practice",
+        "syllabus": [
+          4,
+          7,
+          8
+        ],
+        "answers": [
+          "2,2"
+        ],
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-07",
+        "type": "mcq",
+        "prompt": "A main-group atom has shell arrangement 2,8,3. Where is its first large successive-IE jump?",
+        "display": "Between IE₃ and IE₄",
+        "note": "The three third-shell electrons are removed before an electron is removed from the second shell.",
+        "phase": "practice",
+        "syllabus": [
+          4,
+          7,
+          8
+        ],
+        "options": [
+          {
+            "value": "a",
+            "text": "Between IE₄ and IE₅"
+          },
+          {
+            "value": "b",
+            "text": "Between IE₁ and IE₂"
+          },
+          {
+            "value": "c",
+            "text": "Between IE₂ and IE₃"
+          },
+          {
+            "value": "d",
+            "text": "Between IE₃ and IE₄"
+          }
+        ],
+        "answers": [
+          "d"
+        ],
+        "sectionId": "ie-data"
+      },
+      {
+        "id": "ie-data-extra-08",
+        "type": "text",
+        "prompt": "A main-group atom has shell arrangement 2,8,2. Its modern group number is ____.",
+        "display": "2",
+        "note": "Two outer-shell electrons place this main-group element in Group 2.",
+        "phase": "practice",
+        "syllabus": [
+          4,
+          7,
+          8
+        ],
+        "answers": [
+          "2"
+        ],
+        "sectionId": "ie-data"
       }
     ]
   }
 ];
+
+// Preserve the 70 curated radius questions and their stable IDs.
+const radiusQuestions = atomicSizeLevels.flatMap(section => section.questions.map(question => ({ ...question, sectionId: section.id })));
+export const radiusLevels = [
+  { id: 'radius-foundations', title: 'Radius · atoms & ion formation', description: 'Compare atoms by shell count and nuclear attraction; begin forming ions.', start: 0, end: 24 },
+  { id: 'radius-ions', title: 'Radius · ions & electron counts', description: 'Compare ionic sizes and count electrons before using the isoelectronic rule.', start: 24, end: 48 },
+  { id: 'radius-isoelectronic', title: 'Radius · isoelectronic & mixed practice', description: 'Use proton numbers for matched electron arrangements, then choose the correct comparison rule.', start: 48, end: 70 },
+].map(({ start, end, ...level }) => {
+  const questions = radiusQuestions.slice(start, end);
+  const sectionIds = new Set(questions.map(question => question.sectionId));
+  const sections = atomicSizeLevels.filter(section => sectionIds.has(section.id)).map(section => ({ id: section.id, title: section.title, studyNotes: section.studyNotes }));
+  return { ...level, questions, sections, studyNotes: sections.flatMap(section => section.studyNotes), syllabus: ['1.1.6', '1.1.7'] };
+});
+export const levels = [...radiusLevels, ...ionisationLevels];

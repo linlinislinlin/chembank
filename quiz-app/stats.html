@@ -260,7 +260,7 @@
   <div class="card" id="chemigoCard">
     <h2>Chemingo 各章节游戏记录 <a href="formula-game-admin.html" style="float:right;font-weight:400;font-size:12px">Chemingo 成绩页 →</a></h2>
     <div class="small-note" style="margin:0 0 12px">
-      学生在 Chemingo（Chemical Formula、Bonding & Structure、Periodicity、Stoichiometry）里每一道题的作答记录：谁做了哪题、填了什么答案、对错和时间。点学生那一行可展开逐题明细。简答题标为「待评阅」，不计入自动正确率。
+      学生在 Chemingo（Chemical Formula、Bonding & Structure、Periodicity、Stoichiometry、Radius & Ionisation Energy）里每一道题的作答记录：谁做了哪题、填了什么答案、对错和时间。点学生那一行可展开逐题明细。简答题标为「待评阅」，不计入自动正确率。
     </div>
     <div class="err" id="chemigoErr" style="display:none"></div>
     <div id="chemigoLoading" class="empty">正在加载 Chemingo 记录…</div>
@@ -1149,6 +1149,15 @@ function chemigoFmtTime(ms) {
   return p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
+function chemigoBlankDetails(record) {
+  const results = Array.isArray(record.blankResults) ? record.blankResults : [];
+  if (!results.length) return "";
+  const right = results.filter(result => result.correct === true).length;
+  return '<details style="margin-top:6px;white-space:normal"><summary style="cursor:pointer">逐空判分 · ' + right + ' / ' + results.length + '</summary>'
+    + results.map(result => '<div class="' + (result.correct ? 'green' : 'red') + '">第 ' + esc(result.id) + ' 空：'
+      + esc(result.selected) + (result.correct ? ' ✓' : ' → ' + esc(result.expected)) + '</div>').join("") + '</details>';
+}
+
 async function loadChemigoStats() {
   const loading = document.getElementById("chemigoLoading");
   const body = document.getElementById("chemigoBody");
@@ -1255,7 +1264,7 @@ function renderChemigo() {
         html += '<tr><td>' + esc(chemigoFmtTime(h.at)) + '</td>' +
           '<td>' + esc(meta.levelTitle) + '</td>' +
           '<td>' + esc(meta.prompt) + '</td>' +
-          '<td class="chemigo-ans">' + esc(h.answer) + '</td>' +
+          '<td class="chemigo-ans">' + esc(h.answer) + chemigoBlankDetails(h) + '</td>' +
           '<td><span class="chemigo-badge ' + (h.correct == null ? '' : h.correct ? 'ok' : 'bad') + '">' + (h.correct == null ? '待评阅' : h.correct ? '✓ 正确' : '✗ 错误') + '</span></td>' +
           '<td class="chemigo-ans">' + esc(meta.expected || "—") + '</td></tr>';
       }
@@ -1288,7 +1297,7 @@ function renderChemigo() {
       e.attempts++;
       if (typeof h.correct === "boolean") e.graded++; else e.pending++;
       if (h.correct === true) e.correct++;
-      e.who.push({ name: s.name, answer: h.answer, correct: h.correct, at: h.at });
+      e.who.push({ name: s.name, answer: h.answer, correct: h.correct, at: h.at, blankResults: h.blankResults });
     });
   });
   const arr = Array.from(byQ.values()).sort((a, b) =>
@@ -1322,6 +1331,7 @@ function renderChemigo() {
       line.innerHTML = '<span class="nm ' + (w.correct == null ? '' : w.correct ? 'ok' : 'bad') + '">' + esc(w.name) + '</span> 填了 ' +
         '<span class="chemigo-ans">' + esc(w.answer) + '</span>  ' +
         (w.correct == null ? '待评阅 · 参考答案：<span class="chemigo-ans">' + esc(meta.expected || "—") + '</span>' : w.correct ? '✓' : '✗ 正确答案：<span class="chemigo-ans">' + esc(meta.expected || "—") + '</span>');
+      line.innerHTML += chemigoBlankDetails(w);
       wrap.appendChild(line);
     });
     det.appendChild(wrap);

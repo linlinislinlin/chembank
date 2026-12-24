@@ -14,7 +14,6 @@ const reply = (status: number, data: unknown) => Response.json(data, { status, h
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (request.method !== "POST") return reply(405, { error: "Method not allowed." });
-  if (Deno.env.get("ENABLE_IONISATION_GAME") !== "true") return reply(503, { error: "This chapter is awaiting teacher approval." });
   let input: Record<string, unknown>;
   try {
     const text = await request.text();
@@ -27,8 +26,8 @@ Deno.serve(async (request) => {
   if (!["state", "nickname", "start", "answer"].includes(String(input.action))) {
     return reply(400, { error: "Unknown action." });
   }
-  if (input.levelVersion !== 1) {
-    return reply(409, { error: "Ionisation Energy has been updated. Reload the page to continue." });
+  if (input.levelVersion !== 3) {
+    return reply(409, { error: "Radius & Ionisation Energy has been updated. Reload the page to continue." });
   }
   try {
     const student = await attachStudent(db, input);

@@ -1,3 +1,5 @@
+import { aggregateGameStats } from "../_shared/teacher-game-aggregation.mjs";
+import { levels as statesMatterLevels, restoreProfile as restoreStatesMatter } from "../states-matter-game/game.mjs";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { attachStudent } from "../_shared/student-session.ts";
 import { levels, publicLevels, rankUnit, updateGame } from "./game.mjs";
@@ -43,40 +45,9 @@ Deno.serve(async (req) => {
       { id: "stoichiometry", title: "Stoichiometry", ...Reflect.get(globalThis, "ChemingoStoichiometry"), restore: Reflect.get(globalThis, "ChemingoStoichiometry").restoreProgress },
     ];
     units.push({ id: "ionisation", title: "Radius & Ionisation Energy", levels: ionisationLevels, restore: restoreIonisation });
-    const students = new Map();
-    const teacherLevels = [];
-    for (const unit of units) {
-      const { data, error } = await db.from(`${unit.id}_game_profiles`)
-        .select("student_id,state,students!inner(name, class_name, student_no)");
-      if (error) return reply(503, { error: `Could not load ${unit.title} results.` });
-      const key = (id: string) => `${unit.id}:${id}`;
-      teacherLevels.push(...unit.levels.map((level: any) => ({
-        id: key(level.id), title: `${unit.title} · ${level.title}`,
-        questions: level.questions.map((q: any) => ({
-          id: q.id, type: q.type,
-          prompt: (q.prompt || `${q.name}, ${q.substance}${q.state ? `(${q.state})` : ""}`)
-            + (q.steps ? "\n" + q.steps.map((step: string) => step.replace(/\{\{(\d+)\}\}/g, "($1) ____")).join("\n") : ""),
-          display: q.display ?? q.correct ?? q.answer ?? "",
-        })),
-      })));
-      for (const row of data ?? []) {
-        const profile = unit.restore(row.state);
-        let player = students.get(row.student_id);
-        if (!player) {
-          player = { student: row.students, nickname: "", records: {}, history: [] };
-          students.set(row.student_id, player);
-        }
-        if (profile.name && !player.nickname) player.nickname = profile.name;
-        for (const [id, record] of Object.entries(profile.records ?? {})) player.records[key(id)] = record;
-        for (const h of profile.history ?? []) {
-          const level = unit.levels.find((l: any) => l.id === h.levelId);
-          const index = h.questionId ? level?.questions.findIndex((q: any) => q.id === h.questionId) : h.index;
-          if (!level || !Number.isInteger(index) || index < 0 || index >= level.questions.length) continue;
-          player.history.push({ ...h, levelId: key(h.levelId), index });
-        }
-      }
-    }
-    return reply(200, { levels: teacherLevels, students: [...students.values()] });
+    units.push({ id: "states_matter", title: "States of Matter", levels: statesMatterLevels, restore: restoreStatesMatter });
+    try { return reply(200, await aggregateGameStats(db, units)); }
+    catch (error) { return reply(503, { error: error instanceof Error ? error.message : "Could not load game results." }); }
   }
   if (!["state", "nickname", "start", "answer"].includes(String(input.action))) {
     return reply(400, { error: "Unknown action." });

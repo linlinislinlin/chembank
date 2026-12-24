@@ -1,3 +1,5 @@
+import { levels as statesMatterLevels, restoreProfile as restoreStatesMatter } from '../supabase/functions/states-matter-game/game.mjs';
+import { aggregateGameStats } from '../supabase/functions/_shared/teacher-game-aggregation.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -17,14 +19,14 @@ test('teacher endpoint combines chapters by student, namespaces levels and maps 
   const cloze = clozeLevel.questions.find(q => q.type === 'word_bank');
   const blankResults = [{ id: '1', selected: 'greater', expected: 'weaker', correct: false }];
   const context = {
-    levels, publicLevels, rankUnit, updateGame, bondingLevels, restoreProfile, ionisationLevels, restoreIonisation,
+    statesMatterLevels, restoreStatesMatter, aggregateGameStats, levels, publicLevels, rankUnit, updateGame, bondingLevels, restoreProfile, ionisationLevels, restoreIonisation,
     ChemingoPeriodicity: globalThis.ChemingoPeriodicity,
     ChemingoStoichiometry: globalThis.ChemingoStoichiometry,
     Response, attachStudent() { throw new Error('Student auth should not run'); },
     Deno: { env: { get: key => key === 'TEACHER_TOKEN' ? 'test-token' : '' }, serve: fn => { handler = fn; } },
     createClient: () => ({ from: table => ({ select: async () => ({ data: [{ student_id: 1,
       students: { name: 'Demo', student_no: '1' }, state: {
-        contentVersion: table === 'ionisation_game_profiles' ? 3 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},
+        contentVersion: table === 'states_matter_game_profiles' ? 1 : table === 'ionisation_game_profiles' ? 3 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},
         history: table === 'bonding_game_profiles' ? [{ levelId: bondingLevels[0].id, index: 99,
           questionId: bondingLevels[0].questions[0].id, answer: 'a', correct: true, at: 1 }] : table === 'ionisation_game_profiles' ? [{ levelId: ionisationLevels[0].id, questionId: ionisationLevels[0].questions[7].id, index: 7, answer: 'My IE definition', correct: null, at: 2 }, { levelId: clozeLevel.id, questionId: cloze.id, index: 99, answer: 'greater', correct: false, at: 3, blankResults }] : [],
       } }], error: null }) }) }),
@@ -48,6 +50,13 @@ test('teacher endpoint combines chapters by student, namespaces levels and maps 
   assert.match(ieLevels.flatMap(l => l.questions).find(q => q.id === cloze.id).prompt, /\(1\) ____/);
   assert.deepEqual(data.students[0].history.find(h => h.questionId === cloze.id).blankResults, blankResults);
   assert.equal(new Set(data.levels.map(level => level.id)).size, data.levels.length);
+  assert.ok(data.levels.some(l=>l.id.startsWith('states_matter:')));
+  const previewData = await (await handler(request('test-token'))).json();
+  const statesLevels = previewData.levels.filter(l=>l.id.startsWith('states_matter:'));
+  assert.equal(statesLevels.length,3);
+  assert.equal(statesLevels.flatMap(l=>l.questions).length,60);
+  assert.equal(previewData.students.length,1);
+
 });
 
 test('stats counts legacy completed levels, shows unanswered chapters and latest attempts', async () => {

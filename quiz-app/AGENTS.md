@@ -13,7 +13,7 @@ The user requires all future Chemingo levels and chapters to appear in `stats.ht
 
 ## Publication approval
 
-The user has explicitly approved publication of Radius & Ionisation Energy, including its current six-level bank, periodic-table reference, one-tap comparisons and automatic word-bank marking. Publish the frontend, student endpoint and teacher statistics together. Future new question banks still require the user's review and explicit publication approval.
+The user has explicitly approved publication of Radius & Ionisation Energy, including its current six-level bank, periodic-table reference, one-tap comparisons and automatic word-bank marking. Publish the frontend, student endpoint and teacher statistics together. The user has also explicitly approved publication of States of Matter: three levels, 60 questions, the blank numerator/denominator fraction calculator and unified statistics. Publish its authenticated endpoint, database migration and teacher aggregation with the frontend; keep local preview state isolated. Future new question banks still require the user's review and explicit publication approval.
 
 ## Combined Radius & Ionisation Energy
 

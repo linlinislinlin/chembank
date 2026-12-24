@@ -73,3 +73,7 @@ verify_jwt = false
 [functions.ionisation-game]
 enabled = true
 verify_jwt = false
+
+[functions.states-matter-game]
+enabled = true
+verify_jwt = false

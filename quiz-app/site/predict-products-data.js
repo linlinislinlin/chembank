@@ -831,12 +831,13 @@ function normalise(value) {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, charge =>
       '^' + [...charge].map(symbol => '0123456789+-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(symbol)]).join(''))
     .replace(/[−－]/g, '-').replace(/＋/g, '+')
-    .replace(/[₀-₉]/g, digit => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(digit)))
+    .replace(/[，；]/g, ',')
     .split(/[,;]|\b[aA][nN][dD]\b|(?<!\^)\+(?=\s*\d*\s*[A-Z[(])/)
     .map(product => product.replace(/\s/g, '').replace(/\((?:aq|s|l|g)\)$/i, '')
       .replace(/^((?:\d*[A-Z][a-z]?)|.*\])(\d+)\^?([+-])$/, '$1^$2$3')
       .replace(/\^?([+-])(\d+)$/, '^$2$1')
-      .replace(/\^1?([+-])$/, '$1'))
+      .replace(/\^1?([+-])$/, '$1')
+      .replace(/[₀-₉]/g, digit => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(digit))))
     .sort().join(' + ');
 }
 const gasNames = new Set([

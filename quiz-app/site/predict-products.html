@@ -116,7 +116,7 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 <div id="formula-input" hidden>
 <label id="formula-label" for="answer">Product formulae</label>
 <input id="answer" autocomplete="off" spellcheck="false" aria-describedby="instructions">
-<div id="instructions">Use Add product between products. Leave out coefficients. State symbols are optional. Use the charge keys for ions.</div>
+<div id="instructions">Use Add product between products. Product order does not matter. Leave out coefficients. State symbols are optional. Use the charge keys for ions.</div>
 </div>
 <div class="answer-actions">
 <button id="check" class="primary" type="submit" hidden>Check</button>
@@ -144,7 +144,7 @@ progress{width:100%;height:12px;accent-color:#469991;margin-bottom:14px}
 </div>
 </section>
 </main>
-<script src="predict-products-data.js?v=halogen-colours-ion-charges"></script>
+<script src="predict-products-data.js?v=products-any-order-1"></script>
 <script src="chemingo-level-map.js"></script>
 <script src="config.js?v=periodicity-game"></script>
 <script src="supabase-client.js?v=student-number-login"></script>
@@ -404,7 +404,7 @@ function show() {
   document.querySelector('#formula-label').textContent = question?.ionAnswer ? 'Ions and charges' : 'Product formulae';
   document.querySelector('#instructions').textContent = question?.ionAnswer
     ? 'Type charges with ordinary digits and signs, such as 2+ or 2−. Separate ions with “+”, “and”, a comma, or Add product.'
-    : 'Separate products with “and”, a comma, or Add product. Leave out coefficients. State symbols are optional.';
+    : 'Separate products with “and”, a comma, or Add product. Product order does not matter. Leave out coefficients. State symbols are optional.';
   formulaKeyboard.hidden = formulaPanel.hidden;
   check.hidden = formulaPanel.hidden && spellingPanel.hidden;
   check.disabled = false;

@@ -20,3 +20,7 @@ The user has explicitly approved publication of Radius & Ionisation Energy, incl
 One continuous topic: three radius levels (70 questions: 24/24/22), then three IE levels (72 questions: 24 each). Teach each subtopic before its guided questions. Explanations use word-bank cloze questions with distractors, with automatic per-blank marking. Preserve the local preview as a separate development-only server; never copy simulated progress, local configuration or preview actions into the public site.
 
 Two-particle radius comparisons and two-element IE comparisons use exactly two particle/element choices and submit on one tap (including guided comparison questions). Other MCQs retain select-then-check. Keep a collapsible/openable periodic-table reference accessible during questions.
+
+## Chemical Energetics preview status
+
+Question bank approved: four levels, 81 questions (20/21/20/20), including the independent ethanol calorimetry calculation. The user has explicitly authorised publication with an ordinary calculator, one-information-item-per-line layout and unified statistics. ce-012 now asks FORWARD activation energy. ce-047/048 use combustion data; ce-049 begins a separate formation-data lesson with an explicit ΔfH° prompt. Latest user preference for this chapter: use ONLY an ordinary expression calculator, with no numerator/denominator fields or fraction mode. Do not change the calculator in States of Matter. Preserve all four completion records and per-blank statistics. Local preview is at port 8878; its state must never enter site/.

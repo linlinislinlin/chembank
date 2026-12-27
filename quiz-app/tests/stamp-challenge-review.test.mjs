@@ -105,3 +105,30 @@ test("teacher review groups each child's day, selects all, and approves the sign
   for (const fold of finishedGroups) assert.doesNotMatch(fold, /\sopen(?:\s|=|>)/, "newly completed groups start folded");
   assert.equal((html.match(/已处理/g) || []).length, 2);
 });
+
+test("Chemingo displays two completed levels while the daily bonus awaits approval", async () => {
+  const status = {};
+  const join = {};
+  const panel = {
+    classList: { add() {} },
+    querySelector(selector) { return selector === "button" ? join : status; },
+  };
+  const document = {
+    createElement: () => ({}),
+    head: { append() {} },
+    getElementById: () => null,
+    querySelector: selector => selector === "#challenge-student" ? panel : null,
+  };
+  const window = {
+    SUPABASE_CONFIG: { url: "https://example.invalid" },
+    ChemBankSession: { student: () => ({ track: "as" }), withStudent: x => x },
+  };
+  const fetch = async () => ({
+    ok: true,
+    json: async () => ({ active: true, joined: true, count: 2, qualified: 2, change: 1 }),
+  });
+  vm.runInNewContext(source, { document, window, fetch });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(status.textContent, "2 levels completed today · Daily bonus earned.");
+  assert.equal(join.hidden, true);
+});

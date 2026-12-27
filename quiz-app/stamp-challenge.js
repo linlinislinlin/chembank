@@ -89,13 +89,14 @@
     student.innerHTML = `<div class="stamp-header"><span class="stamp-emblem" aria-hidden="true">★</span><div><h2>Stamp Challenge</h2><p>Practise chemistry. Earn a stamp.</p></div></div>
       <button hidden>Join Challenge <span aria-hidden="true">→</span></button>
       <p class="stamp-status" role="status">Loading challenge…</p>
-      <p class="stamp-rules">Earn up to two stamps each day: finish one level to earn back your entry stamp, then score at least 50% on a second level for a daily bonus. Your teacher reviews every entry fee and reward before changing your Stamp Card. Keep practising as much as you like.</p>`;
+      <p class="stamp-rules">Earn up to two stamps each day: finish one level to earn back your entry stamp, then finish two different levels with at least 50% on each for a daily bonus. Your teacher reviews every entry fee and reward before changing your Stamp Card. Keep practising as much as you like.</p>`;
     const button = student.querySelector('button');
     const message = student.querySelector('.stamp-status');
     const render = result => {
       button.hidden = !result.active || result.joined;
       message.textContent = !result.active ? 'The challenge is closed.' : !result.joined ? 'Join to take part today.' :
-        result.change === 1 ? 'Daily stamps earned — your teacher will add them.' : result.count + ' levels completed today';
+        result.count + (result.count === 1 ? ' level completed today' : ' levels completed today') +
+        (result.change === 1 ? ' · Daily bonus earned.' : '');
     };
     status('status').then(render).catch(error => {message.textContent = error.message;});
     button.onclick = async () => {

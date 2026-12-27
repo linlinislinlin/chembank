@@ -1,3 +1,4 @@
+import { levels as equilibriaLevels, restoreProfile as restoreEquilibria } from "../equilibria-game/game.mjs";
 import { levels as energeticsLevels, restoreProfile as restoreEnergetics } from "../chemical-energetics-game/game.mjs";
 import { aggregateGameStats } from "../_shared/teacher-game-aggregation.mjs";
 import { levels as statesMatterLevels, restoreProfile as restoreStatesMatter } from "../states-matter-game/game.mjs";
@@ -48,6 +49,7 @@ Deno.serve(async (req) => {
     units.push({ id: "ionisation", title: "Radius & Ionisation Energy", levels: ionisationLevels, restore: restoreIonisation });
     units.push({ id: "states_matter", title: "States of Matter", levels: statesMatterLevels, restore: restoreStatesMatter });
     units.push({ id: "chemical_energetics", title: "Chemical Energetics", levels: energeticsLevels, restore: restoreEnergetics });
+    units.push({ id: "equilibria", title: "Equilibria", levels: equilibriaLevels, restore: restoreEquilibria });
     try { return reply(200, await aggregateGameStats(db, units)); }
     catch (error) { return reply(503, { error: error instanceof Error ? error.message : "Could not load game results." }); }
   }

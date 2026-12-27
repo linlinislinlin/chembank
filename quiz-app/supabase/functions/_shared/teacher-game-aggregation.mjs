@@ -11,7 +11,8 @@ export async function aggregateGameStats(db, units) {
       questions: level.questions.map(q => ({
         id: q.id, type: q.type,
         prompt: (q.prompt || `${q.name}, ${q.substance}${q.state ? `(${q.state})` : ''}`)
-          + (q.steps ? '\n' + q.steps.map(step => step.replace(/\{\{(\d+)\}\}/g, '($1) ____')).join('\n') : ''),
+          + (q.steps ? '\n' + q.steps.map(step => step.replace(/\{\{(\d+)\}\}/g, '($1) ____')).join('\n') : '')
+          + (q.ice ? '\n' + ['Row | ' + q.ice.headers.join(' | '), ...q.ice.rows.map(row => row.label + ' | ' + row.cells.map(cell => typeof cell === 'object' ? '____' : cell).join(' | '))].join('\n') : ''),
         display: q.display ?? q.correct ?? q.answer ?? '',
       })),
     })));

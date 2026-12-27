@@ -1,3 +1,4 @@
+import { levels as equilibriaLevels, restoreProfile as restoreEquilibria } from '../supabase/functions/equilibria-game/game.mjs';
 import { levels as energeticsLevels, restoreProfile as restoreEnergetics } from '../supabase/functions/chemical-energetics-game/game.mjs';
 import { levels as statesMatterLevels, restoreProfile as restoreStatesMatter } from '../supabase/functions/states-matter-game/game.mjs';
 import { aggregateGameStats } from '../supabase/functions/_shared/teacher-game-aggregation.mjs';
@@ -20,14 +21,14 @@ test('teacher endpoint combines chapters by student, namespaces levels and maps 
   const cloze = clozeLevel.questions.find(q => q.type === 'word_bank');
   const blankResults = [{ id: '1', selected: 'greater', expected: 'weaker', correct: false }];
   const context = {
-    energeticsLevels, restoreEnergetics, statesMatterLevels, restoreStatesMatter, aggregateGameStats, levels, publicLevels, rankUnit, updateGame, bondingLevels, restoreProfile, ionisationLevels, restoreIonisation,
+    equilibriaLevels, restoreEquilibria, energeticsLevels, restoreEnergetics, statesMatterLevels, restoreStatesMatter, aggregateGameStats, levels, publicLevels, rankUnit, updateGame, bondingLevels, restoreProfile, ionisationLevels, restoreIonisation,
     ChemingoPeriodicity: globalThis.ChemingoPeriodicity,
     ChemingoStoichiometry: globalThis.ChemingoStoichiometry,
     Response, attachStudent() { throw new Error('Student auth should not run'); },
     Deno: { env: { get: key => key === 'TEACHER_TOKEN' ? 'test-token' : '' }, serve: fn => { handler = fn; } },
     createClient: () => ({ from: table => ({ select: async () => ({ data: [{ student_id: 1,
       students: { name: 'Demo', student_no: '1' }, state: {
-        contentVersion: ['states_matter_game_profiles','chemical_energetics_game_profiles'].includes(table) ? 1 : table === 'ionisation_game_profiles' ? 3 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},
+        contentVersion: ['states_matter_game_profiles','chemical_energetics_game_profiles','equilibria_game_profiles'].includes(table) ? 1 : table === 'ionisation_game_profiles' ? 3 : 4, name: 'Demo', records: table === 'ionisation_game_profiles' ? { [ionisationLevels[0].id]: { total: 8, score: 7, gradedTotal: 7 } } : {}, runs: {},
         history: table === 'bonding_game_profiles' ? [{ levelId: bondingLevels[0].id, index: 99,
           questionId: bondingLevels[0].questions[0].id, answer: 'a', correct: true, at: 1 }] : table === 'ionisation_game_profiles' ? [{ levelId: ionisationLevels[0].id, questionId: ionisationLevels[0].questions[7].id, index: 7, answer: 'My IE definition', correct: null, at: 2 }, { levelId: clozeLevel.id, questionId: cloze.id, index: 99, answer: 'greater', correct: false, at: 3, blankResults }] : [],
       } }], error: null }) }) }),
@@ -63,6 +64,10 @@ test('teacher endpoint combines chapters by student, namespaces levels and maps 
   assert.equal(energy.length,4);
   assert.equal(energy.flatMap(l=>l.questions).length,81);
   assert.equal(localData.students.length,1);
+  const eqLevels = localData.levels.filter(l=>l.id.startsWith('equilibria:'));
+  assert.equal(eqLevels.length,5);
+  assert.equal(eqLevels.flatMap(l=>l.questions).length,104);
+  assert.match(eqLevels.flatMap(l=>l.questions).find(q=>q.id==='eq-101').prompt,/Equilibrium conc/);
 
 
 });

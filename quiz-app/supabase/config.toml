@@ -81,3 +81,7 @@ verify_jwt = false
 [functions.chemical-energetics-game]
 enabled = true
 verify_jwt = false
+
+[functions.equilibria-game]
+enabled = true
+verify_jwt = false

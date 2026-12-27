@@ -89,7 +89,7 @@
     student.innerHTML = `<div class="stamp-header"><span class="stamp-emblem" aria-hidden="true">★</span><div><h2>Stamp Challenge</h2><p>Practise chemistry. Earn a stamp.</p></div></div>
       <button hidden>Join Challenge <span aria-hidden="true">→</span></button>
       <p class="stamp-status" role="status">Loading challenge…</p>
-      <p class="stamp-rules">Earn up to two stamps each day: finish one level to earn back your entry stamp, then finish two different levels with at least 50% on each for a daily bonus. Your teacher reviews every entry fee and reward before changing your Stamp Card. Keep practising as much as you like.</p>`;
+      <p class="stamp-rules">Only your first clear of a level counts. Finish one new level to earn back your entry stamp. Finish two new levels today and score at least 50% on each to earn the daily bonus. Your teacher reviews all stamp changes.</p>`;
     const button = student.querySelector('button');
     const message = student.querySelector('.stamp-status');
     const render = result => {
